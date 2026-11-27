@@ -1,24 +1,23 @@
-# Asserta Projects — kit de especificación v1.0
+# Asserta Projects — Especificación consolidada v1.1
 
-Fecha: 2026-11-25. Estado: alcance aprobado por el solicitante; diseño técnico propuesto, pendiente de ADR y PoC. No contiene código de aplicación ni credenciales.
+Fecha: 2026-11-27. Repositorio corporativo: `https://github.com/Asserta-Global-Healthcare-Solutions/gantt`.
+Estado: **F0 técnicamente completada (`AP-001` a `AP-006`) en rama `integration/f0`, pendiente de aprobación explícita del Gate F0 y cierre visual de `AP-002b` antes de iniciar F1 (`AP-007`).**
+Historial: la línea base original v1.0 se conserva íntegra en el historial de Git (commit `0de3056`) junto con su fe de erratas y trazabilidad de cambios en `docs/f0/`. No contiene código de aplicación ni credenciales.
 
-## Orden de lectura
-1. `docs/01-PRD.md`: objetivos, alcance, usuarios, flujos y UX.
-2. `docs/02-REQUISITOS.md`: requisitos funcionales y no funcionales verificables.
-3. `docs/03-ARQUITECTURA.md`: stack, componentes, contratos, despliegue e integraciones.
-4. `docs/04-MOTOR-PLANIFICACION.md`: especificación normativa propuesta del motor.
-5. `docs/05-MODELO-DATOS.md`: esquema lógico, invariantes y permisos.
-6. `docs/06-BACKLOG.md` y `docs/backlog.csv`: tickets, dependencias, prioridades y criterios de aceptación.
-7. `docs/07-TESTING-RELEASE.md`: pruebas, gates y operación.
-8. `AGENTS.md`: reglas de trabajo de los agentes.
-9. `docs/adr/0000-DECISIONES-PENDIENTES.md`: decisiones que requieren aprobación.
-10. `docs/08-FUENTES.md`: referencias oficiales y límites de verificación.
-
-## Arranque
-Copiar estos archivos al repositorio corporativo propuesto `asserta-projects`. No iniciar código de producto hasta aprobar fase F0, contratos del motor, mockups y ADR obligatorios. Importar `backlog.csv` como borrador de backlog, no como tickets automáticamente creados. Cada requisito RF/RNF tiene al menos un ticket asociado. Las estimaciones y SLO son objetivos iniciales, no compromisos.
+## Fuente de verdad y orden de lectura (v1.1)
+1. `docs/01-PRD.md`: objetivos, alcance v1.1, usuarios, flujos, reglas funcionales y UX (C · Asserta).
+2. `docs/02-REQUISITOS.md`: requisitos funcionales (`RF-01..RF-34`) y no funcionales (`RNF-01..RNF-14`) verificables.
+3. `docs/03-ARQUITECTURA.md`: stack fijado (Next.js 16 + React 19 + PostgreSQL + Drizzle), renderizador propio (`ADR-002`), API `/api/v1`, identidad e integraciones.
+4. `docs/04-MOTOR-PLANIFICACION.md`: especificación normativa v1.1 (`engine-contract 1.1.0`, respaldada por 90 casos dorados en `docs/f0/fixtures/engine/`).
+5. `docs/05-MODELO-DATOS.md`: esquema lógico v1.1, invariantes, preferencias `RF-34` y matriz de autorización deny-by-default con alcance.
+6. `docs/06-BACKLOG.md` y `docs/backlog.csv`: 59 tickets (+ desgloses `011a/b`, `015a/b`), dependencias sin cruces `P0 → P1`, prioridades y criterios de aceptación.
+7. `docs/07-TESTING-RELEASE.md`: capas de pruebas, `PR-01..12`, `AT-01..24`, `ST-01..23`, gates de piloto y release v1.
+8. `docs/adr/0000-DECISIONES-PENDIENTES.md` y `docs/adr/0001..0010-*.md`: los 10 ADR consolidados con decisiones técnicas y bloqueos externos por fase.
+9. `docs/f0/`: evidencias de F0 (sistema de diseño C, 17 pantallas `AP-002b`, PoC Gantt `AP-003`, contrato/fixtures `AP-004`, seguridad/ENS `AP-005`, planes `AP-007`/`AP-008`, decisiones pendientes `P-01..P-38` y matriz de trazabilidad).
+10. `AGENTS.md`: reglas operativas y restricciones no negociables para agentes e ingeniería.
+11. `docs/08-FUENTES.md`: referencias oficiales verificadas y límites.
 
 ## Convenciones
-- F0–F6: fases de ejecución; P0: imprescindible para piloto; P1: imprescindible para v1 completa; P2: fuera de esta versión.
-- RF: requisito funcional; RNF: no funcional; AP-xxx: ticket; ADR: registro de decisión.
-- Los criterios de aceptación son condiciones verificables, no evidencia de que ya se hayan ejecutado.
-- Documentación interna de Asserta no verificada: el conector no estaba autorizado en la revisión previa. No se han creado repositorios, registros Entra, canales ni tickets reales.
+- **F0–F6:** fases de ejecución; **P0:** imprescindible para piloto; **P1:** imprescindible para v1 completa; **P2:** fuera de esta versión.
+- **RF / RNF:** requisito funcional / no funcional; **AP-xxx:** ticket; **ADR-xxx:** registro de decisión de arquitectura; **P-xx:** decisión pendiente; **AT-xx / ST-xx / PR-xx:** pruebas de aceptación, seguridad y propiedades del motor.
+- Las hipótesis de diseño organizativas (categoría ENS MEDIA, exclusión de datos clínicos, RPO ≤ 4 h / RTO ≤ 8 h, parámetros de sesión/Graph, hosting UE, canales Teams, Jira Cloud y reglas de costes) permanecen como **pendientes de ratificación corporativa**; ningún documento da por obtenida una aprobación de Dirección, IT, Seguridad, DPD o Finanzas.

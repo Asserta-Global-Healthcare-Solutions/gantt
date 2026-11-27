@@ -1,90 +1,90 @@
-# Arquitectura técnica propuesta
+# Arquitectura técnica consolidada (v1.1)
 
-## 1. Diseño
-Monolito modular TypeScript en monorepo pnpm workspaces: aplicación Next.js App Router (UI y BFF/API HTTP), paquetes de dominio sin dependencias de infraestructura, PostgreSQL con Drizzle ORM, Zod para contratos, Tailwind/shadcn, TanStack Table, Vitest, Playwright. Un worker separado ejecuta jobs con cola persistente PostgreSQL (evaluar biblioteca compatible y mantenida en F0), no microservicios ni Redis inicialmente. Docker Compose para desarrollo y piloto; producción según infraestructura aprobada. Seleccionar y fijar versiones soportadas, lockfile y licencias en ADR; no se prescribe una versión sin PoC.
+Versión 1.1 | Fecha: 2026-11-27 | Respaldada por `docs/adr/0001..0010` | Historial v1.0 en commit `0de3056`
+
+## 1. Diseño y stack fijado (`ADR-001`, `ADR-010`)
+Monolito modular TypeScript (`strict: true`) en monorepo **pnpm workspaces** (`Node.js 24 LTS`):
+- **Web y BFF/API HTTP:** **Next.js `16.4.6`** (Active LTS, App Router, Turbopack) + **React `19.3.1`**. Todas las mutaciones pasan exclusivamente por **`/api/v1`** (prohibido mutar mediante Server Actions, `CH-10`).
+- **UI y tablas:** sistema de diseño oficial **C · Asserta** (`packages/ui`) sobre tokens CSS + **Tailwind CSS `4.3.5`** + **`@tanstack/react-table` `9.3.1`** + fuentes locales OFL-1.1 e iconos Lucide (sin CDN).
+- **Renderizador Gantt:** **renderizador propio virtualizado** en `packages/gantt-adapter` (`ADR-002`, `P-38` aprobada).
+- **Dominio y motor:** paquetes puros sin dependencias de infraestructura; `packages/scheduling-engine` isomórfico (mismo código en navegador para preview y en servidor como autoridad, sin `Temporal`, Node ni DOM, `ADR-003`).
+- **Persistencia y cola:** **PostgreSQL 16/17** + **Drizzle ORM `0.45.x`** + **`pg` `8.23.x`** + **Zod `4.6.x`** (`.strict()`). Worker separado (`apps/worker`) con **outbox transaccional** + cola persistente **`pg-boss`** sobre PostgreSQL (sin microservicios ni Redis inicial).
+- **Logging, pruebas y licencias:** `pino` (JSON sanitizado), `vitest`, `fast-check`, `playwright`. Configuración `images: { unoptimized: true }` y registro en `THIRD_PARTY_NOTICES`/SBOM del tratamiento de `@img/sharp` (`LGPL-3.0-or-later`, `ADR-001`).
 
 ```mermaid
 flowchart TD
- U[Navegador corporativo] -->|HTTPS| W[Next.js UI y BFF]
- W -->|OIDC| E[Microsoft Entra ID]
- W --> A[Servicios de aplicación y autorización]
- A --> D[Dominio: proyectos, tareas, recursos, costes]
- A --> S[Motor puro de planificación]
- A --> P[(PostgreSQL)]
- P --> Q[Outbox y trabajos persistentes]
- Q --> J[Worker]
- J --> T[Teams Workflows]
- J --> I[Jira Cloud API]
- J --> X[Exportación segura]
+ U[Navegador corporativo<br/>Gantt propio + preview local] -->|HTTPS + cookie __Host-| W[Next.js 16 UI y BFF /api/v1]
+ W -->|OIDC PKCE openid-client| E[Microsoft Entra ID]
+ W -->|Graph User.Read.All ≤15 min| E
+ W --> A[Servicios de aplicación y autorización deny-by-default]
+ A --> D[Dominio: proyectos, tareas, recursos, costes, prefs RF-34]
+ A --> S[Motor puro isomórfico engine-contract 1.1.0]
+ A --> P[(PostgreSQL: datos, sesiones, audit_event, outbox)]
+ P --> Q[pg-boss / Jobs persistentes]
+ Q --> J[Worker separado]
+ J --> T[Teams Workflows · OAuth tenant]
+ J --> I[Jira Cloud · OAuth 3LO lectura]
+ J --> X[Exportación local XLSX/CSV/JSON/PDF/PNG]
  J --> P
- W -->|SSE autorizado o polling| U
+ W -->|SSE autorizado o polling 15-30s| U
 ```
 
-## 2. Estructura de repositorio
+## 2. Estructura del repositorio (`AP-007`)
 ```text
 apps/web/{app,components,server,public}
 apps/worker/src/
-packages/domain/src/{projects,tasks,resources,time,costs,templates}
-packages/scheduling-engine/src/{calendar,graph,schedule,cpm,baseline}
-packages/database/{schema,migrations,queries}
+packages/domain/src/{projects,tasks,resources,time,costs,templates,preferences}
+packages/scheduling-engine/src/{calendar,graph,schedule,cpm,baseline,distribution,cost}
+packages/database/{schema,migrations,queries,seeds}
 packages/contracts/src/
 packages/authorization/src/
-packages/integrations/src/{jira,teams}
+packages/integrations/src/{jira,teams,graph}
 packages/ui/src/
 packages/gantt-adapter/src/
-tests/{fixtures,integration,e2e,security,performance}
-docs/{adr,runbooks,manuals}
+tests/{fixtures,integration,e2e,security,performance,architecture}
+docs/{adr,f0,runbooks,manuals}
 infrastructure/{docker,deploy}
 .github/workflows/
 AGENTS.md
 ```
-Dependencias: UI -> contratos y adaptadores; aplicación -> dominio/motor/puertos; infraestructura implementa puertos; motor no importa React, ORM, HTTP, variables de entorno ni reloj global. Adaptadores no acceden directamente a UI o DB; servicios de aplicación definen transacciones y autorización. Tests de arquitectura impiden imports inversos. No se modifica lógica de planificación dentro de callbacks del componente Gantt.
+Reglas de dependencia verificadas por tests automáticos en CI: `UI → contracts + gantt-adapter`; `application → domain + scheduling-engine + ports`; `infrastructure → ports`; **`packages/scheduling-engine`** no importa React, ORM, HTTP, `process.env`, `Date.now()` ni `Temporal`. Prohibido calcular fechas autoritativas dentro de callbacks visuales.
 
-## 3. Renderizador Gantt: PoC obligatorio
-Comparar SVAR React Gantt MIT (`@svar-ui/react-gantt`) y DHTMLX Gantt Community MIT v10+ (integración JS, wrapper React comercial), y considerar render propio solo si ambos fallan. Registrar versión/licencia exacta, compatibilidad comercial interna, teclado, WBS, milestones, drag/resize, tipos de vínculos visuales, zoom/virtualización, overlays de baseline/criticidad, test de 1.000 tareas/2.000 vínculos, adaptación SSR/client-only y coste de mantenimiento. Prohibido usar extensiones PRO sin aprobación de licencia. Selección por matriz ponderada: capacidad funcional 35%, rendimiento 25%, accesibilidad 15%, integración 15%, licencia/mantenimiento 10%. Si ninguno cubre requisitos, elevar ADR: implementar adaptador/render personalizado o adquirir licencia; no recortar silenciosamente.
+## 3. Renderizador Gantt (`ADR-002`, `P-38` aprobada)
+Tras `AP-003` sobre build de producción Next.js 16.4.6 + React 19.3.1 (1.000 tareas / 2.000 vínculos), se aprueba el **renderizador propio virtualizado** en React 19 + TypeScript:
+- Virtualización vertical de filas y horizontal de timeline/columnas (escala Día multi-año) + indexación espacial y clipping de los 2.000 vínculos (FS/SS/FF/SF, ruta crítica `--crit-link`, conflictos `--signal` trazo `3 3`).
+- WBS 3 niveles plegable, hitos convención A, líneas base (3 px), barra real vs planificada, drag/resize con puntero/teclado y preview en vivo, zoom (día/semana/mes/año), panel adaptable (`ResizeObserver` ≥ 480 px), teclado WCAG 2.2 AA (`role="treegrid"`) y fidelidad 100% a **C · Asserta**.
+- **Criterios de rendimiento E2E obligatorios en F2:** motor cliente ≤ 50 ms p95; drag preview E2E ≤ 100 ms p95; `/plan/preview` servidor ≤ 2.000 ms p95; primera vista ≤ 3.000 ms p95; scroll ≥ 45 fps sostenidos; `preview_mismatch = 0`.
+- **Alternativa contingente (no aprobada automáticamente):** DHTMLX Gantt Community `10.1.0` MIT solo mediante nuevo ADR ante bloqueo material en F2. **Prohibidas bibliotecas Gantt comerciales/PRO.**
 
-## 4. Identidad y autorización
-Registro web single-tenant Entra por entorno, redirect HTTPS exacto (localhost solo dev), authorization code con PKCE/OIDC y biblioteca soportada, state/nonce, validación firma/iss/aud/exp/tid. Identidad estable `(tid, oid)`; UPN/email solo atributos. Enterprise application assignment required y grupo autorizado/app role `Access` a ratificar; excluir invitados inicialmente mediante política y verificación de aprovisionamiento. Usuario local activo obligatorio. No conceder acceso a un proyecto por dominio de correo. Sesión opaca server-side, cookie Secure HttpOnly SameSite=Lax, expiración y revalidación propuestas de 15 min de identidad/roles, máximo 8 h de sesión; desactivación local inmediata. La revocación Entra depende de la política y de la revalidación; no prometer revocación instantánea remota. MFA/Conditional Access administrados por IT según licencias. Sin contraseñas locales ni bypass de autenticación en producción; mocks solo tests. Consentimiento mínimo (openid/profile y scopes necesarios, Graph no obligatorio para login). Roles globales + membresías y capabilities específicas, comprobación de recurso, campo, acción y proyecto en servicio y consultas. Export/SSE/worker también comprueban autorización vigente. No usar solo middleware ni ocultación UI como autorización.
+## 4. Identidad, sesiones y autorización (`ADR-004`)
+- Entra ID single-tenant (`assignment required`, sin invitados en v1), Authorization Code + PKCE vía `openid-client`, validación de firma/`iss`/`aud`/`exp`/`tid`/`nonce`, identidad estable `(tid, oid)`.
+- **Sin dependencia de CAE:** sesiones opacas (256 bits, hash SHA-256 en PostgreSQL), cookie `__Host-asserta_sid` (`Secure`, `HttpOnly`, `SameSite=Lax`), protección CSRF e invalidación masiva por usuario. Objetivos provisionales pendientes de IT/Seguridad: máximo **8 h**, inactividad **30 min**, detección de bajas corporativas **≤ 15 min** vía Microsoft Graph (`User.Read.All` aplicación, política de indisponibilidad `P-37`).
+- **Autorización server-side deny-by-default:** `access_grant` (`org`/`team`/`project`) + `project_member`; `platform.admin` sin `project.read`; prohibida autoasignación (`CHECK` + servicio + segundo aprobador en equipos con grants); break-glass con aprobador distinto y caducidad (`P-15`); `404` en proyectos inaccesibles; filtrado de campos económicos en servidor; aislamiento estricto por `userId` en preferencias `RF-34`.
 
-## 5. API v1 y concurrencia
-REST JSON bajo `/api/v1`, OpenAPI generado/revisado, paginación cursor, límites y esquemas validados. Códigos 400 formato, 401 no autenticado, 403 acción prohibida, 404 recurso inaccesible/inexistente según política, 409 revisión/conflicto, 422 regla de dominio, 429 rate limit. Error: `{code,message,fieldErrors,correlationId,details}` sanitizado. IDs UUID; fechas civiles YYYY-MM-DD para día planificado y timestamps UTC para eventos; ver motor. `If-Match` o `expectedRevision` obligatorio en mutaciones de plan; idempotency key por actor+operación para importación, confirmación de plan y horas.
+## 5. API `/api/v1` y concurrencia
+REST JSON versionado bajo `/api/v1` con esquemas Zod `.strict()` y OpenAPI revisado. Códigos: `400`, `401`, `403`, `404`, `409` (revisión), `422` (dominio / `CONFLICTS_NOT_ACKNOWLEDGED`), `429`. Error sanitizado `{code, message, fieldErrors, correlationId, details}`. `expectedRevision` / `If-Match` obligatorio en mutaciones de plan; `Idempotency-Key` en commit de plan, importación y horas.
 
-| Método/ruta | Finalidad |
+| Método / ruta | Finalidad |
 |---|---|
-| GET /me, /me/tasks | Perfil/capabilities y tareas propias |
-| GET/POST /projects | Lista filtrada/crear |
-| GET/PATCH /projects/:id | Detalle/metadatos |
-| POST /projects/:id/archive, /restore | Cambiar ciclo de vida |
-| GET /projects/:id/tasks | Snapshot paginado o bulk autorizado de Gantt |
-| POST /projects/:id/plan/preview | Validar operaciones y simular cambios |
-| POST /projects/:id/plan/commit | Confirmar lote de tareas/vínculos/fechas con revisión e idempotencia |
-| PATCH /projects/:id/tasks/:taskId | Campos no planificables, versión de tarea |
-| GET/PUT /projects/:id/members | Membresías |
-| GET/POST /calendars | Calendarios versionados y excepciones |
-| GET/POST /projects/:id/baselines | Listar/congelar |
-| GET /projects/:id/baselines/:baselineId/compare | Comparación |
-| GET /portfolio, /resources/capacity | Agregados autorizados |
-| POST/PATCH /time-entries, POST /time-entries/:id/submit, /approve, /reopen | Flujo de horas |
-| GET/PATCH /projects/:id/budget | Permiso financiero |
-| GET/POST /projects/:id/tasks/:taskId/comments | Comentarios |
-| GET/PATCH /notifications | Bandeja/preferencias |
-| POST /imports/preview, /imports/:id/commit | Staging validado |
-| POST /exports, GET /exports/:id, /download | Job y descarga autorizada |
-| GET/POST /templates, POST /templates/:id/instantiate | Plantillas |
-| GET/PATCH /projects/:id/integrations | Configuración autorizada |
-| POST /projects/:id/jira/link, /jira/sync | Vinculación y refresco |
-| GET /admin/audit, /admin/jobs | Operación restringida |
+| `GET /me`, `GET /me/tasks` | Perfil, capabilities y tareas propias (responsable/colaborador/asignado) |
+| `GET\|PUT /me/preferences`, `PUT /me/preferences/views/:viewKey`, `PUT /me/preferences/projects/:projectId/views/:viewKey`, `POST /me/preferences/reset` | Preferencias versionadas (`RF-34`, catálogo cerrado, aislamiento estricto por `userId`) |
+| `GET\|POST /projects`, `GET\|PATCH /projects/:id`, `POST /projects/:id/{archive,restore}` | Ciclo de vida y metadatos de proyectos |
+| `GET /projects/:id/tasks`, `PATCH /projects/:id/tasks/:taskId` | Snapshot autorizado de Gantt/Tabla y edición de campos no planificables |
+| `POST /projects/:id/plan/preview`, `POST /projects/:id/plan/commit` | Preview autoritativo y confirmación atómica con `acknowledgedConflicts`, `expectedRevision` e idempotencia |
+| `GET /projects/:id/history`, `GET /projects/:id/tasks/:taskId/history` | Historial funcional (`RF-33`, paginación por cursor, filtrado económico server-side) |
+| `GET\|PUT /projects/:id/members`, `GET\|POST /projects/:id/access-requests` | Membresías y flujo break-glass |
+| `GET\|POST /calendars`, `GET\|POST /projects/:id/baselines`, `GET /projects/:id/baselines/:baselineId/compare` | Calendarios inmutables y comparación de líneas base |
+| `GET /portfolio`, `GET /resources/capacity` | Cartera y capacidad multi-proyecto autorizadas |
+| `POST\|PATCH /time-entries`, `POST /time-entries/:id/{submit,approve,reopen}` | Flujo de horas y congelación de tarifas |
+| `GET\|PATCH /projects/:id/budget`, `GET\|POST /projects/:id/tasks/:taskId/comments` | Presupuesto/costes (`financial.*`) y comentarios/menciones |
+| `GET\|PATCH /notifications`, `GET /projects/:id/events` | Bandeja in-app e invalidación SSE autorizada (fallback polling 15–30 s) |
+| `POST /imports/preview`, `POST /imports/:id/commit`, `POST /exports`, `GET /exports/:id{/download}` | Staging de importación atómica y exportación con descarga reautorizada |
+| `GET\|POST /templates`, `POST /templates/:id/instantiate` | Plantillas versionadas sin datos de usuarios/costes/secretos |
+| `GET\|PATCH /projects/:id/integrations`, `POST /projects/:id/jira/{link,sync}` | Conectores Teams/Jira autorizados |
+| `GET /admin/audit`, `GET /admin/jobs`, `POST /admin/users/:id/revoke-sessions` | Auditoría de seguridad append-only, DLQ y revocación de sesiones |
 
-Ejemplo preview: `{expectedRevision:42,operations:[{type:"setDuration",taskId:"UUID",durationDays:5}]}`. Respuesta `{previewId,revision:42,engineVersion,changes:[{taskId,before,after}],warnings,errors,expiresAt}`. Commit `{previewId,expectedRevision:42}` + idempotency key. El servidor revalida permisos, versión de calendario y hash de operaciones, recalcula en transacción; no confía en resultados del cliente. Bloqueo de fila del proyecto, compare-and-swap de revisión, persistencia del plan y outbox/auditoría juntos. Cambios no planificables con control de revisión de tarea; si afectan capacidad/costes actualizan versiones correspondientes. SSE de invalidación con reautorización o polling de 15–30 s como fallback; tras reconectar, recuperar snapshot. No emitir campos sensibles en eventos.
-
-## 6. Integraciones
-### Teams (saliente)
-Workflows/Power Automate con trigger webhook y Adaptive Card; no usar conectores Office 365 retirados. Configuración del endpoint por administrador, co-propietarios y cuenta/identidad aprobada, canal de prueba y revisión de licencias/tenant. Permitir solo destinos HTTPS aprobados; protección SSRF (DNS/IP, sin redirects, egress allowlist); cifrar URL/secreto y autenticación según tipo de trigger. Eventos asignación, vencimiento, cambio de hito, resumen de proyecto según preferencia. Payload mínimo: identificador, tipo de evento, texto no sensible y URL corporativa; contenido de proyectos privados solo en canal con audiencia validada. Por defecto sin costes ni comentarios. Confirmación de entrega según respuesta de servicio, sin prometer exactly-once (si resultado ambiguo, marcar para revisión). Idempotencia local, retries limitados y DLQ. In-app sigue funcionando si Teams falla. No dar permisos Graph globales para enviar mensajes sin necesidad.
-### Jira (entrada acotada)
-Asumir Jira Cloud, confirmar F0. OAuth 2.0 3LO con app corporativa y conexión administrada/identidad aprobada por IT; scopes mínimos de lectura (ver endpoints vigentes), refresh token cifrado y rotación. Consentimiento y ciclo de vida de la identidad a validar; no pedir tokens personales a cada empleado. Selección de site y proyectos permitidos. Importación selectiva: crear tarea con resumen y referencia externa después de preview, sin mapear automáticamente fechas ni dependencias; vincular tarea existente. `cloudId+issueId` estable, issue key visible mutable. Fuente de verdad: Jira para estado externo/clave/URL/resumen externo; Asserta para fechas, esfuerzo, WBS, dependencias, progreso, costes y estado local. Estado externo no cambia estado local. Polling cada 15 min propuesto y botón refresh con rate limit; webhook opcional futuro, no requisito. Respetar permisos por usuario: solo copiar datos aprobados para audiencia del proyecto, sin comentarios, adjuntos ni descripción Jira por defecto; si no se puede garantizar equivalencia de audiencia, usar enlace sin metadata y acceso a Jira del usuario. Revalidar permisos/visibilidad en refresh; ante pérdida acceso, retirar metadata de caché y marcar no disponible. Nunca convertir la app en bypass de permisos Jira. Manejo de 401/403/404/429/5xx, Retry-After, backoff, paginación, cursor, trazabilidad; desconectar revoca credenciales según API disponible y cancela jobs. No escritura Jira en v1.
-
-## 7. Outbox, importación, exportación
-Evento de dominio en misma transacción: UUID, type, aggregateId, revision, minimal payload, occurredAt, correlationId. Worker usa leasing de jobs y dedupe `(eventId, channel, recipient)`, retry exponencial con jitter, DLQ y redrive manual auditado. No afirmar entrega exactamente una vez. Jobs verifican permisos y configuración al ejecutar. Importación staging (máx. 10 MB/10.000 filas iniciales; configurar), parser sin macros/ejecución de fórmulas, límites ZIP/bomb, errores fila-columna, no confiar MIME, validación de tipos y ciclos, preview expira, commit atómico e idempotente. XLSX/CSV: plantilla con IDs externos, parentExternalId, dependencyExternalId/type/lag; importar dependencias en hoja/CSV adicional o campos mapeados. Export XLSX/CSV neutraliza fórmulas; PDF/PNG render local en worker, sin enviar datos a proveedor, layout paginado y rango; JSON esquema versionado sin secretos, import JSON fuera de v1. Artefactos en almacenamiento privado cifrado, TTL propuesto 24 h, descarga reautorizada; sin URLs públicas persistentes. Ficheros temporales borrados tras TTL; no guardar archivos de usuario clínicos.
-
-## 8. Operación
-Dev: Docker PostgreSQL, seeds sintéticos, simuladores OIDC/Jira/Teams. Preprod: tenant/app de prueba, DB y secretos separados; prod: DNS/HTTPS/proxy, DB no pública, mínimos privilegios, egress restringido, health/readiness, métricas, backup cifrado y restore. Pipeline: PR -> lint/typecheck/unit/integration/SCA/SBOM -> build inmutable -> staging migration + smoke + E2E -> aprobación humana -> backup -> migración compatible -> deploy -> smoke -> monitor. Rollback a imagen anterior si esquema compatible; preferir expand-contract y restauración ensayada en caso de pérdida (RPO/RTO). Logs JSON correlacionados sin tokens ni texto clínico; alertar cola, fallos login, 5xx, latencia, backup y conectores. Runbooks de incidentes, revocación, restore, migración y conectores. Secret manager corporativo; env de ejemplo con nombres, nunca valores. Acordar alojamiento UE y políticas con IT.
+## 6. Integraciones, outbox, import/export y operación (`ADR-006..010`)
+- **Teams Workflows (`ADR-006`):** modo restringido al tenant prioritario (OAuth Entra, sin firma SAS); `Anyone` prohibido sin aceptación expresa IT+Seguridad; PoC Service Principal previa a `AP-046` (`P-22`); cuenta de servicio con co-owners; protección SSRF y Adaptive Card mínima.
+- **Jira Cloud (`ADR-007`):** solo lectura vía OAuth 3LO (`read:jira-work`/`read:issue:jira` + rotación atómica de refresh token); `linkOnly` por defecto, `metadata` solo con audiencia compatible declarada (`D-17`, `P-21`); polling 15 min + purga ante pérdida de acceso.
+- **Outbox, importación y exportación (`ADR-009`, `ADR-010`):** `outbox_event` en transacción con el plan y `audit_event`; worker `pg-boss` con leases, dedupe, backoff/jitter, DLQ y reautorización al ejecutar; importación staging (≤ 10 MB / 10.000 filas, sin macros/fórmulas/ZIP bomb); exportación CSV/XLSX neutralizada, JSON versionado y PDF/PNG local en worker (`playwright` aislado, sin SaaS externos), almacenamiento privado cifrado TTL 24 h.
+- **Operación y continuidad (`ADR-010`):** Docker Compose local con PostgreSQL y simuladores OIDC/Teams/Jira; staging/prod UE (`P-08`), TLS, BD privada, secret manager, backups automáticos cifrados + WAL/PITR, objetivos provisionales **RPO ≤ 4 h / RTO ≤ 8 h** (`P-07`/`P-36`), pruebas trimestrales de restauración (`AP-058`, `AP-053`), logs `pino` sanitizados y pipeline CI con lint, typecheck, unit, integration, SCA, SBOM, `license:check` y secret scan.
