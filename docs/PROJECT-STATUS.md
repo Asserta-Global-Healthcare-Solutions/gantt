@@ -4,10 +4,10 @@
 
 | Campo | Valor |
 |---|---|
-| Actualizado | 2026-11-30 |
-| Fase | **F0 → cierre técnico en curso**; F1 por iniciar |
-| Ticket activo | Cierre del Gate F0 técnico; siguiente: `AP-007` |
-| Rama de integración | `integration/f0` (renombrar/crear `integration/f1` al abrir F1) |
+| Actualizado | 2026-11-30 (cierre técnico de F0 + AP-007) |
+| Fase | **F0 cerrada técnicamente** (acta, sin firmas corporativas); **F1 en curso** |
+| Ticket activo | `AP-008` (PostgreSQL/Drizzle) y `AP-016` (motor calendario), en paralelo |
+| Rama de integración | `integration/f1` (contiene `integration/f0` + `AP-007`); `integration/f0` = base documental de F0 |
 | Último commit válido | Ver `git log -1`; base F0 anterior: `21a3b47` |
 | Autorización | `AGENTS.md` § «Autorización permanente de ejecución técnica» (mandato 2026-11-30) |
 | Límites duros | Sin `force-push`, sin merge a `main` sin revisión humana, sin despliegue, sin credenciales ni tenants reales, sin declarar cumplimiento ENS, sin firmas simuladas |
@@ -15,7 +15,7 @@
 ## Tickets
 | Estado | Tickets |
 |---|---|
-| Completados (F0) | `AP-001` (técnico), `AP-002a`, `AP-003`, `AP-004`, `AP-005` (base técnica), `AP-006` |
+| Completados | F0: `AP-001` (técnico), `AP-002a`, `AP-003`, `AP-004`, `AP-005` (base técnica), `AP-006`. F1: `AP-007` (CI remota aún sin ejecutar) |
 | En revisión | `AP-002b` (cierre visual aplazado a `AP-015a`) |
 | Pendientes | Resto del backlog (`docs/backlog.csv`, 61 filas) |
 
@@ -40,13 +40,14 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 
 ## Pruebas ejecutadas (última verificación)
 - `poc/engine-oracle`: `npm test` → 117/117 (90 casos 1.1.0 + 15 casos 1.1.1 + 12 propiedades).
+- `integration/f1` (AP-007): `pnpm lint`, `typecheck`, `test` (17), `build`, `test:e2e` (2, Chromium), `license:check` (347 paquetes), `pnpm audit` (0), SBOM CycloneDX: todos exit 0. **No verificado:** CI en GitHub; PostgreSQL en Docker (daemon no activo; solo `docker compose config`).
 - Conjunto de dependencias de `AP-007` en directorio temporal: `pnpm audit` 0 vulnerabilidades, `pnpm peers check` limpio.
 - Enlaces markdown relativos: 0 rotos.
 
 ## Próximas tareas
-1. Auditoría independiente del cierre F0 → corregir → registrar cierre técnico.
-2. `AP-007` en `feat/AP-007-monorepo-ci`.
-3. `AP-008` (esquema/BD) y `AP-016` (motor) en paralelo en *worktrees* separados.
+1. `AP-008` (esquema/BD, `packages/database`) y `AP-016` (motor, `packages/scheduling-engine`) en *worktrees* separados.
+2. Después: `AP-009` (con simulador OIDC/Graph), `AP-010`, `AP-011a/b`, `AP-012`, `AP-013`, `AP-014`, `AP-015a`.
+3. Comprobar la CI de GitHub tras el primer push de ramas de trabajo.
 
 ## Recuperación
 `git fetch`; `git checkout integration/f0`; leer este archivo, `AGENTS.md`, `docs/06-BACKLOG.md`, el registro de auditoría y el plan de `AP-007`; ejecutar `npm test` en `poc/engine-oracle`.
