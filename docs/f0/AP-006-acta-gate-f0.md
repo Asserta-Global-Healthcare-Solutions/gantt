@@ -27,7 +27,7 @@ Son **hipótesis de diseño autorizadas para arrancar F1**; cada una conserva su
 ### 2.1 Bloquean el Gate F0 (condiciones de esta acta)
 | ID | Condición | Estado a 2026-11-30 |
 |---|---|---|
-| G0-1 | Correcciones de la auditoría aplicadas y verificadas: 3 P0 y los P1 que afectan al inicio de F1 resueltos o aplazados con criterio de aceptación en el backlog; resto registrado en [AP-006-registro-auditoria.md](AP-006-registro-auditoria.md) (24 hallazgos) | Aplicadas; auditoría independiente por subagente (2026-11-30) con condiciones, corregidas en `integration/f0`; **re-verificación en curso** |
+| G0-1 | Correcciones de la auditoría aplicadas y verificadas: 3 P0 y los P1 que afectan al inicio de F1 resueltos o aplazados con criterio de aceptación en el backlog; resto registrado en [AP-006-registro-auditoria.md](AP-006-registro-auditoria.md) (24 hallazgos) | Aplicadas; auditoría independiente por subagente (2026-11-30) con condiciones, corregidas en `integration/f0`; **re-verificada el 2026-11-30 por el mismo auditor: sin bloqueantes para el Gate técnico; correcciones obligatorias para `AP-008` aplicadas** |
 | G0-2 | Base Git limpia: `integration/f0` contiene `origin/main` sin duplicidades documentales y sin cambios sin commitear | Cumplida en commit local (sin push) |
 | G0-3 | Contrato del motor `engine-contract 1.1.1` con los 90 casos de v1.1.0 inalterados más 15 casos nuevos, todos pasando en el oráculo (117/117) | Cumplida; revisión humana de `v111.json` aplazada a `AP-016` |
 | G0-4 | Plan formal de `AP-007` y deltas de `AP-008` completos y revisados críticamente | Cumplida (plan ejecutado en `feat/AP-007-monorepo-ci`) |
@@ -65,5 +65,5 @@ Mientras estén aplazadas, ningún documento puede afirmar que la accesibilidad 
 | Rol | Nombre | Fecha | Resultado |
 |---|---|---|---|
 | Responsable técnico (G0-1..G0-5, D-F0-1..8) | Mandato de ejecución autónoma recibido en sesión el 2026-11-30 (instrucción del responsable técnico; trazado en `AGENTS.md` v1.2 y `docs/PROJECT-STATUS.md`). **No es una firma corporativa** | 2026-11-30 | Cierre técnico autorizado |
-| Auditor independiente (verificación de G0-1) | Subagente auditor sin contexto previo (2026-11-30): GO WITH CONDITIONS; condiciones corregidas; re-verificación pendiente de registrar | 2026-11-30 | Condicional |
+| Auditor independiente (verificación de G0-1) | Subagente auditor sin contexto previo (2026-11-30): GO WITH CONDITIONS; condiciones corregidas; re-verificación sin bloqueantes | 2026-11-30 | GO (Gate técnico) |
 | Sponsor / responsable funcional (`P-01`/`P-02`) | Pendiente de designación | — | Pendiente (no bloquea este Gate técnico) |

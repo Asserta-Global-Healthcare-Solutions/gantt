@@ -17,7 +17,7 @@ Las estimaciones de semanas se revisan tras el cierre de F0 (`D-18`, teniendo en
 
 ## 2. Capas de pruebas
 - **Unitarias (`vitest`):** motor puro (`calendar`, `graph`, `schedule`, `cpm`, `baseline`, `distribution`, `cost`), validación Zod, dominio y evaluador de autorización. Objetivo ≥ 90% de ramas en `packages/scheduling-engine`; 100% de los 90 casos dorados de `AP-004`.
-- **Property-based (`fast-check`):** propiedades **`PR-01..PR-11`** (`AP-004 §11`, incluyendo `PR-07a/b`) sobre grafos aleatorios y comparación de CPM frente al oráculo semántico; **`PR-12`** ejecutando la suite dorada en **Node y Chromium headless** (`AT-23`).
+- **Property-based (`fast-check`):** propiedades **`PR-01..PR-12`** (13 identificadores con `PR-07a/b`, `AP-004 §11`; `PR-12` isomorfía) sobre grafos aleatorios y comparación de CPM frente al oráculo semántico; **`PR-12`** ejecutando la suite dorada en **Node y Chromium headless** (`AT-23`).
 - **Arquitectura:** tests automatizados impidiendo imports inversos y prohibiendo que `packages/scheduling-engine` importe Node, DOM, ORM, `Temporal` o mutaciones por Server Actions (`CH-10`).
 - **Integración PostgreSQL real:** FKs compuestas, `CHECK` sin autoasignación, exclusion constraints de tarifas, migraciones desde vacío y upgrade, rollback sin evento de auditoría (`ST-13`), permisos fila/campo, concurrencia `409`, idempotencia, dedupe `pg-boss` y `user_preference`/`user_view_preference`.
 - **E2E y visuales (`playwright` + `axe-core`):** flujos por roles sobre datos sintéticos; capturas 1280/1440/1920 y móvil 390 en claro y oscuro; `0` violaciones `axe-core` serias/críticas; prueba manual NVDA/VoiceOver (`P-31`) y matriz Safari/Firefox (`P-30`).
