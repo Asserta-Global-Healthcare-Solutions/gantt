@@ -12,7 +12,7 @@
 El Gantt es la vista central de Asserta Projects. Debe renderizar proyectos de hasta 1.000 tareas y 2.000 vínculos acíclicos (FS/SS/FF/SF), 3 niveles WBS, hitos (convención A), ruta crítica, líneas base, barra real frente a planificada, conflictos de planificación con trazo discontinuo, drag/resize con vista previa sin alterar la autoridad del motor backend, accesibilidad WCAG 2.2 AA con teclado y fidelidad total a **C · Asserta** (claro y oscuro, densidades 36/28 px).
 
 ## 2. Evidencia de AP-003 (build de producción Next.js 16.4.6 + React 19.3.1)
-Resultados detallados y revisión metodológica en [AP-003-poc-gantt.md](file:///c:/repositorios/gantt/gantt/docs/f0/AP-003-poc-gantt.md):
+Resultados detallados y revisión metodológica en [AP-003-poc-gantt.md](../f0/AP-003-poc-gantt.md):
 - **Frappe Gantt (`1.2.2`, MIT) — Descartada (`3,08/10`):** incumple E2/E3/E4 y requisitos básicos (sin WBS plegable, solo FS sin lag, sin línea base, 17.287 nodos DOM, render p95 `3.548 ms`, zoom p95 `2.225 ms`, sin `.d.ts`).
 - **SVAR React Gantt (`2.8.3`, MIT) — Descartada (`6,40/10`):** en edición MIT no renderiza líneas base ni permite estilizar los 259 vínculos de conflicto individualmente; introduce 3 violaciones `axe-core` internas (1 crítica `aria-valid-attr-value`); muta fechas si se pasa `duration` en días laborables; marca `productTrial: true`.
 - **DHTMLX Gantt Community (`10.1.0`, MIT) — Contingencia no aprobada automáticamente (`7,03/10`):** licencia MIT limpia, 0 `axe-core`, snapshot intacto y `link_class` para conflictos; pero `addTaskLayer` **no existe en Community** (incumple E2 para línea base sin hacks frágiles en `task_text`), singleton imperativo fuera de React y scroll p5 de `29,9 fps`.

@@ -13,9 +13,9 @@ La interfaz debe ser propia, coherente en 17 pantallas, accesible (WCAG 2.2 AA),
 
 ## 2. Decisión
 1. **Sistema de diseño oficial — Dirección C · Asserta (`AP-002a` cerrado, `AP-002b` base de implementación):**
-   - Tokens oficiales fijados en [AP-002a-sistema-diseno-c.md](file:///c:/repositorios/gantt/gantt/docs/f0/AP-002a-sistema-diseno-c.md), mapeados 1:1 a CSS custom properties + Tailwind v4 en `packages/ui` sin paletas paralelas.
+   - Tokens oficiales fijados en [AP-002a-sistema-diseno-c.md](../f0/AP-002a-sistema-diseno-c.md), mapeados 1:1 a CSS custom properties + Tailwind v4 en `packages/ui` sin paletas paralelas.
    - Fuentes locales OFL-1.1 (`Inter Tight Variable`, `JetBrains Mono Variable`) e iconos `lucide` (ISC), sin CDN. Identidad provisional (`--brand`) sustituible por tokens al recibir el manual corporativo (`P-25`).
-   - Las 17 pantallas y 7 recorridos de [AP-002b-diseno-completo.md](file:///c:/repositorios/gantt/gantt/docs/f0/AP-002b-diseno-completo.md) constituyen la base de implementación (cierre visual final pendiente de confirmación humana + pruebas Safari/Firefox `P-30` y NVDA/VoiceOver `P-31`).
+   - Las 17 pantallas y 7 recorridos de [AP-002b-diseno-completo.md](../f0/AP-002b-diseno-completo.md) constituyen la base de implementación (cierre visual final pendiente de confirmación humana + pruebas Safari/Firefox `P-30` y NVDA/VoiceOver `P-31`).
 2. **Preferencias de usuario versionadas en servidor (`RF-34`, `P-29` aprobada, ticket independiente `AP-015b`):**
    - Esquema cerrado y versionado (`schemaVersion = 1`) prohibiendo almacenes KV arbitrarios:
      - `user_preference` (global 1:1): `theme`, `density`, `defaultZoom`, `navCollapsed`, `panelMode`, `panelWidthPx (300..560)`, `taskColWidthPx (140..420)`.

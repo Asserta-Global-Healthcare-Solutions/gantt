@@ -22,15 +22,15 @@ Probabilidad (P) e impacto (I): B / M / A. **Ningún riesgo está aceptado todav
 
 ## 2. Condiciones de bloqueo: Gate F0 / `AP-006` / F1 vs fases posteriores
 
-Para no bloquear innecesariamente el arranque técnico de funcionalidades independientes, se separan explícitamente los bloqueos por hito:
+Para no bloquear innecesariamente el arranque técnico de funcionalidades independientes, se separan explícitamente los bloqueos por hito. **El criterio único del Gate F0 es [AP-006-acta-gate-f0.md](AP-006-acta-gate-f0.md) (2026-11-30); esta sección conserva el análisis de AP-005 y queda subordinada a esa acta.**
 
-### A. Decisiones que SÍ bloquean Gate F0 / `AP-006` / entrada a F1
+### A. Decisiones que bloqueaban el Gate F0 en la redacción de AP-005 (reclasificadas por el acta 2026-11-30)
 | Bloqueo | Decisión / Elemento | Responsable | Por qué bloquea F0 / `AP-006` / F1 |
 |---|---|---|---|
 | **B-F0-1** | Revisión técnica del paquete `AP-005` | Responsable técnico | Cierre técnico del entregable `AP-005` para Gate F0 |
-| **B-F0-2** | Categoría ENS objetivo de diseño (`P-05` base) | Seguridad | Si cambia de MEDIA a ALTA altera requisitos estructurales de `AP-006` (p. ej. `op.cont.2..4` obligatorias, refuerzos criptográficos) |
-| **B-F0-3** | Exclusión clínica y ausencia de campos médicos (`P-06` base) | DPD | Condiciona el modelo de datos inmutable (`DA-08`, `DA-09`, `DA-18`) que se congela en `AP-006` |
-| **B-F0-4** | Modelo de hosting/infraestructura UE y gestor de secretos (`P-08` base) | IT | Condiciona arquitectura de despliegue, red, backups PITR y configuración base en `AP-006` / `AP-007` |
+| **B-F0-2** | Categoría ENS objetivo de diseño (`P-05` base). **Autorizada como hipótesis MEDIA (acta D-F0-1); ratificación de Seguridad pendiente** | Seguridad | Si cambia de MEDIA a ALTA altera requisitos estructurales de `AP-006` (p. ej. `op.cont.2..4` obligatorias, refuerzos criptográficos) |
+| **B-F0-3** | Exclusión clínica y ausencia de campos médicos (`P-06` base). **Autorizada como decisión de diseño (acta D-F0-2); ratificación de DPD pendiente** | DPD | Condiciona el modelo de datos inmutable (`DA-08`, `DA-09`, `DA-18`) que se congela en `AP-006` |
+| **B-F0-4** | Modelo de hosting/infraestructura UE y gestor de secretos (`P-08` base). **UE por contenedores autorizada como hipótesis (acta D-F0-3); proveedor y gestor de secretos pendientes de IT; bloquea `AP-058`/`AP-053`, no `AP-007`/`AP-008`** | IT | Condiciona arquitectura de despliegue, red, backups PITR y configuración base en `AP-006` / `AP-007` |
 
 ### B. Decisiones que NO bloquean F0/F1 y solo bloquean fases o tickets posteriores
 | Ticket / Fase bloqueada | Decisiones pendientes | Responsable | Qué puede avanzar sin esperar |
@@ -64,9 +64,9 @@ Cada caso se implementa en el ticket indicado y se reejecuta en `AP-057` (piloto
 | ST-01 | Usuario sin acceso pide por UUID un proyecto, tarea, historial, exportación, job o SSE → `404`, sin datos ni temporización distinguible | Negativa, integración | `AP-011a` | `EP-04`, `EP-09`, `RF-13`, `AT-15` |
 | ST-02 | Token de otro tenant, `aud` incorrecto, `nonce` repetido, firma alterada o usuario sin asignación → login denegado y auditado en `DA-10` | Negativa | `AP-009` | `op.acc.1/6`, `RF-01`, ASVS V6/V9/V10 |
 | ST-03 | Sesión opaca: cookie sin `Secure`/`HttpOnly`/`__Host-` → fallo de build; fijación → ID rotado al iniciar sesión; inactividad 30 min y máximo absoluto 8 h; revocación masiva de todas las sesiones del usuario; detección `accountEnabled=false` / `signInSessionsValidFromDateTime` y política ante fallo Graph (`P-37`) | Integración, E2E | `AP-009` | `02 §4-5`, `P-32`, `P-33`, `P-37`, ASVS V7 |
-| ST-04 | Admin se concede a sí mismo `project.read` en un proyecto restringido → `403` y evento; inserción directa → CHECK BD la rechaza | Negativa, BD | `AP-011b` | `EP-01`, `D-16`, `AT-21` |
+| ST-04 | Admin se concede a sí mismo `project.read` en un proyecto restringido → `403` y evento; inserción directa → CHECK BD la rechaza. **Extensión `EP-12`:** inserción directa en `project_member` con `userId = addedBy` y rol distinto de `owner` → CHECK la rechaza; un `manager` que se promueve a `owner` o añade a un `owner` → `403` | Negativa, BD | `AP-011b` | `EP-01`, `D-16`, `AT-21` |
 | ST-05 | Admin se añade a un equipo con grants → queda pendiente de un segundo aprobador | Negativa | `AP-011b` | `EP-02` |
-| ST-06 | Manager concede `financial.read` sin tenerlo → `403` | Negativa | `AP-011b` | `EP-03` |
+| ST-06 | Manager concede `financial.read` sin tenerlo → `403`. **Extensión `EP-12`:** `capabilityOverrides` con clave distinta de `deny` o capability fuera del catálogo de proyecto → `400`/CHECK; ningún valor de `capabilityOverrides` concede `financial.*`, `audit.read`, `project.export`, `integration.manage` ni `time.approve` | Negativa | `AP-011b` | `EP-03` |
 | ST-07 | Revocar acceso o desactivar usuario con exportación encolada, descarga pendiente y SSE abierto → el job falla por autorización, la descarga devuelve `404` y SSE se corta | Negativa, integración | `AP-029`, `AP-044` | `EP-06` |
 | ST-08 | Break-glass: aprobado por el solicitante → rechazado; aprobado por tercero → caduca a su hora; notificación al owner y Seguridad | Negativa | `AP-011b` | `EP-07`, `P-15` |
 | ST-09 | Usuario sin `financial.read` → tareas, historial funcional (`RF-33`), exportación, plantillas y notificaciones omiten campos económicos en servidor | Negativa | `AP-011a`, `AP-056`, `AP-044` | `EP-05`, `01 §5`, `RF-33` |

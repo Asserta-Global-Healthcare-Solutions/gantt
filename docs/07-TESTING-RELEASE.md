@@ -7,9 +7,9 @@ Las estimaciones de semanas se revisan tras el cierre de F0 (`D-18`, teniendo en
 
 | Fase | Gate de salida | Evidencia mínima |
 |---|---|---|
-| **F0** | Aprobación del Gate F0: PRD v1.1, UX C · Asserta (`AP-002a/b`), contrato motor (`AP-004`), PoC Gantt + `ADR-002`, `ADR-001..010` y base de seguridad (`AP-005`) | Acta Gate F0, 90 fixtures dorados, benchmarks producción, galería 17 pantallas, 10 ADR y bloqueos registrados |
+| **F0** | Aprobación del Gate F0 técnico según el criterio único de [AP-006-acta-gate-f0.md](f0/AP-006-acta-gate-f0.md): UX C · Asserta (`AP-002a`; cierre visual de `AP-002b` aplazado a `AP-015a`), contrato motor `1.1.1` (`AP-004`), PoC Gantt + `ADR-002`, `ADR-001..010` y base de seguridad (`AP-005`) | Acta Gate F0, 90 fixtures v1.1.0 + casos v1.1.1, benchmarks producción, galería 17 pantallas, 10 ADR y bloqueos registrados |
 | **F1** | Monorepo CI, PostgreSQL/Drizzle, OIDC Entra + sesiones revocables, autorización deny-by-default, auditoría, CRUD y shell C operativos | CI verde (`lint`, `typecheck`, SCA, SBOM, `license:check`, secret scan), `ST-01..06/08/11/13/23` |
-| **F2** | Motor isomórfico (`PR-01..12`), renderizador propio virtualizado (`ADR-002`), tabla, Kanban, SSE/polling y CSV básico coherentes; CPM/baselines implementados y probados (`P-16`) | 90 fixtures en Node y Chromium (`AT-23`), rendimiento E2E (`≤ 50 ms` motor cliente, `≤ 100 ms` drag preview, `≥ 45 fps`), E2E |
+| **F2** | Motor isomórfico (`PR-01..12`), renderizador propio virtualizado (`ADR-002`), tabla, Kanban, SSE/polling y CSV básico coherentes; CPM/baselines implementados y probados (`P-16`) | 105 fixtures en Node y Chromium (`AT-23`), rendimiento E2E (`≤ 50 ms` motor cliente, `≤ 100 ms` drag preview, `≥ 45 fps`), E2E |
 | **F3 (Piloto)** | Colaboración, cartera, `AP-057` (seguridad piloto), `AP-058` (entorno UE + backup/restore ensayado) y `AP-035` (UAT piloto) aprobados | Informe `AP-057` (0 altos/críticos), acta de restauración `ST-21`, UAT sintético + smoke tenant |
 | **F4** | Capacidad, horas y costes conciliados con fixtures de negocio (`DIST-01..06`, `COST-01..08`) | Pruebas decimal exacto, coste incompleto, privacidad proyectos restringidos y `ST-09/10` |
 | **F5** | Import/export (incl. PDF/PNG local) y conectores Teams (tenant) y Jira (lectura) validados en sandbox | Pruebas `ST-14..17`, fallos `429/401/5xx`, DLQ y PDFs visuales |
@@ -50,7 +50,7 @@ Las estimaciones de semanas se revisan tras el cierre de F0 (`D-18`, teniendo en
 | **AT-20** | RF-33, 13, 14 | Historial de tarea/proyecto muestra diff; sin `financial.read` oculta costes; usuario revocado recibe `404` |
 | **AT-21** | RF-13, 14, 32 | `platform.admin` no puede concederse acceso a proyecto restringido (`CHECK` + servicio); break-glass aprobado por tercero caduca y se audita |
 | **AT-22** | RF-05, 19 | Crear asignaciones no altera `estimatedEffortMinutes`; estimado, planificado y real cuadran por separado |
-| **AT-23** | RNF-10, RF-07 | Suite dorada de 90 casos da resultados idénticos byte a byte en Node y Chromium headless (`PR-12`, `preview_mismatch = 0`) |
+| **AT-23** | RNF-10, RF-07 | Suite dorada de 105 casos (90 de `1.1.0` + 15 de `1.1.1`) da resultados idénticos byte a byte en Node y Chromium headless (`PR-12`, `preview_mismatch = 0`) |
 | **AT-24** | RF-34, RNF-01 | Preferencias globales y por proyecto/vista (zoom, columnas/orden) se sincronizan entre dispositivos, se adaptan a 1920/1280/390 px sin sobrescribirse y se restablecen; campos/columnas arbitrarias → `400`; proyecto sin acceso → `404`; aislamiento total ni `platform.admin` (`ST-23`) |
 
 ## 4. Release y operación

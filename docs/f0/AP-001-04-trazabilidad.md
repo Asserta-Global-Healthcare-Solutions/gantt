@@ -76,7 +76,7 @@ La matriz conecta cada hallazgo de la auditoría inicial (H) con su decisión (D
 |---|---|---|
 | ADR-001 Stack y hosting | [0001](../adr/0001-stack-monorepo-y-dependencias.md): Next 16.4.6 / React 19.3.1, pnpm, Drizzle, Zod, licencias (`@img/sharp`), `P-08` | `AP-007`, `AP-058` (`P-08`) |
 | ADR-002 Renderer Gantt | [0002](../adr/0002-renderizador-gantt-propio.md): **Aprobado (`P-38`)** render propio virtualizado, límites AP-003 y criterios F2 | `AP-022`, `AP-023` |
-| ADR-003 Motor temporal | [0003](../adr/0003-motor-planificacion-isomorfico.md): `engine-contract 1.1.0`, 90 casos dorados, `PR-01..12`, `P-04`, `P-23` | `AP-016..021`, `AP-027` |
+| ADR-003 Motor temporal | [0003](../adr/0003-motor-planificacion-isomorfico.md): `engine-contract 1.1.1`, 90 casos dorados + 15 de `1.1.1`, `PR-01..12`, `P-04`, `P-23` | `AP-016..021`, `AP-027` |
 | ADR-004 Identidad y acceso | [0004](../adr/0004-identidad-sesiones-y-autorizacion.md): `openid-client`, sesiones sin CAE + Graph (`P-32/33/37`), `access_grant`, break-glass (`P-15`), `RF-34` | `AP-009`, `AP-011a/b`, `AP-015b` |
 | ADR-005 Recursos y costes | [0005](../adr/0005-recursos-tiempos-y-costes.md): responsable/colaboradores, 3 esfuerzos, recurso 1:1, EUR decimal, `P-10/11/12` | `AP-014`, `AP-036..041` |
 | ADR-006 Teams | [0006](../adr/0006-integracion-teams-workflows.md): modo tenant prioritario, PoC SP (`P-22`), prohibido `Anyone` sin aceptación, SSRF | `AP-046`, `AP-047` |

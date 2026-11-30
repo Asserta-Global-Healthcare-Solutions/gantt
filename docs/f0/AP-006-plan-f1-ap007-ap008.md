@@ -1,130 +1,145 @@
-# Plan de preparación F1 — `AP-007` y `AP-008` (Plan Mode)
+# Plan formal F1 — `AP-007` (definitivo) y deltas de `AP-008` (Plan Mode)
 
 | Campo | Valor |
 |---|---|
-| Estado | **Plan listo — NO implementado hasta aprobación explícita del Gate F0** |
-| Fecha | 2026-11-27 |
+| Estado | **Plan definitivo propuesto — NO implementado.** Requiere aprobación humana del Gate F0 ([acta](AP-006-acta-gate-f0.md)) y de este plan |
+| Fecha | 2026-11-30 (sustituye la versión del 2026-11-27) |
 | Precedencia | Gate F0 aprobado → `AP-007` (`feat/AP-007-monorepo-ci`) → `AP-008` (`feat/AP-008-postgres-drizzle`) |
-| ADRs aplicables | `ADR-001`, `ADR-002`, `ADR-003`, `ADR-004`, `ADR-008`, `ADR-009`, `ADR-010` |
+| ADR y requisitos | `ADR-001`, `ADR-002`, `ADR-003`, `ADR-004`, `ADR-008`, `ADR-009`, `ADR-010` · `RNF-10`, `RNF-11`, `RNF-12`, `ST-20` |
+| Base | Commit candidato de F1 indicado en el informe de cierre (sin push) |
 
 ---
 
-## 1. Plan de `AP-007` — Inicializar monorepo, convenciones y CI/CD
+## 1. `AP-007` — Monorepo, convenciones y CI/CD
 
-### Objetivo y requisitos
-Crear la base ejecutable del monorepo `pnpm` sobre **Next.js 16 + React 19 + TypeScript strict** con verificación automática de arquitectura, licencias, SBOM, SCA y secretos en cada PR (`RNF-10`, `RNF-12`, `ST-20`).
+### 1.1 Objetivo
+Base ejecutable y verificable del monorepo `pnpm` sobre Next.js 16 + React 19 + TypeScript estricto, con calidad, cadena de suministro y límites de arquitectura comprobados en cada PR. **Sin lógica de dominio, motor, esquema ni autenticación.**
 
-### Estructura definitiva del monorepo
+### 1.2 Estructura (según [03 §2](../03-ARQUITECTURA.md); nombres de directorio normativos)
 ```text
-.
-├── apps/
-│   ├── web/                          # Next.js 16.4.6 App Router (UI C · Asserta + BFF /api/v1)
-│   │   ├── app/                      # Rutas App Router + /api/v1/healthz y /readyz
-│   │   ├── components/
-│   │   ├── server/                   # Servicios de aplicación (sin mutaciones por Server Actions)
-│   │   └── public/
-│   └── worker/                       # Proceso Node separado (pg-boss, outbox, export, conectores)
-│       └── src/
-├── packages/
-│   ├── contracts/src/                # Esquemas Zod .strict() compartidos y tipos OpenAPI
-│   ├── domain/src/                   # Reglas puras (projects, tasks, resources, time, costs, templates, preferences)
-│   ├── scheduling-engine/src/        # Motor puro isomórfico (0 deps Node/DOM/ORM/Temporal)
-│   ├── authorization/src/            # Evaluador deny-by-default con alcance org/team/project
-│   ├── database/                     # Esquemas Drizzle, migraciones SQL, queries y seeds (AP-008)
-│   ├── integrations/src/             # Adaptadores aislados (graph, teams, jira)
-│   ├── ui/src/                       # Tokens C · Asserta + Tailwind v4 + componentes accesibles
-│   └── gantt-adapter/src/            # Renderizador propio virtualizado (ADR-002)
-├── tests/
-│   ├── architecture/                 # Reglas de límites de importación y no-Server-Actions
-│   ├── fixtures/                     # Reutiliza/enlaza docs/f0/fixtures/engine/
-│   ├── integration/
-│   ├── e2e/
-│   ├── security/
-│   └── performance/
-├── infrastructure/
-│   └── docker/                       # docker-compose.yml (PostgreSQL 16/17 local) + init-roles.sql
-├── .github/workflows/ci.yml          # Pipeline PR fijado por SHA
-├── pnpm-workspace.yaml
-├── package.json                      # packageManager fijado + scripts raíz
-├── tsconfig.base.json
-├── eslint.config.mjs
-├── .env.example                      # Solo nombres de variables, nunca valores/secretos
-└── THIRD_PARTY_NOTICES.md            # Atribución de licencias (incl. tratamiento LGPL @img/sharp)
+apps/web/{app,components,server,public}      # Next 16 App Router; solo /api/v1/healthz en AP-007
+apps/worker/src/                              # proceso Node separado; stub que arranca y registra
+packages/{domain,scheduling-engine,database,contracts,authorization,integrations,ui,gantt-adapter}/src/
+tests/{architecture,fixtures,integration,e2e,security,performance}/
+infrastructure/docker/docker-compose.yml     # solo PostgreSQL 17 (roles e init en AP-008)
+scripts/check-licenses.mjs                    # control de licencias (usa `pnpm licenses`)
+.github/workflows/ci.yml
+pnpm-workspace.yaml  package.json  tsconfig.base.json  eslint.config.mjs  .prettierrc.json
+vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.md
 ```
+- Paquetes internos `@asserta/<directorio>` (`private: true`, nunca publicados): `@asserta/web`, `@asserta/worker`, `@asserta/domain`, `@asserta/scheduling-engine`, `@asserta/database`, `@asserta/contracts`, `@asserta/authorization`, `@asserta/integrations`, `@asserta/ui`, `@asserta/gantt-adapter`. Cada paquete exporta solo un marcador (`export {}`/constante de versión); el motor real es `AP-016`.
+- `tests/fixtures` **enlaza** (no copia) `docs/f0/fixtures/engine/`.
+- **Separación PoC ↔ producción (invariante):** `poc/` queda **fuera** de `pnpm-workspace.yaml`, de `tsconfig`, de `eslint`, `prettier`, `vitest` y de la CI; el código de producción no importa de `poc/` ni `poc/` de producción; sus `package-lock.json` no entran en `pnpm-lock.yaml`. Se añade `poc/README.md` con el aviso «desechable, no importar» y un test de arquitectura (A4) que lo verifica.
 
-### Dependencias iniciales fijadas (verificadas 2026-11-27, regla madurez ≥ 14 días salvo CVE)
-- **Base:** `node >= 24.x`, `pnpm@12.x`, `typescript@5.8.3` (Apache-2.0), `next@16.4.6` (MIT), `react@19.3.1` (MIT), `react-dom@19.3.1` (MIT), `zod@4.6.7` (MIT), `tailwindcss@4.3.5` (MIT), `pino@10.4.0` (MIT).
-- **Calidad y pruebas:** `vitest` (versión parcheada con ≥ 14 días al abrir `AP-007`), `eslint` + `eslint-plugin-boundaries`, `prettier`, `playwright@1.65.1` (Apache-2.0, en F2/E2E), herramienta SBOM CycloneDX + verificador de licencias en `scripts/check-licenses.mjs`.
-- **Tratamiento `@img/sharp` (`ADR-001`):** `next.config.ts` configura `images: { unoptimized: true }`, `poweredByHeader: false` y cabeceras de seguridad base; `scripts/check-licenses.mjs` falla en CI ante `GPL`/`AGPL`/comercial y exige entrada documentada en `THIRD_PARTY_NOTICES.md` para cualquier dependencia `LGPL`/`MPL`.
-- **Fuentes e iconos locales:** `@fontsource-variable/inter-tight`, `@fontsource-variable/jetbrains-mono` (OFL-1.1) y `lucide-react` (ISC), sin CDN.
+### 1.3 Versiones exactas verificadas (registro npm, 2026-11-30; política: ≥ 14 días salvo CVE)
+`pnpm audit --audit-level=low` sobre este conjunto resuelto: **0 vulnerabilidades**; `pnpm peers check`: sin incidencias; 388 paquetes entre directos y transitivos.
 
-### Comandos raíz estandarizados
-| Comando | Finalidad |
+| Paquete | Versión | Licencia | Publicada | Notas |
+|---|---|---|---|---|
+| `node` (local y CI) | `24.19.x` LTS | MIT | — | `engines.node >=24.19.0`, `engine-strict` |
+| `pnpm` (`packageManager`) | `12.21.0` | MIT | 2026-11-13 | `12.22`/`12.23` descartadas (< 14 días) |
+| `next` | `16.4.6` | MIT | 2026-11-09 | Active LTS |
+| `react` · `react-dom` | `19.3.1` | MIT | 2026-10-14 | |
+| `typescript` | `6.0.3` | Apache-2.0 | 2026-04-16 | Compatible con `typescript-eslint` (`<6.1.0`); `7.x` descartada. Fallback `5.9.3` si hay bloqueo |
+| `zod` | `4.6.7` | MIT | 2026-10-12 | Validación `.strict()` del entorno |
+| `pino` | `10.4.0` | MIT | 2026-10-02 | Logs JSON sanitizados |
+| `tailwindcss` · `@tailwindcss/postcss` | `4.3.5` | MIT | 2026-11-06 | Tokens C · Asserta |
+| `@fontsource-variable/inter-tight` · `@fontsource-variable/jetbrains-mono` | `5.3.0` | OFL-1.1 | 2026-07-19 | Fuentes locales, sin CDN |
+| `eslint` · `@eslint/js` | `9.39.5` | MIT | 2026-07-10 | *Deprecated* en npm; `eslint 10` incompatible con `eslint-config-next 16.4.6` (riesgo AUD-14) |
+| `typescript-eslint` | `8.73.0` | MIT | 2026-11-16 | Excepción CVE: corrige `GHSA-g3hv-75wg-m249` |
+| `eslint-config-next` | `16.4.6` | MIT | 2026-11-09 | |
+| `prettier` | `3.10.1` | MIT | 2026-11-12 | |
+| `vitest` · `@vitest/coverage-v8` | `5.1.0` | MIT | 2026-11-02 | |
+| `@playwright/test` | `1.65.1` | Apache-2.0 | 2026-11-13 | Solo Chromium en `AP-007` |
+| `@types/node` · `@types/react` · `@types/react-dom` | `24.19.2` · `19.3.0` · `19.3.0` | MIT | 2026-09/10 | |
+
+**Aplazados** (se instalan en su ticket): `drizzle-orm 0.45.4`, `drizzle-kit 0.31.11`, `pg 8.23.1` (`AP-008`); `pg-boss 12.38.2` (`AP-031`); `fast-check 4.10.2` (`AP-016`); `@tanstack/react-table 9.3.1` (`AP-024`); `lucide-react 1.73.0` (`AP-015a`); `openid-client 6.9.1` (`AP-009`); `@axe-core/playwright` (`MPL-2.0`, `AP-015a`). **Descartados:** `eslint-plugin-boundaries` (arrastra `minimatch` vulnerable; sustituido por tests propios) y `dependency-cruiser` (18.8.0 con 14 días justos).
+
+**Licencias del conjunto (verificadas):** MIT 330, Apache-2.0 23, ISC 13, BSD-2 7, BSD-3 2, BlueOak-1.0.0 3, OFL-1.1 2, `MPL-2.0` 3 (`axe-core`, `lightningcss` ×2; solo desarrollo/build), `Apache-2.0 AND LGPL-3.0-or-later` 1 (`@img/sharp-win32-x64@0.35.6`, opcional de `next`), CC-BY-4.0, CC0-1.0, 0BSD, Python-2.0 (1 cada una). Sin GPL/AGPL/comercial. Tratamiento `LGPL`: `images: { unoptimized: true }` y entrada en `THIRD_PARTY_NOTICES.md`.
+
+### 1.4 Configuración
+- **Raíz:** `packageManager: "pnpm@12.21.0"`; `.npmrc` con `save-exact=true` y `engine-strict=true`; `pnpm-workspace.yaml` con `packages: [apps/*, packages/*]`, **`minimumReleaseAge: 20160`** (14 días, verificado que bloquea) y `minimumReleaseAgeExclude: [typescript-eslint, '@typescript-eslint/*']` (excepción CVE documentada); scripts de dependencias bloqueados salvo lista explícita (`onlyBuiltDependencies`).
+- **TypeScript:** `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, ESM puro; `tsconfig.base.json` heredado por todos los paquetes; `references` solo de producción.
+- **ESLint 9 flat config** (`typescript-eslint` strict, `eslint-config-next` en `apps/web`, `no-restricted-imports` por paquete); `ignores: ['poc/**', 'docs/**', '**/.next/**']`. **Prettier** 3 (`printWidth 100`, comillas simples) con `.prettierignore` para `poc/` y `docs/`.
+- **Vitest 5** con `projects` (un proyecto por paquete + `tests/architecture`); cobertura `v8` solo informativa.
+- **Playwright** (`tests/e2e`): `webServer` = `next start`; un smoke: `GET /api/v1/healthz → 200 {"status":"ok"}` y la portada renderiza; Chromium únicamente (Safari/Firefox: `P-30`, aplazada).
+- **Next (`apps/web`):** `poweredByHeader: false`, `images: { unoptimized: true }`, cabeceras base (`X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `frame-ancestors 'none'`); la CSP completa sin `unsafe-inline` y el cookie `__Host-asserta_sid` llegan con `AP-009`/`AP-057`.
+- **Variables de entorno:** `.env.example` solo con **nombres** (`NODE_ENV`, `APP_BASE_URL`, `LOG_LEVEL`, `DATABASE_URL`, `POSTGRES_PASSWORD`), nunca valores reales; `.env*` ignorados salvo el ejemplo; carga validada con Zod `.strict()` en `apps/web/server/env.ts` (falla al arrancar si falta o sobra algo); solo `NEXT_PUBLIC_*` para valores no secretos; ningún secreto en logs (`pino` con `redact`).
+- **PostgreSQL 17 para desarrollo:** `docker-compose.yml` con `postgres:17.11-alpine3.24@sha256:<digest resuelto y registrado en AP-007>`, puerto `127.0.0.1:5432`, volumen con nombre, `healthcheck pg_isready`, contraseña tomada de `.env`. `17.12` solo cuando cumpla 14 días o por CVE.
+- **`.gitignore`** (hoy no existe): `node_modules`, `.next`, `coverage`, `test-results`, `playwright-report`, `.env*` (salvo `.env.example`), `*.tsbuildinfo`.
+
+### 1.5 Comandos raíz
+| Comando | Función | Estado tras `AP-007` |
+|---|---|---|
+| `pnpm lint` | ESLint + Prettier `--check` | Real |
+| `pnpm typecheck` | `tsc --noEmit` por paquete | Real |
+| `pnpm test` | Vitest unitario + `tests/architecture` | Real |
+| `pnpm test:e2e` | Playwright (smoke) | Real, 1 prueba |
+| `pnpm build` | Build de producción de `apps/*` y paquetes | Real |
+| `pnpm license:check` | `scripts/check-licenses.mjs` sobre `pnpm licenses list --json` + `THIRD_PARTY_NOTICES.md` | Real |
+| `pnpm sbom` | `pnpm sbom --sbom-format cyclonedx` | Real |
+| `pnpm dev` / `pnpm db:up` / `pnpm db:down` | Web + worker / Compose PostgreSQL 17 | Real |
+| `pnpm test:integration`, `test:security`, `test:performance`, `db:migrate`, `db:seed` | — | **Placeholders que fallan con mensaje claro «no implementado (AP-008/…)»**; nunca verdes en falso |
+
+### 1.6 CI (`.github/workflows/ci.yml`)
+- Disparo: `pull_request` y `push` a `integration/**` y `main`; **nunca** `pull_request_target`. `permissions: contents: read`; `concurrency` con cancelación; `timeout-minutes`; sin secretos.
+- Acciones fijadas por SHA completo: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1` (v7.1.0), `pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115` (v6.1.1), `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2). Re-verificar SHA y antigüedad al implementar.
+- Jobs: **`quality`** (`install --frozen-lockfile` → `lint` → `typecheck` → `test` → `build`); **`supply-chain`** (`pnpm audit --audit-level=moderate`, `license:check`, `pnpm sbom` como artefacto, **gitleaks CLI `8.30.1`** descargado con SHA-256 `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` verificado, sin `gitleaks-action` por requerir licencia en organizaciones); **`e2e`** (`playwright install --with-deps chromium` → `test:e2e`).
+- Local equivalente: los mismos comandos; la CI no puede ser el único sitio donde corren.
+
+### 1.7 Tests de arquitectura (`tests/architecture`, Vitest + API de TypeScript, sin dependencias nuevas)
+| ID | Falla si… |
 |---|---|
-| `pnpm dev` | Arranca `apps/web` y `apps/worker` en local (con PostgreSQL vía Docker Compose) |
-| `pnpm lint` | ESLint + reglas de límites de paquetes + formato |
-| `pnpm typecheck` | `tsc --noEmit` en todos los paquetes del workspace |
-| `pnpm test` | Tests unitarios + tests de arquitectura (`vitest run`) |
-| `pnpm test:integration` | Tests de integración contra PostgreSQL real |
-| `pnpm test:e2e` | Suite Playwright + `axe-core` (a partir de F1/F2) |
-| `pnpm test:security` | Casos `ST-01..23` aplicables por fase |
-| `pnpm test:performance` | Benchmarks reproducibles `RNF-03` / `ADR-002` (F2/F6) |
-| `pnpm build` | Build de producción de todos los paquetes y apps |
-| `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:seed` | Generación, migración y semillas sintéticas Drizzle (`AP-008`) |
-| `pnpm license:check` | Auditoría de licencias directas y transitivas + verificación de `THIRD_PARTY_NOTICES.md` |
+| A1 | `packages/scheduling-engine` importa `node:*`, `react`, `next`, `pg`, `drizzle-orm`, otro `@asserta/*` o usa `Temporal`, `Date.now`, `new Date()`, `Math.random`, `process.env` |
+| A2 | `apps/web` contiene la directiva `'use server'` o ficheros `actions.*` |
+| A3 | Se rompe la matriz de dependencias: `domain` → `apps/*`/`database`; `ui` → algo distinto de `contracts` + `gantt-adapter`; `database` → `apps/*`; ciclos entre paquetes |
+| A4 | `poc/` aparece en el workspace, en un `tsconfig`/ESLint/Vitest raíz, es importado desde producción o importa de producción |
+| A5 | `next.config` sin `poweredByHeader: false` e `images.unoptimized: true`; nombres de paquete distintos de la lista normativa |
+| A6 (`AP-008`) | El esquema Drizzle usa `real`, `doublePrecision`, `float` o `money` |
 
-### CI/CD (`.github/workflows/ci.yml`)
-- Todas las GitHub Actions fijadas por **SHA completo de 40 caracteres** (nunca `@v4` mutable) y `permissions: contents: read`.
-- Jobs paralelos en cada PR:
-  1. `quality`: `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm build`.
-  2. `supply-chain`: `pnpm audit --audit-level=high`, `pnpm license:check`, generación de artefacto SBOM CycloneDX y escaneo de secretos (`gitleaks` fijado por SHA, `ST-20`).
-  3. `integration` (habilitado en `AP-008`): servicio `postgres:16-alpine` efímero → `pnpm db:migrate` → `pnpm db:seed` → `pnpm test:integration`.
+### 1.8 Invariantes, riesgos y alternativas
+- **Invariantes:** sin código de dominio ni datos reales; sin Server Actions; versiones exactas; sin CDN ni activos externos; motor sin Node/DOM; `poc/` aislado.
+- **Riesgos:** `eslint 9` *deprecated* (AUD-14); TypeScript 6 puede exigir ajustes de `tsconfig` (fallback `5.9.3`); la imagen Docker no se ha descargado ni su digest resuelto (AUD-15); `pnpm sbom`/`licenses` probados con `12.6.0` (AUD-16); `@img/sharp` opcional.
+- **Alternativas descartadas:** `eslint-plugin-boundaries` (vulnerabilidad transitiva), `gitleaks-action` (licencia), `dependency-cruiser` (madurez), Turborepo/Nx (no hay necesidad con 10 paquetes; añadir cuando el tiempo de CI lo justifique).
 
-### Convenciones de código e invariantes
-- TypeScript `strict: true`, `noUncheckedIndexedAccess: true`, ESM puro, Conventional Commits (`feat(AP-xxx): ...`).
-- Tests de arquitectura fallan el build si: (a) `packages/scheduling-engine` importa `node:*`, `react`, `next`, `pg`, `drizzle-orm`, `Temporal` o `Date.now`; (b) `apps/web` define `'use server'` para mutaciones; (c) `packages/domain` importa `apps/*` o `packages/database`.
-- `poc/` queda fuera de `pnpm-workspace.yaml` para no contaminar el lockfile de producción.
+### 1.9 Pruebas y evidencia exigidas al cerrar `AP-007`
+`pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `license:check`, `pnpm audit`, `pnpm sbom`, gitleaks y `docker compose up -d` + `pg_isready`, con **comandos reales, exit codes y recuento de tests**; prueba negativa de cada test de arquitectura (A1..A5 fallan al introducir la violación); CI verde en un PR de la rama. Reportar explícitamente lo no ejecutado.
 
-### Fuera de alcance en `AP-007`
-Esquema de BD y migraciones (`AP-008`), autenticación Entra (`AP-009`), lógica del motor (`AP-016`), despliegue a entornos corporativos (`AP-058`).
+### 1.10 Fuera de alcance
+Esquema y migraciones (`AP-008`), auth Entra (`AP-009`), motor (`AP-016`), UI C · Asserta (`AP-015a`), despliegue (`AP-058`), cualquier `push`, merge o publicación.
+
+### 1.11 Preguntas para el responsable
+1. ¿Se acepta el ámbito `@asserta/*` para paquetes internos privados? 2. ¿Se acepta `eslint 9.39.5` (*deprecated*) hasta que `eslint-config-next` admita `eslint 10`? 3. ¿`typescript 6.0.3` (recomendado) o `5.9.3`? 4. ¿Runners `ubuntu-24.04` alojados por GitHub y descarga de Chromium en CI aceptables? 5. ¿Protección de rama en `main`/`integration/f0` la configura IT?
 
 ---
 
-## 2. Plan de `AP-008` — Base PostgreSQL, Drizzle y migraciones
+## 2. `AP-008` — Base PostgreSQL 17, Drizzle y migraciones (deltas incorporados)
 
 ### Objetivo y requisitos
-Configurar PostgreSQL 16/17 local y de CI, roles de mínimo privilegio, esquema inicial Drizzle v1.1 con constraints duras, migraciones reproducibles (desde vacío y upgrade) y semillas sintéticas (`RNF-11`, `RF-03`, `RF-04`, `RF-13`, `RF-14`, `RF-34`, `ST-04`, `ST-13`).
+PostgreSQL **17** local y de CI, roles de mínimo privilegio, esquema inicial Drizzle v1.1 con constraints duras, migraciones reproducibles (desde vacío y upgrade) y semillas sintéticas (`RNF-11`, `RF-03`, `RF-04`, `RF-13`, `RF-14`, `RF-34`, `ST-04`, `ST-13`).
 
 ### Archivos previstos (`feat/AP-008-postgres-drizzle`)
-- `infrastructure/docker/docker-compose.yml`: PostgreSQL 16/17 con volumen local, healthcheck `pg_isready`, puerto solo en `127.0.0.1:5432` y script de inicialización `init-roles.sql`.
-- `infrastructure/docker/init-roles.sql`: crea 3 roles separados en BD:
-  - `asserta_migrator`: ejecuta DDL/migraciones únicamente durante despliegue o CI (nunca usado por la app en runtime).
-  - `asserta_app`: mínimo privilegio (`SELECT`, `INSERT`, `UPDATE`, `DELETE` en tablas operativas; **solo `SELECT` e `INSERT` en `audit_event`** — `UPDATE` y `DELETE` explícitamente revocados, `ST-13`; sin permisos DDL).
-  - `asserta_purge`: rol separado inactivo en runtime para purgas aprobadas y auditadas por DPD/Seguridad.
-- `packages/database/`:
-  - `drizzle.config.ts` (versiones fijadas: `drizzle-orm@0.45.4`, `drizzle-kit@0.31.11`, `pg@8.23.1`).
-  - `src/schema/`: módulos por agregado (`identity.ts`, `authorization.ts`, `projects.ts`, `tasks.ts`, `calendars.ts`, `audit-outbox.ts`, `preferences.ts`).
-  - `migrations/0000_init.sql` (+ `0001_constraints_and_roles.sql`): migración SQL explícita con:
-    - `organization`, `user` (`UNIQUE(tid, oid)`), `session` (`idHash PK`, índice `(userId, revokedAt)`), `team`, `team_member`.
-    - `access_grant` con **`CHECK (principal_type <> 'user' OR principal_id <> granted_by)`** (anti-autoasignación en BD, `ST-04`).
-    - `access_request` con **`CHECK (approver_id <> requester_id)`** (break-glass).
-    - `project` (`visibility`, `revision`), `project_member` (`UNIQUE(projectId, userId)`).
-    - `calendar`, `calendar_version` (inmutable sin `validFrom`), `calendar_exception`.
-    - `task` (`responsibleUserId`, `estimatedEffortMinutes`, `sortKey`, `remainingDurationDays`, `remainingAsOf`, sin `requestedStart`, FK compuesta `(parentId, projectId)`), `task_collaborator`, `task_dependency` (FK compuestas, `UNIQUE(predecessorId, successorId, type)`, `CHECK(predecessorId <> successorId)`), `schedule_conflict`.
-    - `user_preference` (`schemaVersion`, checks `panelWidthPx BETWEEN 300 AND 560`, `taskColWidthPx BETWEEN 140 AND 420`) y `user_view_preference` (`UNIQUE(userId, COALESCE(projectId, '00000000-0000-0000-0000-000000000000'::uuid), viewKey)`).
-    - `audit_event` (índice `(projectId, targetType, targetId, occurredAt)` para `RF-33`), `outbox_event`, `idempotency_record`.
-  - `src/seeds/synthetic.ts`: semillas 100% sintéticas equivalentes al escenario `PPV2`/`MERP`/`ILAB`/`AUDA` (sin datos reales ni clínicos, idempotentes).
-- `tests/integration/database.test.ts`: pruebas contra PostgreSQL real verificando:
-  1. Migración limpia desde BD vacía y re-ejecución idempotente (upgrade).
-  2. Rechazo por BD de autoasignación en `access_grant` (`ST-04`) y de auto-aprobación en `access_request`.
-  3. Rechazo por BD de `UPDATE` y `DELETE` sobre `audit_event` usando `asserta_app` (`ST-13`) y ausencia de evento tras rollback transaccional.
-  4. Rechazo de cruces de proyecto en `task.parentId` y `task_dependency` (FK compuestas).
-  5. Rechazo de `panelWidthPx`/`taskColWidthPx` fuera de rango en `user_preference` y unicidad en `user_view_preference` con `projectId IS NULL`.
-  6. Ejecución idempotente de `pnpm db:seed`.
+- `infrastructure/docker/{docker-compose.yml,init-roles.sql}` (imagen de `AP-007`): roles `asserta_migrator` (DDL, solo despliegue/CI), `asserta_app` (CRUD operativo; **solo `SELECT`/`INSERT` en `audit_event`**, sin DDL), `asserta_purge` (inactivo en runtime).
+- `packages/database/{drizzle.config.ts,schema,migrations,queries,seeds}` con `drizzle-orm 0.45.4`, `drizzle-kit 0.31.11`, `pg 8.23.1`. Migración SQL explícita (`0000_init.sql`, `0001_constraints_and_roles.sql`) con:
+  - `organization`, `user` (`UNIQUE(tid, oid)`), `session` (`idHash PK`, índice `(userId, revokedAt)`), `team`, `team_member`.
+  - `access_grant` con `CHECK (principal_type <> 'user' OR principal_id <> granted_by)`; `access_request` con `CHECK (approver_id <> requester_id)`.
+  - **`project_member`: `added_by NOT NULL`, `approved_by`, `CHECK (user_id <> added_by OR role = 'owner')`, `capability_overrides jsonb` con `CHECK` de forma `{ "deny": [...] }` y de catálogo de capabilities de proyecto (solo restringe; `EP-12`).**
+  - `project` (`visibility`, `revision`), `calendar`, `calendar_version` (inmutable, sin `validFrom`), `calendar_exception`, `task` (FK compuesta `(parentId, projectId)`, sin `requestedStart`), `task_collaborator`, `task_dependency` (FK compuestas, `UNIQUE`, `CHECK(predecessorId <> successorId)`), `schedule_conflict`.
+  - `user_preference` y `user_view_preference` (checks de rango y `UNIQUE(userId, COALESCE(projectId, '0000…'::uuid), viewKey)`).
+  - **`audit_event` con `outcome` en un tipo/`CHECK` `ALLOW | DENY | ERROR`**, índice `(projectId, targetType, targetId, occurredAt)`; `outbox_event`; `idempotency_record`.
+- **Tipos monetarios (normativos, `05`):** `rate.amount numeric(14,4)`, `costSnapshot`/`budget.amount numeric(14,2)`, moneda `'EUR'`; esas tablas llegan en `AP-031`/`AP-036..048`. En `AP-008` solo se instala el test **A6** (prohibido `real`/`double precision`/`float`/`money`).
+- `src/seeds/synthetic.ts`: semillas 100 % sintéticas (`PPV2`/`MERP`/`ILAB`/`AUDA`), idempotentes, sin datos reales ni clínicos.
+- `tests/integration/database.test.ts` contra PostgreSQL 17 real:
+  1. Migración limpia desde vacío y re-ejecución (upgrade).
+  2. Rechazo por BD de autoasignación en `access_grant` (`ST-04`) y de autoaprobación en `access_request`.
+  3. **Rechazo por BD de `project_member` con `userId = addedBy` y rol ≠ `owner`, y de `capabilityOverrides` fuera de forma o catálogo (`EP-12`, `ST-04`/`ST-06`).**
+  4. Rechazo de `UPDATE`/`DELETE` sobre `audit_event` con `asserta_app` (`ST-13`), de un `outcome` fuera de `ALLOW/DENY/ERROR`, y ausencia de evento tras rollback.
+  5. Rechazo de cruces de proyecto en `task.parentId` y `task_dependency`.
+  6. Rangos de `user_preference` y unicidad de `user_view_preference` con `projectId IS NULL`.
+  7. `pnpm db:seed` idempotente.
 
 ### Riesgos y mitigaciones
-- *Incompatibilidad entre Drizzle y exclusion constraints / triggers avanzados:* escribir constraints complejas en migraciones SQL personalizadas versionadas junto al catálogo Drizzle.
-- *Fuga de credenciales locales:* `.env` gitignored; `.env.example` solo declara claves sin valores; CI usa credenciales efímeras de contenedor de prueba y `gitleaks` bloquea secretos reales.
+Drizzle y constraints avanzadas → SQL explícito versionado junto al catálogo; credenciales locales → `.env` ignorado, `.env.example` sin valores, gitleaks en CI; la imagen `17.11` puede cambiar de digest → se fija por digest.
 
-### Fuera de alcance en `AP-008`
-Tablas de F4/F5 (`rate` con exclusion constraint, `time_entry`, `budget`, `external_issue`, `import_stage`, `export_job`, `pg-boss`) se añaden por migraciones expand-contract en sus respectivos tickets (`AP-031`, `AP-036..048`) para mantener diffs mínimos y revisables.
+### Fuera de alcance
+Tablas de F4/F5 (`rate`, `time_entry`, `budget`, `external_issue`, `import_stage`, `export_job`, `pg-boss`) por migraciones expand-contract en sus tickets (`AP-031`, `AP-036..048`).

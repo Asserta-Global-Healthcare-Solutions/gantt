@@ -1,14 +1,14 @@
 # Asserta Projects — Especificación consolidada v1.1
 
 Fecha: 2026-11-27. Repositorio corporativo: `https://github.com/Asserta-Global-Healthcare-Solutions/gantt`.
-Estado: **F0 técnicamente completada (`AP-001` a `AP-006`) en rama `integration/f0`, pendiente de aprobación explícita del Gate F0 y cierre visual de `AP-002b` antes de iniciar F1 (`AP-007`).**
+Estado: **F0 técnicamente completada (`AP-001` a `AP-006`) en rama `integration/f0`; correcciones de la auditoría aplicadas (2026-11-30). Pendiente la aprobación humana del Gate F0 técnico ([acta](docs/f0/AP-006-acta-gate-f0.md)) antes de iniciar F1 (`AP-007`); el cierre visual de `AP-002b` se aplaza a `AP-015a`.**
 Historial: la línea base original v1.0 se conserva íntegra en el historial de Git (commit `0de3056`) junto con su fe de erratas y trazabilidad de cambios en `docs/f0/`. No contiene código de aplicación ni credenciales.
 
 ## Fuente de verdad y orden de lectura (v1.1)
 1. `docs/01-PRD.md`: objetivos, alcance v1.1, usuarios, flujos, reglas funcionales y UX (C · Asserta).
 2. `docs/02-REQUISITOS.md`: requisitos funcionales (`RF-01..RF-34`) y no funcionales (`RNF-01..RNF-14`) verificables.
 3. `docs/03-ARQUITECTURA.md`: stack fijado (Next.js 16 + React 19 + PostgreSQL + Drizzle), renderizador propio (`ADR-002`), API `/api/v1`, identidad e integraciones.
-4. `docs/04-MOTOR-PLANIFICACION.md`: especificación normativa v1.1 (`engine-contract 1.1.0`, respaldada por 90 casos dorados en `docs/f0/fixtures/engine/`).
+4. `docs/04-MOTOR-PLANIFICACION.md`: especificación normativa v1.1 (`engine-contract 1.1.1`, respaldada por 90 casos dorados de `1.1.0` + 15 de `1.1.1` en `docs/f0/fixtures/engine/`).
 5. `docs/05-MODELO-DATOS.md`: esquema lógico v1.1, invariantes, preferencias `RF-34` y matriz de autorización deny-by-default con alcance.
 6. `docs/06-BACKLOG.md` y `docs/backlog.csv`: 59 tickets (+ desgloses `011a/b`, `015a/b`), dependencias sin cruces `P0 → P1`, prioridades y criterios de aceptación.
 7. `docs/07-TESTING-RELEASE.md`: capas de pruebas, `PR-01..12`, `AT-01..24`, `ST-01..23`, gates de piloto y release v1.

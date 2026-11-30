@@ -12,12 +12,12 @@
 Asserta opera en el sector sanitario, pero Asserta Projects gestiona exclusivamente proyectos internos. El sistema debe diseñarse con seguridad y privacidad por defecto, trazabilidad completa y controles alineados con ENS categoría MEDIA y OWASP ASVS 5.0.0, **sin declarar cumplimiento ni certificación ENS**.
 
 ## 2. Hipótesis de diseño (pendientes de ratificación organizativa)
-- **Categoría ENS objetivo de diseño (`P-05`):** **MEDIA** (RD 311/2022, Anexo II cotejado en [AP-005-03-controles-ens.md](file:///c:/repositorios/gantt/gantt/docs/f0/AP-005-03-controles-ens.md), diferenciando aportación de Aplicación `D`, Parcial `P` y Externa `E`). **No implica cumplimiento ni certificación.**
+- **Categoría ENS objetivo de diseño (`P-05`):** **MEDIA** (RD 311/2022, Anexo II cotejado en [AP-005-03-controles-ens.md](../f0/AP-005-03-controles-ens.md), diferenciando aportación de Aplicación `D`, Parcial `P` y Externa `E`). **No implica cumplimiento ni certificación.**
 - **Exclusión clínica (`P-06`):** se excluyen datos clínicos, identificadores de pacientes, documentación sanitaria y motivos médicos de ausencia del alcance ordinario del producto (`DA-08`).
 
 ## 3. Decisión técnica consolidada (`AP-005`)
 1. **Inventario de activos (`DA-01..19`, `SV-01..12`):** recoge todos los activos de negocio, seguridad y operación, incluyendo `DA-18` (`user_preference` / `user_view_preference`, `RF-34`) y `DA-19` (registros técnicos).
-2. **Estándar técnico de verificación:** **OWASP ASVS 5.0.0** (nivel objetivo L2, capítulos exactos `V1..V17`, con `V17 WebRTC` N/A en v1), trazado a 23 casos de prueba de seguridad (`ST-01..ST-23` en [AP-005-05-riesgos-pruebas.md](file:///c:/repositorios/gantt/gantt/docs/f0/AP-005-05-riesgos-pruebas.md)).
+2. **Estándar técnico de verificación:** **OWASP ASVS 5.0.0** (nivel objetivo L2, capítulos exactos `V1..V17`, con `V17 WebRTC` N/A en v1), trazado a 23 casos de prueba de seguridad (`ST-01..ST-23` en [AP-005-05-riesgos-pruebas.md](../f0/AP-005-05-riesgos-pruebas.md)).
 3. **Separación entre auditoría de seguridad e historial funcional:**
    - **Auditoría de seguridad (`audit_event`, `DA-10`, `RF-14`):** tabla **append-only** desde el rol ordinario de aplicación (sin `UPDATE` ni `DELETE`; purga aprobada solo con rol separado); registra actor `(tid, oid)` + ID interno, acción, timestamp UTC de servidor, recurso, resultado (`ALLOW`/`DENY`/`ERROR`), `correlationId`, revisión y diff sanitizado (excluye secretos, tokens, cookies y cuerpos de comentarios). Acceso restringido por `audit.read` con alcance. Refuerzo propuesto v1: encadenado diario de hashes (`P-34`).
    - **Historial funcional (`RF-33`, `AP-056`):** vista de cambios por tarea y proyecto proyectada desde `audit_event` (sin tabla duplicada inconsistente), accesible con `project.read` y filtrando server-side campos económicos si falta `financial.read` (`AT-20`).

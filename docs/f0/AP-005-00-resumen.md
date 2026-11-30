@@ -11,7 +11,7 @@
 | Nº | Documento | Cubre |
 |---|---|---|
 | 01 | [Activos, clasificación y conservación](AP-005-01-activos-datos.md) | Inventario y clasificación de activos (`DA-01..19`, `SV-01..12`, incluyendo `DA-18` `user_preference`/`user_view_preference` de RF-34), conservación diferenciada propuesta, exclusión clínica e incidentes por entrada accidental, protección de datos económicos |
-| 02 | [Flujos, límites y amenazas](AP-005-02-modelo-amenazas.md) | DFD, límites de confianza, matriz de escaladas (`EP-01..11`), Entra ID sin dependencia de CAE, sesiones opacas revocables y Graph, Teams (tenant-restricted vs `Anyone`), Jira, separación auditoría seguridad vs historial funcional (`RF-33`), STRIDE |
+| 02 | [Flujos, límites y amenazas](AP-005-02-modelo-amenazas.md) | DFD, límites de confianza, matriz de escaladas (`EP-01..12`), Entra ID sin dependencia de CAE, sesiones opacas revocables y Graph, Teams (tenant-restricted vs `Anyone`), Jira, separación auditoría seguridad vs historial funcional (`RF-33`), STRIDE |
 | 03 | [Controles ENS y ASVS](AP-005-03-controles-ens.md) | Matriz preliminar ENS (RD 311/2022 Anexo II, categoría MEDIA, dimensiones C/I/D/A/T, refuerzos aplicables y aportación D/P/E) y correspondencia exacta con los 17 capítulos de OWASP ASVS 5.0.0 (`V1..V17`) |
 | 04 | [Continuidad](AP-005-04-continuidad.md) | Backups automáticos cifrados, PITR, objetivos provisionales **RPO ≤ 4 h** y **RTO ≤ 8 h**, procedimiento de restauración y pruebas trimestrales con evidencias formales |
 | 05 | [Riesgos y pruebas](AP-005-05-riesgos-pruebas.md) | Riesgos residuales `R-01..14`, matriz de bloqueo (Gate F0 / `AP-006` / F1 vs fases posteriores), responsables de aprobación, casos de prueba de seguridad `ST-01..23` |

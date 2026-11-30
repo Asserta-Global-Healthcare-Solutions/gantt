@@ -37,6 +37,16 @@ export function validate(input) {
     if (t.kind === 'milestone' && t.durationDays != null && t.durationDays !== 0) err('INVALID_DURATION', { taskId });
     if (t.kind === 'milestone' && t.estimatedEffortMinutes != null) err('MILESTONE_EFFORT', { taskId });
     if (t.kind === 'milestone' && t.actualStart && t.actualFinish && t.actualStart !== t.actualFinish) err('MILESTONE_FACTS', { taskId });
+    // v1.1.1: coherencia estado ↔ hechos ↔ hitos ↔ progreso
+    const status = t.status ?? 'pendiente';
+    if ((t.actualStart && status === 'pendiente') || (t.actualFinish && status !== 'completada')) err('STATUS_FACT_MISMATCH', { taskId });
+    if (t.kind === 'milestone' && (status === 'en_curso' || status === 'bloqueada')) err('MILESTONE_STATUS', { taskId });
+    if (t.progress != null) {
+      const bad = !Number.isInteger(t.progress) || t.progress < 0 || t.progress > 100
+        || (status === 'completada' && t.progress !== 100)
+        || (t.kind === 'milestone' && t.progress !== (status === 'completada' ? 100 : 0));
+      if (bad) err('INVALID_PROGRESS', { taskId });
+    }
     const cls = classOf(t);
     if (t.scheduleMode === 'manual' && t.notBefore != null) err('MANUAL_WITH_NOT_BEFORE', { taskId });
     if (cls === 'MANUAL' && t.fixedStart == null) err('MANUAL_WITHOUT_FIXED_START', { taskId });
@@ -323,7 +333,7 @@ export function schedule(input) {
     const start = t.actualStart ?? (t.kind === 'milestone' && t.actualFinish ? t.actualFinish : cal.dateOf(p.s));
     const finish = t.actualFinish ?? (t.kind === 'milestone' ? cal.dateOf(p.s) : cal.dateOf(p.f - 1));
     out[t.id] = { class: c, startIdx: p.s, finishIdx: p.f, start, finish, ...cpm.get(t.id),
-      progress: t.status === 'completada' ? 100 : (t.progress ?? 0) };
+      progress: t.status === 'completada' ? 100 : (t.kind === 'milestone' ? 0 : (t.progress ?? 0)) };
   }
   rollup(tasks, out);
 

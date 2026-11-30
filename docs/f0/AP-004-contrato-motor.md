@@ -1,12 +1,12 @@
-# AP-004 · Contrato del motor de planificación v1.1
+# AP-004 · Contrato del motor de planificación v1.1.1
 
 | Campo | Valor |
 |---|---|
 | Estado | **Aprobado** por el responsable técnico (2026-11-25), con P-14 (convención A) y P-24 decididas (§15) |
-| Versión del contrato | `engine-contract 1.1.0` |
+| Versión del contrato | `engine-contract 1.1.1` (parche de coherencia sobre `1.1.0`; **sin cambios en fórmulas, `B`/`Bend`, convención A (`P-14`), CPM ni redondeos**; ver §16) |
 | Sustituye | 04-MOTOR-PLANIFICACION §1–§4 y §7 de v1.0, en lo indicado (las partes no mencionadas siguen vigentes) |
 | Origen | D-08, D-09, D-13, D-14 ([acta](AP-001-01-acta-decisiones.md)); CH-02..CH-06 ([v1.1](AP-001-03-propuesta-v1.1.md)) |
-| Casos dorados | [fixtures/engine/](fixtures/engine/) (90 casos) · esquema [schema.json](fixtures/engine/schema.json) |
+| Casos dorados | [fixtures/engine/](fixtures/engine/): **90 casos de `1.1.0` inalterados** + 15 casos de `1.1.1` en `v111.json` · esquema [schema.json](fixtures/engine/schema.json) |
 | Verificador | `poc/engine-oracle/` (desechable; **no** es el motor de producto) |
 
 Las palabras **DEBE**, **NO DEBE** y **PUEDE** son normativas.
@@ -42,8 +42,8 @@ TaskInput {
   durationDays?;                     // task: entero ≥1; milestone: 0 o ausente; group: ausente
   scheduleMode?: 'auto'|'manual';    // por defecto auto
   fixedStart?; notBefore?; deadline?;
-  status?: 'pendiente'|'en_curso'|'bloqueada'|'completada';
-  progress?: 0..100;                 // no influye en fechas
+  status?: 'pendiente'|'en_curso'|'bloqueada'|'completada';   // ausente = pendiente; hito: solo pendiente|completada (§4.1)
+  progress?: 0..100 entero;          // no influye en fechas; normalización y coherencia en §4.1
   actualStart?; actualFinish?;       // hechos (D-08)
   remainingDurationDays?; remainingAsOf?;   // trabajo restante [P-24]
   estimatedEffortMinutes?;           // solo task (CH-05)
@@ -97,6 +97,18 @@ Un hecho registrado en un día no laborable no rompe el índice: `Bend(sábado)`
 Otras reglas:
 - El estado `bloqueada` no cambia la clase.
 - El progreso no influye en las fechas.
+
+### 4.1 Coherencia de estado, hechos, hitos y progreso (`1.1.1`)
+| Regla | Detalle | Error |
+|---|---|---|
+| Estado ausente | Equivale a `pendiente` | — |
+| Hecho de inicio | `actualStart` exige `status ∈ {en_curso, bloqueada, completada}` | `STATUS_FACT_MISMATCH` |
+| Hecho de fin | `actualFinish` exige `status = completada` | `STATUS_FACT_MISMATCH` |
+| Clases | `FACT_DONE ⇔ completada`; `FACT_RUNNING ⇔ actualStart ∧ status ∈ {en_curso, bloqueada}`; una `bloqueada` sin `actualStart` sigue siendo `AUTO`/`MANUAL` | — |
+| Hitos: estados | Solo `pendiente` o `completada`; `en_curso` y `bloqueada` se rechazan | `MILESTONE_STATUS` |
+| Hitos: hechos | `completada` exige `actualFinish`; `actualStart`, si existe, es igual a `actualFinish` (`MILESTONE_FACTS`); sin `remaining*` (`INVALID_REMAINING`) | `MISSING_FACT`, `MILESTONE_FACTS` |
+| Progreso de entrada | Entero en `0..100`; `completada` ⇒ ausente o `100`; hito ⇒ ausente o `0` (pendiente) / `100` (completada) | `INVALID_PROGRESS` |
+| Progreso de salida (hoja) | `completada` ⇒ `100`; hito no completado ⇒ `0`; resto ⇒ `progress ?? 0`. En `pendiente` y `en_curso` el progreso es informativo y no se cruza con el estado | — |
 - `MANUAL` y los hechos **PUEDEN** quedar antes del inicio del proyecto; en ese caso hay aviso (§9).
 
 ## 5. Pase hacia delante
@@ -167,6 +179,9 @@ Se devuelven **todos** los errores aplicables, ordenados por `(code, taskId|depe
 | `INVALID_DURATION` | Tarea con d < 1 o no entera; hito con d ≠ 0 | VAL-10 |
 | `MILESTONE_EFFORT` | Hito con esfuerzo | VAL-11 |
 | `MILESTONE_FACTS` | Hito con `actualStart ≠ actualFinish` | VAL-17 |
+| `STATUS_FACT_MISMATCH` | `actualStart` con `pendiente` o `actualFinish` sin `completada` (§4.1) | V111-EST-01/02, V111-HIT-03 |
+| `MILESTONE_STATUS` | Hito `en_curso` o `bloqueada` (§4.1) | V111-HIT-01/02 |
+| `INVALID_PROGRESS` | Progreso no entero, fuera de `0..100` o incoherente con `completada`/hito (§4.1) | V111-PRO-01..04 |
 | `MANUAL_WITH_NOT_BEFORE` | Manual con límite inferior | VAL-05 |
 | `MANUAL_WITHOUT_FIXED_START` | Manual sin hechos y sin `fixedStart` | VAL-16 |
 | `MISSING_FACT` | `en_curso` sin `actualStart`; `completada` sin `actualFinish` (o sin `actualStart` en tareas) | VAL-14 |
@@ -184,9 +199,17 @@ Se devuelven **todos** los errores aplicables, ordenados por `(code, taskId|depe
 ## 9. Salida
 Para cada hoja: `class, startIdx, finishIdx, start, finish, totalFloat, critical, criticalReason, progress`.
 
-**Fechas que se muestran.** Cuando hay hechos se muestran las fechas reales. Si no:
-- `start = dateOf(s)`;
-- `finish = dateOf(f − 1)` en tareas y `dateOf(s)` en hitos (convención A, **[P-14]**).
+**Fechas que se muestran (`1.1.1`, tabla normativa).** Una fecha real solo se muestra si el hecho existe; el resto es proyectada. Las fechas reales se muestran tal cual, aunque caigan en día no laborable (F-06), con el aviso correspondiente.
+
+| Clase | `start` mostrado | `finish` mostrado |
+|---|---|---|
+| `FACT_DONE` tarea | `actualStart` | `actualFinish` |
+| `FACT_DONE` hito | `actualFinish` | `actualFinish` |
+| `FACT_RUNNING` | `actualStart` | **proyectado** `dateOf(f − 1)` (no hay `actualFinish`) |
+| `AUTO` / `MANUAL` tarea | `dateOf(s)` | `dateOf(f − 1)` |
+| `AUTO` / `MANUAL` hito | `dateOf(s)` | `dateOf(s)` (convención A, **[P-14]**) |
+
+`today` es obligatorio en la API y opcional en tests; si falta, no se evalúan `FACT_IN_FUTURE` ni `START_OVERDUE`.
 
 **Grupos (rollup).**
 - **Fechas:** `startIdx = min` y `finishIdx = max` sobre las hojas descendientes, hitos incluidos. `start` y `finish` mostrados son el mínimo y el máximo de los mostrados de las hojas (WBS-05).
@@ -286,3 +309,15 @@ Ejecutado el 2026-11-25 con Node v24.19.0, sin dependencias externas:
 |---|---|---|---|
 | Responsable técnico (contrato, fixtures, P-14, P-24) | Responsable técnico provisional | 2026-11-25 | **Aprobado.** Aprobación global del ticket; los 90 casos llevan `reviewedBy` con esa referencia |
 | Producto / validación funcional | Pendiente de designación (P-02) | — | Pendiente; puede revisar P-14 en AP-002b |
+
+## 16. Cambios de `1.1.1` respecto a `1.1.0` (2026-11-30)
+Corrige cuatro inconsistencias detectadas en la auditoría independiente de `d60c44f`. **No altera ninguna convención matemática aprobada**: los 90 casos de `1.1.0` se ejecutan sin modificación y siguen pasando.
+
+| # | Área | Inconsistencia en `1.1.0` | Corrección en `1.1.1` |
+|---|---|---|---|
+| 1 | Estados | `FACT_RUNNING` bastaba con `actualStart` sin mirar el estado; `pendiente` con hechos o `actualFinish` sin `completada` se aceptaban y el fin se ignoraba en silencio | §4.1: `STATUS_FACT_MISMATCH` |
+| 2 | Fechas reales | «Cuando hay hechos se muestran las fechas reales» era ambiguo: un `FACT_RUNNING` mostraba como fin una fecha proyectada; `today` ausente tenía efecto no documentado | §9: tabla de fechas mostradas por clase; efecto de `today` ausente |
+| 3 | Hitos | Un hito podía estar `en_curso` o `bloqueada` y pasar como `FACT_RUNNING` con `d = 0` | §4.1: `MILESTONE_STATUS`; reglas de hechos del hito |
+| 4 | Progreso | Sin validación de rango ni de coherencia con el estado; un hito podía mostrar un progreso intermedio | §4.1: `INVALID_PROGRESS` y normalización de salida (`completada` = 100, hito = 0/100) |
+
+**Evidencia (2026-11-30, Node v24.19.0, `poc/engine-oracle/`):** `npm test` → 117 tests, 117 pass, 0 fail (90 casos `1.1.0` + 15 casos `1.1.1` + 12 propiedades). Con el oráculo anterior, los 9 casos de validación de `v111.json` fallan; los 6 casos restantes documentan el comportamiento ya vigente del oráculo (fechas mostradas, bloqueada, `today` ausente, normalización). **Limitaciones:** el autor del oráculo y de los casos es el mismo agente (`reviewedBy = null` en `v111.json`); `PR-12` e `inputHash` siguen sin verificar (`AP-016`).

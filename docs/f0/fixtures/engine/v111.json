@@ -1,0 +1,495 @@
+{
+  "group": "v111",
+  "kind": "schedule",
+  "description": "engine-contract 1.1.1: coherencia entre estados, hechos, hitos, fechas mostradas y progreso. Los 90 casos de 1.1.0 no cambian; estos casos son adicionales y su revisión humana (`reviewedBy`) está pendiente.",
+  "defaults": {
+    "project": {
+      "startDate": "2026-11-30",
+      "timezone": "Europe/Madrid"
+    },
+    "calendar": {
+      "weekdayMinutes": [
+        480,
+        480,
+        480,
+        480,
+        480,
+        0,
+        0
+      ],
+      "exceptions": []
+    },
+    "today": "2026-12-01"
+  },
+  "cases": [
+    {
+      "id": "V111-EST-01",
+      "title": "Hechos sin estado que los admita",
+      "refs": [
+        "AP-004 §4.1"
+      ],
+      "rationale": "Sin status (pendiente) con actualStart: un hecho de inicio exige en_curso, bloqueada o completada.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "actualStart": "2026-11-30"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "STATUS_FACT_MISMATCH"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-EST-02",
+      "title": "actualFinish sin completada",
+      "refs": [
+        "AP-004 §4.1"
+      ],
+      "rationale": "en_curso con actualFinish: un fin real solo existe en completada.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "status": "en_curso",
+            "actualStart": "2026-11-30",
+            "actualFinish": "2026-11-30"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "STATUS_FACT_MISMATCH"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-EST-03",
+      "title": "Bloqueada con inicio real conserva FACT_RUNNING",
+      "refs": [
+        "AP-004 §4.1",
+        "§9"
+      ],
+      "rationale": "bloqueada con actualStart es válida y no cambia la clase (s = B(11-30) = 0, f = s + 3 = 3). Inicio real mostrado; fin proyectado dateOf(2) = 12-02.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 3,
+            "id": "A",
+            "status": "bloqueada",
+            "actualStart": "2026-11-30"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "ok",
+        "tasks": {
+          "A": {
+            "class": "FACT_RUNNING",
+            "startIdx": 0,
+            "finishIdx": 3,
+            "start": "2026-11-30",
+            "finish": "2026-12-02"
+          }
+        }
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-FEC-01",
+      "title": "En curso: fin mostrado proyectado, no real",
+      "refs": [
+        "AP-004 §9"
+      ],
+      "rationale": "en_curso desde 11-30, d = 2: s = 0, f = 2. start = actualStart (real); finish = dateOf(f - 1) = 12-01 (proyectado, porque no hay actualFinish).",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 2,
+            "id": "A",
+            "status": "en_curso",
+            "actualStart": "2026-11-30"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "ok",
+        "tasks": {
+          "A": {
+            "class": "FACT_RUNNING",
+            "start": "2026-11-30",
+            "finish": "2026-12-01"
+          }
+        }
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-FEC-02",
+      "title": "Hito completado en día no laborable muestra la fecha real",
+      "refs": [
+        "AP-004 §4",
+        "§9",
+        "F-06"
+      ],
+      "rationale": "Hito completado el sábado 12-05: s = f = B(12-05) = lunes 12-07 = índice 5, pero start y finish mostrados son la fecha real 12-05 y hay aviso FACT_ON_NON_WORKING_DAY.",
+      "input": {
+        "today": "2026-12-08",
+        "tasks": [
+          {
+            "id": "M",
+            "kind": "milestone",
+            "status": "completada",
+            "actualStart": "2026-12-05",
+            "actualFinish": "2026-12-05"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "ok",
+        "tasks": {
+          "M": {
+            "class": "FACT_DONE",
+            "startIdx": 5,
+            "finishIdx": 5,
+            "start": "2026-12-05",
+            "finish": "2026-12-05",
+            "progress": 100
+          }
+        },
+        "warnings": [
+          {
+            "code": "FACT_ON_NON_WORKING_DAY",
+            "taskId": "M"
+          }
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-FEC-03",
+      "title": "Sin today no se evalúa FACT_IN_FUTURE",
+      "refs": [
+        "AP-004 §2",
+        "§8"
+      ],
+      "rationale": "today es obligatorio en la API y opcional en tests; sin él no se evalúan FACT_IN_FUTURE ni START_OVERDUE. Hecho de 2027-01-04 aceptado.",
+      "input": {
+        "today": null,
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "status": "en_curso",
+            "actualStart": "2027-01-04"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "ok",
+        "tasks": {
+          "A": {
+            "class": "FACT_RUNNING"
+          }
+        }
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-HIT-01",
+      "title": "Hito en curso",
+      "refs": [
+        "AP-004 §4.2"
+      ],
+      "rationale": "Un hito solo puede ser pendiente o completada.",
+      "input": {
+        "tasks": [
+          {
+            "id": "M",
+            "kind": "milestone",
+            "status": "en_curso",
+            "actualStart": "2026-11-30"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "MILESTONE_STATUS"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-HIT-02",
+      "title": "Hito bloqueado",
+      "refs": [
+        "AP-004 §4.2"
+      ],
+      "rationale": "Un hito no admite bloqueada.",
+      "input": {
+        "tasks": [
+          {
+            "id": "M",
+            "kind": "milestone",
+            "status": "bloqueada"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "MILESTONE_STATUS"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-HIT-03",
+      "title": "Hito pendiente con hechos",
+      "refs": [
+        "AP-004 §4.2"
+      ],
+      "rationale": "actualStart en un hito pendiente es incoherente con su estado.",
+      "input": {
+        "tasks": [
+          {
+            "id": "M",
+            "kind": "milestone",
+            "actualStart": "2026-11-30"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "STATUS_FACT_MISMATCH"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-PRO-01",
+      "title": "Progreso fuera de rango",
+      "refs": [
+        "AP-004 §2.1"
+      ],
+      "rationale": "101 no está en 0..100.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "progress": 101
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "INVALID_PROGRESS"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-PRO-02",
+      "title": "Progreso no entero",
+      "refs": [
+        "AP-004 §2.1"
+      ],
+      "rationale": "33,5 no es entero.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "progress": 33.5
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "INVALID_PROGRESS"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-PRO-03",
+      "title": "Completada con progreso distinto de 100",
+      "refs": [
+        "AP-004 §2.1"
+      ],
+      "rationale": "completada fija el progreso en 100; un 40 es incoherente.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "status": "completada",
+            "actualStart": "2026-11-30",
+            "actualFinish": "2026-11-30",
+            "progress": 40
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "INVALID_PROGRESS"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-PRO-04",
+      "title": "Hito con progreso intermedio",
+      "refs": [
+        "AP-004 §2.1"
+      ],
+      "rationale": "El progreso de un hito es 0 o 100 según su estado; 50 se rechaza.",
+      "input": {
+        "tasks": [
+          {
+            "id": "M",
+            "kind": "milestone",
+            "progress": 50
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "error",
+        "errors": [
+          "INVALID_PROGRESS"
+        ]
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-PRO-05",
+      "title": "Progreso normalizado y rollup",
+      "refs": [
+        "AP-004 §9",
+        "WBS-04"
+      ],
+      "rationale": "A completada (d 2) = 100; B en curso (d 2) = 50; hito M completada = 100 pero excluido del peso. G = (2×100 + 2×50) / 4 = 75.",
+      "input": {
+        "tasks": [
+          {
+            "id": "G",
+            "kind": "group"
+          },
+          {
+            "kind": "task",
+            "durationDays": 2,
+            "id": "A",
+            "parentId": "G",
+            "status": "completada",
+            "actualStart": "2026-11-30",
+            "actualFinish": "2026-12-01"
+          },
+          {
+            "kind": "task",
+            "durationDays": 2,
+            "id": "B",
+            "parentId": "G",
+            "status": "en_curso",
+            "actualStart": "2026-12-01",
+            "progress": 50
+          },
+          {
+            "id": "M",
+            "kind": "milestone",
+            "parentId": "G",
+            "status": "completada",
+            "actualStart": "2026-12-01",
+            "actualFinish": "2026-12-01"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "ok",
+        "tasks": {
+          "A": {
+            "progress": 100
+          },
+          "B": {
+            "progress": 50
+          },
+          "M": {
+            "class": "FACT_DONE",
+            "progress": 100
+          },
+          "G": {
+            "progress": 75
+          }
+        }
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    },
+    {
+      "id": "V111-PRO-06",
+      "title": "Pendiente con progreso informativo",
+      "refs": [
+        "AP-004 §2.1",
+        "WBS-01"
+      ],
+      "rationale": "En pendiente el progreso es informativo (trabajo previo registrado): se conserva 30 y no altera fechas.",
+      "input": {
+        "tasks": [
+          {
+            "kind": "task",
+            "durationDays": 1,
+            "id": "A",
+            "progress": 30
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "ok",
+        "tasks": {
+          "A": {
+            "class": "AUTO",
+            "startIdx": 0,
+            "progress": 30
+          }
+        }
+      },
+      "computedBy": "agente (a mano)",
+      "reviewedBy": null
+    }
+  ]
+}

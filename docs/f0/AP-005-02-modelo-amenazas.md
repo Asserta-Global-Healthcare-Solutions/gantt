@@ -41,7 +41,7 @@ flowchart LR
 
 | Flujo | Datos | Protección propuesta |
 |---|---|---|
-| F1 | Peticiones API, plan, preferencias (`RF-34`) | TLS 1.2+, HSTS; cookie `__Host-sid` HttpOnly, Secure, SameSite=Lax; CSRF en mutaciones; CSP estricta |
+| F1 | Peticiones API, plan, preferencias (`RF-34`) | TLS 1.2+, HSTS; cookie `__Host-asserta_sid` HttpOnly, Secure, SameSite=Lax; CSRF en mutaciones; CSP estricta |
 | F2/F3 | Código de autorización, ID token | Authorization Code + PKCE; `state`, `nonce`; validación de firma JWKS, `iss`, `aud`, `exp`, `nbf` y `tid`; secreto/certificado solo en servidor |
 | F4 | Entrada y salida del motor | Proceso interno determinista; el cliente nunca aporta resultados con autoridad |
 | F5 | Todas las entidades, sesiones y auditoría | Cuenta de BD con mínimo privilegio; sin DDL en runtime; auditoría append-only; constraints |
@@ -74,6 +74,7 @@ flowchart LR
 | EP-09 Rol en la UI | Saltarse botón oculto invocando la API | Deny-by-default en servidor; la UI nunca es control de seguridad | `ST-01` |
 | EP-10 Plantillas | Instanciar plantilla que arrastra miembros, permisos o costes | Las plantillas excluyen miembros, grants, costes y secretos (`RF-27`) | `ST-12` |
 | EP-11 Preferencias de interfaz (`RF-34`) | Leer/escribir/resetear `user_preference` o `user_view_preference` ajenas (incluso como `platform.admin`), sondear `projectId` sin acceso o inyectar claves/columnas arbitrarias | Aislamiento estricto al propio `userId` (`ownerUserId = session.userId`, sin bypass para `platform.admin`); `404` si falta acceso al `projectId`; esquema versionado (`schemaVersion`) cerrado con allowlist de columnas/orden devolviendo `400` ante claves arbitrarias (sin KV genérico) | `ST-23` |
+| EP-12 Escalada por membresía o `capabilityOverrides` | Un owner/manager/admin se añade o promueve a sí mismo en `project_member`/`team_member`, crea un `owner` sin serlo, o usa `capabilityOverrides` para obtener `financial.*`, `audit.read` o `project.export` | `CHECK (userId <> addedBy OR role = 'owner')`; roles asignables ≤ al propio y nunca al propio actor; `capabilityOverrides` solo `deny`; capabilities adicionales solo por `access_grant` aprobado; aprobación del `owner` para `platform.admin` en proyecto restringido; auditoría `DENY` | `ST-04`, `ST-05`, `ST-06` |
 
 La matriz rol × acción se concreta normativamente en `AP-011a` con el modelo de alcance de `CH-08`.
 
@@ -105,7 +106,7 @@ La aplicación **nunca** utiliza el ID token ni el access token de Entra ID (ni 
 | Control | Especificación propuesta (pendiente de aprobación IT/Seguridad) |
 |---|---|
 | Tipo de sesión | **Sesión opaca revocable desde servidor**, almacenada en PostgreSQL (`DA-16`) como hash criptográfico (SHA-256) de un identificador aleatorio de 256 bits (CSPRNG) |
-| Cookie | `__Host-sid`; `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`; sin atributo `Domain` |
+| Cookie | `__Host-asserta_sid`; `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`; sin atributo `Domain` |
 | Duración provisional (`P-32`) | **Máximo absoluto: 8 horas**; **inactividad máxima: 30 minutos** |
 | Detección de bajas y cambios (`P-33`) | **Objetivo máximo: 15 minutos** para detectar `accountEnabled=false` o `signInSessionsValidFromDateTime > session.createdAt`; comprobación inmediata en servidor de estado local y versión de permisos/membresías |
 | Revocación masiva por usuario | Capacidad explícita (`revokeAllUserSessions(userId)`) para **invalidar todas las sesiones activas de un usuario** ante baja, cuenta deshabilitada, compromiso sospechado, cambio de permisos/membresías o acción administrativa; auditoría obligatoria en `DA-10` |
@@ -149,7 +150,7 @@ Se separan explícitamente dos vistas/propósitos de trazabilidad para evitar ta
 | Propósito | Seguridad, operación, compliance ENS (`op.exp.8`), investigación forense | Trazabilidad de negocio de cambios en proyectos y tareas |
 | Acceso requerido | `audit.read` (con alcance; nunca expuesto por `project.read`) | `project.read` sobre el proyecto correspondiente |
 | Filtrado económico | Campos económicos visibles solo con `audit.read` + política definida; sin secretos | **Campos económicos omitidos en servidor** si el usuario carece de `financial.read` (`ST-09`) |
-| Eventos cubiertos | Logins (éxito/fallo), revocación de sesiones, bajas detectadas, grants/membresías, break-glass, cambios económicos, exportaciones masivas (alcance y nº filas), conectores, purgas y sanitizaciones | Creación/edición/eliminación de tareas, fechas, dependencias, revisiones del plan, estados, líneas base y aprobaciones funcionales |
+| Eventos cubiertos | Logins (resultado `ALLOW`/`DENY`/`ERROR`), revocación de sesiones, bajas detectadas, grants/membresías, break-glass, cambios económicos, exportaciones masivas (alcance y nº filas), conectores, purgas y sanitizaciones | Creación/edición/eliminación de tareas, fechas, dependencias, revisiones del plan, estados, líneas base y aprobaciones funcionales |
 | Consistencia | Pueden compartir almacenamiento transaccional subyacente o tablas/proyecciones diferenciadas escritas **en la misma transacción** del cambio (sin duplicidad inconsistente; el rollback no deja evento de éxito, `RF-14`) | Misma transacción que la mutación del plan |
 
 - **Inmutabilidad desde la aplicación (append-only):** la cuenta de PostgreSQL usada por la aplicación y el worker solo posee permisos `INSERT` y `SELECT` sobre la auditoría de seguridad (**sin `UPDATE` ni `DELETE`**; verificado por `ST-13`). Las purgas por retención requieren una cuenta administrativa separada y aprobación formal de Seguridad.
@@ -163,7 +164,7 @@ Se separan explícitamente dos vistas/propósitos de trazabilidad para evitar ta
 |---|---|---|---|---|---|---|
 | SV-01 Navegador | Robo de cookie → `__Host-`, HttpOnly, Secure, CSP | Vista previa manipulada → servidor recalcula siempre (`CH-10`) | — | XSS → CSP estricta, escape, sin HTML en comentarios | — | Rol en UI → `EP-09` |
 | F2/F3/F13 OIDC & Graph | Code interception → PKCE; replay → `nonce`; no confiar en CAE | Token alterado → validación JWKS, `iss`, `aud`, `tid` | Login/fallo sin traza → auditar en `DA-10` | Token en URL/logs → solo servidor, logs sanitizados | Caída/429 de Graph → caché ≤ 15 min, `Retry-After`, política `P-37` | Tenant ajeno o baja → validar `tid` (`ST-02`) + revalidación ≤ 15 min |
-| SV-02 API | Sesión robada → rotación, caducidad 8 h / 30 min, revocación total | Mass assignment / KV arbitrario → Zod estricto + `schemaVersion` (`EP-11`) | Cambio sin actor → auditoría en transacción | IDOR, campos económicos, preferencias ajenas → `EP-04/05/11` | Peticiones costosas → límites, paginación, `429` | `EP-01..11` |
+| SV-02 API | Sesión robada → rotación, caducidad 8 h / 30 min, revocación total | Mass assignment / KV arbitrario → Zod estricto + `schemaVersion` (`EP-11`) | Cambio sin actor → auditoría en transacción | IDOR, campos económicos, preferencias ajenas → `EP-04/05/11` | Peticiones costosas → límites, paginación, `429` | `EP-01..12` |
 | SV-03 Motor | — | Entrada inválida → validación completa (`AP-004 §8`) | `inputHash` + `engineVersion` en revisión | — | Grafo masivo → límites de tareas, vínculos y horizonte | — |
 | SV-04 PostgreSQL | Credencial filtrada → gestor de secretos y red privada | SQLi → SQL parametrizado + constraints | Auditoría append-only sin UPDATE/DELETE | Backups sin cifrar → cifrado + credenciales separadas | Agotamiento de conexiones → pool y timeouts | Cuenta de app con DDL → mínimo privilegio |
 | SV-05 Worker | Job falsificado → outbox firmado/generado por servidor | Payload alterado → outbox en transacción | Job sin traza → `correlationId` | Datos en logs → sanitización | Cola atascada → leases, DLQ, alertas | Job tras revocación → `EP-06` |

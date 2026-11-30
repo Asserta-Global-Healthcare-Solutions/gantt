@@ -12,7 +12,7 @@
 El motor de planificación es la autoridad de fechas del sistema. La especificación v1.0 presentaba contradicciones críticas (`H-C3`, `H-A1`, `H-A5`, `H-A6`) en conflictos con tareas manuales y hechos reales, ausencia de borrador persistente, calendarios mutables y dependencia de `Temporal` no disponible en Safari.
 
 ## 2. Decisión
-1. **Contrato normativo vigente:** `engine-contract 1.1.0` ([AP-004-contrato-motor.md](file:///c:/repositorios/gantt/gantt/docs/f0/AP-004-contrato-motor.md)), respaldado por **90 casos dorados** verificados a mano y por oráculo independiente (`poc/engine-oracle/`, 102/102 tests pasando).
+1. **Contrato normativo vigente:** `engine-contract 1.1.1` ([AP-004-contrato-motor.md](../f0/AP-004-contrato-motor.md)), respaldado por **90 casos dorados** verificados a mano y por oráculo independiente (`poc/engine-oracle/`, 102/102 tests pasando).
 2. **Pureza e isomorfía (`D-09`):** `packages/scheduling-engine` es una función pura `schedule(ProjectInput) → Snapshot | ValidationError[]`. No accede a reloj, red, BD, Node, DOM ni `Temporal`. Usa cadenas `YYYY-MM-DD` y días-época/índices enteros (`Intl` solo para `todayIn(instante, zona)`). El cliente ejecuta el mismo paquete solo para vista previa interactiva; el servidor valida permisos, calendario y revisión, recalcula con autoridad en transacción y registra `preview_mismatch` (debe ser 0, `ST-22`).
 3. **Semántica de fronteras y calendario inmutable (`D-14`, `P-14`):**
    - Granularidad de día laboral entero; índices de frontera `s`, `f = s + d` exclusivos; conversión `B(x)` y `Bend(x)` para normalizar hechos en días no laborables.
@@ -33,4 +33,4 @@ El motor de planificación es la autoridad de fechas del sistema. La especificac
 - **`P-23` (Producto):** ratificación funcional del diálogo de impacto en Kanban cuando un cambio de estado registra hechos que desplazan sucesoras (bloquea `AP-025`).
 
 ## 4. Pruebas obligatorias
-- 90 casos dorados de `docs/f0/fixtures/engine/*.json` + propiedades `PR-01..PR-11` (`fast-check`) + `PR-12` (isomorfía byte a byte Node vs Chromium headless, `AT-23`). Cobertura de ramas objetivo ≥ 90% en `packages/scheduling-engine`.
+- 90 casos dorados de `1.1.0` + 15 de `1.1.1` en `docs/f0/fixtures/engine/*.json` + propiedades `PR-01..PR-11` (`fast-check`) + `PR-12` (isomorfía byte a byte Node vs Chromium headless, `AT-23`). Cobertura de ramas objetivo ≥ 90% en `packages/scheduling-engine`.

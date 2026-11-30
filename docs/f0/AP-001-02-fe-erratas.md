@@ -46,7 +46,7 @@ El script de validación lo ejecutó el agente en local y no forma parte del rep
 | E-24 | Baja | README «Copiar al repositorio corporativo `asserta-projects`» | — | El repositorio local actual se llama `gantt` y no tiene remoto. Nombre por confirmar | P-18 |
 | E-25 | Baja | `backlog.csv` con BOM UTF-8 | — | Útil para Excel, pero algunas herramientas lo leen como parte de la cabecera `id` | Mantener y documentar |
 | E-26 | Baja | README «55 tickets» | — | Con la v1.1 pasan a 57 (AP-002a/b, AP-056) más las divisiones de CH-14 | [CH-13](AP-001-03-propuesta-v1.1.md#ch-13) |
-| E-27 | Baja | PRD cabecera: responsable funcional y sponsor «pendiente» | — | Bloqueante de gate F0 | P-01, P-02 |
+| E-27 | Baja | PRD cabecera: responsable funcional y sponsor «pendiente» | — | Bloqueante del cierre formal de AP-001 y de AP-035 (no del Gate F0 técnico; ver [acta](AP-006-acta-gate-f0.md) §2.2) | P-01, P-02 |
 
 ## 3. Verificaciones externas sin errata
 - **08-FUENTES, retirada de los conectores O365 «mayo 2026»:** coherente con el Message Center MC1181996 (despliegue del 18 al 22 de mayo de 2026).

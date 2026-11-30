@@ -28,7 +28,7 @@ El sistema ejecuta tareas fuera del ciclo HTTP (notificaciones in-app, Teams Wor
    - Logging JSON estructurado con `pino` (`10.4.0`, MIT), `correlationId` propagado extremo a extremo y redacción automática de cabeceras `Authorization`/`Cookie`, tokens y textos sensibles (`ST-20`).
    - Sondas `/healthz` y `/readyz`, métricas de latencia p50/p95/p99, tasa 5xx, profundidad de cola/DLQ, fallos de login, backups y `preview_mismatch`.
 4. **Infraestructura, despliegue y continuidad (`P-07`, `P-08`, `P-36`, `AP-058`, `AP-053`):**
-   - **Desarrollo local:** Docker Compose con PostgreSQL 16/17, semillas sintéticas y simuladores locales de OIDC/Teams/Jira.
+   - **Desarrollo local:** Docker Compose con PostgreSQL 17, semillas sintéticas y simuladores locales de OIDC/Teams/Jira.
    - **Preproducción y producción (`P-08`):** decisión pendiente de IT entre contenedores Docker corporativos o PaaS gestionado en **región UE**; entornos aislados, BD no pública, TLS 1.2+, cabeceras estrictas (`CSP`, `HSTS`, `frame-ancestors 'none'`, `ST-19`), egress restringido y gestor de secretos corporativo.
    - **Objetivos provisionales de continuidad (`AP-005 04`, pendientes IT + Seguridad):** **RPO ≤ 4 h**, **RTO ≤ 8 h**, backups automáticos cifrados en ubicación separada UE con credenciales distintas a la app, **PITR de PostgreSQL** (WAL continuo) cuando la infraestructura lo soporte y **pruebas trimestrales de restauración** con acta de evidencias (conteos, constraints, revisiones, `inputHash`, tiempos medidos y revisión de grants revocados en la ventana RPO, `ST-21`, `AT-17`).
 5. **Objetivos de rendimiento (`RNF-03`, `P-03`, `AP-052`):**

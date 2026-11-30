@@ -8,7 +8,7 @@ Monolito modular TypeScript (`strict: true`) en monorepo **pnpm workspaces** (`N
 - **UI y tablas:** sistema de diseño oficial **C · Asserta** (`packages/ui`) sobre tokens CSS + **Tailwind CSS `4.3.5`** + **`@tanstack/react-table` `9.3.1`** + fuentes locales OFL-1.1 e iconos Lucide (sin CDN).
 - **Renderizador Gantt:** **renderizador propio virtualizado** en `packages/gantt-adapter` (`ADR-002`, `P-38` aprobada).
 - **Dominio y motor:** paquetes puros sin dependencias de infraestructura; `packages/scheduling-engine` isomórfico (mismo código en navegador para preview y en servidor como autoridad, sin `Temporal`, Node ni DOM, `ADR-003`).
-- **Persistencia y cola:** **PostgreSQL 16/17** + **Drizzle ORM `0.45.x`** + **`pg` `8.23.x`** + **Zod `4.6.x`** (`.strict()`). Worker separado (`apps/worker`) con **outbox transaccional** + cola persistente **`pg-boss`** sobre PostgreSQL (sin microservicios ni Redis inicial).
+- **Persistencia y cola:** **PostgreSQL 17** (versión mayor de referencia) + **Drizzle ORM `0.45.x`** + **`pg` `8.23.x`** + **Zod `4.6.x`** (`.strict()`). Worker separado (`apps/worker`) con **outbox transaccional** + cola persistente **`pg-boss`** sobre PostgreSQL (sin microservicios ni Redis inicial).
 - **Logging, pruebas y licencias:** `pino` (JSON sanitizado), `vitest`, `fast-check`, `playwright`. Configuración `images: { unoptimized: true }` y registro en `THIRD_PARTY_NOTICES`/SBOM del tratamiento de `@img/sharp` (`LGPL-3.0-or-later`, `ADR-001`).
 
 ```mermaid
@@ -18,7 +18,7 @@ flowchart TD
  W -->|Graph User.Read.All ≤15 min| E
  W --> A[Servicios de aplicación y autorización deny-by-default]
  A --> D[Dominio: proyectos, tareas, recursos, costes, prefs RF-34]
- A --> S[Motor puro isomórfico engine-contract 1.1.0]
+ A --> S[Motor puro isomórfico engine-contract 1.1.1]
  A --> P[(PostgreSQL: datos, sesiones, audit_event, outbox)]
  P --> Q[pg-boss / Jobs persistentes]
  Q --> J[Worker separado]
