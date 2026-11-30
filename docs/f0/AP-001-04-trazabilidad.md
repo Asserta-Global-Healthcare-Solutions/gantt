@@ -74,13 +74,13 @@ La matriz conecta cada hallazgo de la auditoría inicial (H) con su decisión (D
 
 | ADR | Recibe | Bloquea |
 |---|---|---|
-| ADR-001 Stack y hosting | CH-10 (Next 16.4.6 / React 19.3.1, Drizzle, cola), P-08, hallazgo `@img/sharp` | AP-007 |
-| ADR-002 Renderer Gantt | D-11, D-21, [AP-003](AP-003-poc-gantt.md), P-38 | AP-022 |
-| ADR-003 Motor temporal | D-08, D-09, D-13, D-14, CH-02, CH-03, CH-04, P-23, P-24 | AP-016..021 |
-| ADR-004 Identidad y acceso | D-07, D-15, D-16, CH-08, P-09, P-13, P-15, P-32, P-33, P-37 | AP-009, AP-011 |
-| ADR-005 Recursos y costes | D-06, D-12, CH-05, CH-06, P-10, P-11, P-12 | AP-014, AP-036..041 |
-| ADR-006 Teams | P-22, AP-005 02 §6 (tenant OAuth, PoC SP) | AP-047 |
-| ADR-007 Jira | D-17, CH-11, P-21 | AP-048, AP-049 |
-| ADR-008 Datos, privacidad y ENS | P-05, P-06, P-07, P-34, P-35, P-36, CH-14, AP-005 (`ST-01..23`) | AP-005, AP-057, AP-058 |
-| ADR-009 UX y exportación | D-10, D-22, P-14 (resuelta), P-19, P-29 (aprobada), CH-16, C · Asserta oficial, AP-002b | AP-002b, AP-015b, AP-045 |
-| ADR-010 Rendimiento y operación | H-M16, P-08 | AP-029, AP-052 |
+| ADR-001 Stack y hosting | [0001](../adr/0001-stack-monorepo-y-dependencias.md): Next 16.4.6 / React 19.3.1, pnpm, Drizzle, Zod, licencias (`@img/sharp`), `P-08` | `AP-007`, `AP-058` (`P-08`) |
+| ADR-002 Renderer Gantt | [0002](../adr/0002-renderizador-gantt-propio.md): **Aprobado (`P-38`)** render propio virtualizado, límites AP-003 y criterios F2 | `AP-022`, `AP-023` |
+| ADR-003 Motor temporal | [0003](../adr/0003-motor-planificacion-isomorfico.md): `engine-contract 1.1.1`, 90 casos dorados + 15 de `1.1.1`, `PR-01..12`, `P-04`, `P-23` | `AP-016..021`, `AP-027` |
+| ADR-004 Identidad y acceso | [0004](../adr/0004-identidad-sesiones-y-autorizacion.md): `openid-client`, sesiones sin CAE + Graph (`P-32/33/37`), `access_grant`, break-glass (`P-15`), `RF-34` | `AP-009`, `AP-011a/b`, `AP-015b` |
+| ADR-005 Recursos y costes | [0005](../adr/0005-recursos-tiempos-y-costes.md): responsable/colaboradores, 3 esfuerzos, recurso 1:1, EUR decimal, `P-10/11/12` | `AP-014`, `AP-036..041` |
+| ADR-006 Teams | [0006](../adr/0006-integracion-teams-workflows.md): modo tenant prioritario, PoC SP (`P-22`), prohibido `Anyone` sin aceptación, SSRF | `AP-046`, `AP-047` |
+| ADR-007 Jira | [0007](../adr/0007-integracion-jira-cloud.md): solo lectura 3LO, rotación atómica, `linkOnly` vs `metadata` (`P-21`) | `AP-048`, `AP-049` |
+| ADR-008 Datos, privacidad y ENS | [0008](../adr/0008-datos-privacidad-ens-y-auditoria.md): `DA-01..19`, hipótesis MEDIA y exclusión clínica (`P-05/06/35`), ASVS 5.0.0, `ST-01..23` | `AP-012`, `AP-057`, `AP-051` |
+| ADR-009 UX y exportación | [0009](../adr/0009-ux-preferencias-importacion-y-exportacion.md): C · Asserta + `AP-002b`, `RF-34`, import staging, PDF/PNG local (`P-19`) | `AP-015b`, `AP-042..045` |
+| ADR-010 Rendimiento y operación | [0010](../adr/0010-procesos-asincronos-notificaciones-infraestructura-y-continuidad.md): outbox + `pg-boss`, SSE/polling, `pino`, RPO ≤4 h / RTO ≤8 h (`P-07/08/36`) | `AP-029`, `AP-031`, `AP-050`, `AP-052`, `AP-053`, `AP-058` |

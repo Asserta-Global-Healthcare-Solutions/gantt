@@ -90,7 +90,7 @@ Ningún color repite significado. Nunca se depende únicamente del color: siempr
    - En tabla/Gantt: `↑ ↓ ← →` mover/plegar/expandir, `Alt+←/→` desplazar 1 día laborable con preview, `Enter` abrir detalle.
    - Separadores (`.gutter`, `.g-resize`) operables por ratón y teclado (`role="separator"`, `aria-valuemin/max/now`).
    - Respetar `@media (prefers-reduced-motion: reduce)`.
-   - Pendientes de verificación antes de cerrar AP-002b/F0: Safari y Firefox (P-30) y lector de pantalla real NVDA/VoiceOver (P-31).
+   - Aplazadas por el acta del Gate F0 (D-F0-7): Safari y Firefox (P-30) → AP-015a/AP-052; lector de pantalla real NVDA/VoiceOver (P-31) → AP-022/AP-052.
 8. **Límites de arquitectura visual (AGENTS.md):**
    - Prohibido duplicar lógica de cálculo o fechas del motor en componentes visuales.
    - Prohibido copiar assets de terceros (GanttPRO u otros) o cargar fuentes/iconos desde CDN externos.

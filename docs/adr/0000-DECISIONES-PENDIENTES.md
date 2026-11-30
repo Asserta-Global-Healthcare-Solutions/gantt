@@ -1,18 +1,18 @@
-# Registro de decisiones pendientes (F0)
+# Índice de ADR y decisiones de arquitectura (v1.1)
 
-Estados: propuesta / aprobada / rechazada / sustituida. Crear ADR individual con contexto, opciones, decisión, justificación, consecuencias, pruebas, responsable y fecha. Todas las entradas siguientes son propuestas, no aprobaciones.
+Consolidado en `AP-006` (2026-11-27). Sustituye el registro inicial de v1.0 conservando la trazabilidad completa de decisiones aprobadas y pendientes corporativos. Ninguna aprobación de IT, Seguridad, DPD, Finanzas o Dirección se da por obtenida sin ratificación explícita.
 
-| ADR | Decisión | Propuesta / alternativa | Responsable propuesto |
-|---|---|---|---|
-| ADR-001 | Stack y hosting | Next.js monolito modular, PostgreSQL, worker; Docker corporativo vs alojamiento gestionado UE | IT/arquitectura |
-| ADR-002 | Renderizador Gantt | SVAR MIT vs DHTMLX v10+ Community vs licencia comercial/render propio; PoC | Arquitectura/UX |
-| ADR-003 | Motor temporal | Días laborales enteros, fronteras, cuatro dependencias, calendarios versionados, manual/auto y CPM generalizado | Producto/arquitectura |
-| ADR-004 | Identidad y acceso | Entra single tenant, assignment required, sesión/revalidación, no invitados, RBAC de proyecto/finanzas | IT/seguridad |
-| ADR-005 | Recursos y costes | Capacidad diaria, ausencia, distribución por capacidad, tarifa congelada, aprobación y excepción coste incompleto | Dirección/finanzas |
-| ADR-006 | Integración Teams | Workflows y canal aprobado, co-owners, licencias, payload mínimo, egress | IT |
-| ADR-007 | Jira | Cloud confirmado, OAuth 3LO, identidad, scopes, audiencia, lectura y polling; enlace solo si no equivalencia permisos | IT/propietario Jira |
-| ADR-008 | Datos, privacidad y ENS | Clasificación, retención/purga, backups, RTO/RPO, residencia, control de costes y auditoría | Seguridad/DPD/IT |
-| ADR-009 | UX y exportación | Mockups, accesibilidad, librerías export local, límites import/export, formatos | Producto/UX |
-| ADR-010 | Rendimiento y operación | Dataset y SLO, capacidad, monitorización, staging/prod, concurrencia, rollout | IT/QA |
+| ADR | Documento | Alcance | Estado | Bloqueos externos (fase afectada) |
+|---|---|---|---|---|
+| **ADR-001** | [0001-stack-monorepo-y-dependencias.md](0001-stack-monorepo-y-dependencias.md) | Next.js 16.4.6 + React 19.3.1, pnpm, Drizzle, Zod, licencias directas/transitivas (`@img/sharp`), cadena de suministro | **Aprobado técnicamente** (hosting pendiente `P-08`) | `P-08` (solo `AP-058`/`AP-053`; no bloquea `AP-007/008`) |
+| **ADR-002** | [0002-renderizador-gantt-propio.md](0002-renderizador-gantt-propio.md) | Renderizador propio virtualizado (`P-38`), requisitos F2, límites AP-003 y contingencia DHTMLX | **Aprobado (`P-38`, 2026-11-27)** | Ninguno externo (revisión de rendimiento E2E en F2) |
+| **ADR-003** | [0003-motor-planificacion-isomorfico.md](0003-motor-planificacion-isomorfico.md) | Motor puro e isomórfico (`engine-contract 1.1.1`), fronteras, conflictos, CPM v1.1, 90 casos dorados | **Aprobado técnicamente (`AP-004` cerrado)** | `P-04` (`AP-017`), `P-23` (`AP-025`) |
+| **ADR-004** | [0004-identidad-sesiones-y-autorizacion.md](0004-identidad-sesiones-y-autorizacion.md) | Entra ID (`openid-client`), sesiones opacas sin CAE + Graph, grants con alcance, sin autoasignación, break-glass, `RF-34` | **Propuesta técnica consolidada** | `P-09`/`P-32`/`P-33`/`P-37` (`AP-009`), `P-13`/`P-15` (`AP-011b`), `P-27`/`P-28` (`AP-011a/013/014`) |
+| **ADR-005** | [0005-recursos-tiempos-y-costes.md](0005-recursos-tiempos-y-costes.md) | Responsable/colaboradores, tres esfuerzos, recurso 1:1, horas, tarifas congeladas EUR decimal, coste incompleto | **Aprobado técnicamente** | `P-10`/`P-11` (`AP-040`), `P-12` (`AP-037`) |
+| **ADR-006** | [0006-integracion-teams-workflows.md](0006-integracion-teams-workflows.md) | Teams Workflows autenticados en tenant, PoC Service Principal, prohibición `Anyone`, SSRF, co-owners | **Propuesta técnica** | `P-22` (`AP-046`, `AP-047`) |
+| **ADR-007** | [0007-integracion-jira-cloud.md](0007-integracion-jira-cloud.md) | Jira Cloud solo lectura, OAuth 3LO, rotación atómica, `linkOnly` vs `metadata` por audiencia compatible | **Propuesta técnica** | `P-21` (`AP-048`, `AP-049`) |
+| **ADR-008** | [0008-datos-privacidad-ens-y-auditoria.md](0008-datos-privacidad-ens-y-auditoria.md) | Clasificación `DA-01..19`, hipótesis categoría MEDIA y exclusión clínica, ENS RD 311/2022, ASVS 5.0.0, auditoría vs `RF-33` | **Base técnica aceptada (pend. auditoría y aprob. corp.)** | `P-05` (`AP-006`/`AP-053`), `P-06`/`P-35` (`AP-012`/`AP-057`), `P-20` (F3), `P-34` (`AP-012`) |
+| **ADR-009** | [0009-ux-preferencias-importacion-y-exportacion.md](0009-ux-preferencias-importacion-y-exportacion.md) | C · Asserta oficial + `AP-002b`, `RF-34` versionado (`AP-015b`), importación segura, export CSV/XLSX/JSON/PDF/PNG local | **Aprobado técnicamente (cierre visual `AP-002b` pend.)** | Cierre visual `AP-002b`, `P-19` (`AP-045`), `P-25` (tokens marca), `P-30`/`P-31` (navegadores/lector) |
+| **ADR-010** | [0010-procesos-asincronos-notificaciones-infraestructura-y-continuidad.md](0010-procesos-asincronos-notificaciones-infraestructura-y-continuidad.md) | Outbox + `pg-boss`, notificaciones, SSE + polling, observabilidad `pino`, hosting UE, continuidad RPO ≤ 4 h / RTO ≤ 8 h | **Propuesta técnica** | `P-08` (`AP-029`/`AP-058`/`AP-053`), `P-07`/`P-36` (`AP-058`/`AP-053`), `P-03` (`AP-052`) |
 
-Bloqueantes: designar sponsor/propietario, confirmar tenant/licencias y configuración real, decidir infraestructura/host y presupuesto, audiencia de proyectos y costes, Jira Cloud y canales Teams, política de datos, ratificar semántica calendario/CPM. No aprobar automáticamente por haber redactado el kit.
+> Detalle completo de cada decisión pendiente `P-01..P-38` y su responsable en [docs/f0/AP-001-05-decisiones-pendientes.md](../f0/AP-001-05-decisiones-pendientes.md).

@@ -84,6 +84,6 @@ Accesibles desde `poc/ux-ap002b/index.html` y desde `inicio.html`, con barra con
 ## 5. Limitaciones conocidas y decisiones pendientes
 
 - **Prototipo estático desechable:** la persistencia (preferencias RF-34, cambios en tabla/kanban/proyectos/horas) es local/en memoria de sesión y no sustituye a las APIs ni al motor de servidor de F1–F6.
-- **P-30 (navegadores adicionales):** la verificación automatizada se ha ejecutado en Chromium/Chrome local; queda pendiente validar visual e interactivamente en **Safari y Firefox** antes del cierre definitivo de F0/F1.
+- **P-30 (navegadores adicionales):** la verificación automatizada se ha ejecutado en Chromium/Chrome local; queda **aplazada** (acta del Gate F0, D-F0-7) a `AP-015a` (shell) y `AP-052` (producto): validar visual e interactivamente en **Safari y Firefox**. El cierre visual humano de `AP-002b` se aplaza a `AP-015a` (D-F0-8).
 - **P-31 (lectores de pantalla reales):** aunque `axe-core` reporta 0 violaciones WCAG 2.2 AA, queda pendiente prueba manual con lector de pantalla real (**NVDA / VoiceOver**).
 - **P-25 (identidad definitiva):** la marca provisional (`--brand: #1f5c63` / `#6fb6bc`) se sustituirá por tokens cuando Marketing/Comunicación entregue el manual definitivo.

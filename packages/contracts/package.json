@@ -1,0 +1,10 @@
+{
+  "name": "@asserta/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Esquemas Zod .strict() y tipos compartidos",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

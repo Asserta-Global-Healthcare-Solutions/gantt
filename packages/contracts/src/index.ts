@@ -1,0 +1,2 @@
+// Marcador del paquete @asserta/contracts. Esquemas Zod .strict() y tipos compartidos
+export const PACKAGE_NAME = '@asserta/contracts' as const;
