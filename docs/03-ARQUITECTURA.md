@@ -1,6 +1,6 @@
 # Arquitectura técnica consolidada (v1.1)
 
-Versión 1.1 | Fecha: 2026-11-27 | Respaldada por `docs/adr/0001..0010` | Historial v1.0 en commit `0de3056`
+Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Respaldada por `docs/adr/0001..0010` | Historial v1.0 en commit `0de3056`
 
 ## 1. Diseño y stack fijado (`ADR-001`, `ADR-010`)
 Monolito modular TypeScript (`strict: true`) en monorepo **pnpm workspaces** (`Node.js 24 LTS`):

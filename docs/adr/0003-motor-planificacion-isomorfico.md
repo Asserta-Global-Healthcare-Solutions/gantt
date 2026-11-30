@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Aprobado técnicamente (`AP-004` cerrado el 2026-11-25) — detalles funcionales P-04 / P-23 pendientes de Producto/RRHH** |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-27 (rev. 2026-11-30) |
 | Responsable | Arquitectura / Responsable técnico (calendarios reales: Operaciones/RRHH `P-04`; diálogo Kanban: Producto `P-23`) |
 | Requisitos | `RF-04`, `RF-05`, `RF-07`, `RF-08`, `RF-09`, `RF-10`, `RF-15`, `RF-16`, `RNF-06`, `RNF-10`, `RNF-11` |
 | Tickets | `AP-004`, `AP-016`, `AP-017`, `AP-018`, `AP-019`, `AP-020`, `AP-021`, `AP-027`, `AP-028` |

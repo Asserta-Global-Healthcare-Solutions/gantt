@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aprobado** por el responsable técnico (2026-11-25), con P-14 (convención A) y P-24 decididas (§15) |
+| Estado | `1.1.0` **aprobado** por el responsable técnico (2026-11-25), con P-14 (convención A) y P-24 decididas (§15). **`1.1.1` (2026-11-30): validado con el oráculo, pendiente de revisión humana** (§16) |
 | Versión del contrato | `engine-contract 1.1.1` (parche de coherencia sobre `1.1.0`; **sin cambios en fórmulas, `B`/`Bend`, convención A (`P-14`), CPM ni redondeos**; ver §16) |
 | Sustituye | 04-MOTOR-PLANIFICACION §1–§4 y §7 de v1.0, en lo indicado (las partes no mencionadas siguen vigentes) |
 | Origen | D-08, D-09, D-13, D-14 ([acta](AP-001-01-acta-decisiones.md)); CH-02..CH-06 ([v1.1](AP-001-03-propuesta-v1.1.md)) |
@@ -286,12 +286,12 @@ Ejecutado el 2026-11-25 con Node v24.19.0, sin dependencias externas:
 
 | Comando (en `poc/engine-oracle/`) | Resultado |
 |---|---|
-| `npm test` | 102 tests: 90 casos dorados + 12 propiedades (400 grafos cada una); **102 pass, 0 fail**, exit 0 |
+| `npm test` | 102 tests (a 2026-11-25; con `1.1.1`: 117): 90 casos dorados + 12 propiedades (400 grafos cada una); **0 fail**, exit 0 |
 | `CASES=5000 node --test test/properties.test.mjs` | 12 propiedades × 5.000 grafos; **12 pass, 0 fail**, exit 0 |
 | Prueba de mutación manual (alterar valores esperados de C3-01 y C3-07) | El ejecutor informa de las 3 diferencias introducidas |
 
 **Limitaciones.**
-- El oráculo y los cálculos a mano los ha hecho el mismo agente, así que la revisión humana caso por caso sigue siendo necesaria: `reviewedBy` está a `null` en los 90 casos.
+- El oráculo y los cálculos a mano los ha hecho el mismo agente, así que la revisión humana caso por caso sigue siendo necesaria: los 90 casos de `1.1.0` llevan `reviewedBy` con la aprobación del 2026-11-25, pero esa aprobación la dio el responsable técnico provisional sobre el mismo trabajo del agente.
 - PR-12 e `inputHash` no están verificados.
 - El rendimiento (1.000 tareas) no se mide aquí; se mide en AP-003 y AP-016.
 
@@ -307,7 +307,7 @@ Ejecutado el 2026-11-25 con Node v24.19.0, sin dependencias externas:
 ## 15. Firma
 | Rol | Nombre | Fecha | Resultado |
 |---|---|---|---|
-| Responsable técnico (contrato, fixtures, P-14, P-24) | Responsable técnico provisional | 2026-11-25 | **Aprobado.** Aprobación global del ticket; los 90 casos llevan `reviewedBy` con esa referencia |
+| Responsable técnico (contrato, fixtures, P-14, P-24) | Responsable técnico provisional | 2026-11-25 | **Aprobado.** Aprobación global del ticket; los 90 casos de `1.1.0` llevan `reviewedBy` con esa referencia (no cubre `1.1.1`) |
 | Producto / validación funcional | Pendiente de designación (P-02) | — | Pendiente; puede revisar P-14 en AP-002b |
 
 ## 16. Cambios de `1.1.1` respecto a `1.1.0` (2026-11-30)
@@ -319,5 +319,7 @@ Corrige cuatro inconsistencias detectadas en la auditoría independiente de `d60
 | 2 | Fechas reales | «Cuando hay hechos se muestran las fechas reales» era ambiguo: un `FACT_RUNNING` mostraba como fin una fecha proyectada; `today` ausente tenía efecto no documentado | §9: tabla de fechas mostradas por clase; efecto de `today` ausente |
 | 3 | Hitos | Un hito podía estar `en_curso` o `bloqueada` y pasar como `FACT_RUNNING` con `d = 0` | §4.1: `MILESTONE_STATUS`; reglas de hechos del hito |
 | 4 | Progreso | Sin validación de rango ni de coherencia con el estado; un hito podía mostrar un progreso intermedio | §4.1: `INVALID_PROGRESS` y normalización de salida (`completada` = 100, hito = 0/100) |
+
+**Compatibilidad (semver):** `1.1.1` endurece la validación: rechaza entradas que `1.1.0` aceptaba sin avisar (estado incoherente con hechos, hito en curso, progreso inválido). Como no existe ningún consumidor del contrato (no hay código de producto), se mantiene como parche `1.1.1`; si el contrato llegara a publicarse a terceros, esto sería `1.2.0`. Un `status` fuera del enum (`pendiente|en_curso|bloqueada|completada`) lo rechaza la capa de esquema (Zod/`CHECK`) antes del motor.
 
 **Evidencia (2026-11-30, Node v24.19.0, `poc/engine-oracle/`):** `npm test` → 117 tests, 117 pass, 0 fail (90 casos `1.1.0` + 15 casos `1.1.1` + 12 propiedades). Con el oráculo anterior, los 9 casos de validación de `v111.json` fallan; los 6 casos restantes documentan el comportamiento ya vigente del oráculo (fechas mostradas, bloqueada, `today` ausente, normalización). **Limitaciones:** el autor del oráculo y de los casos es el mismo agente (`reviewedBy = null` en `v111.json`); `PR-12` e `inputHash` siguen sin verificar (`AP-016`).

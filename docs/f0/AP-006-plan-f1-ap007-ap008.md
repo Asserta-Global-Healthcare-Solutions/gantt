@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Plan definitivo propuesto — NO implementado.** Requiere aprobación humana del Gate F0 ([acta](AP-006-acta-gate-f0.md)) y de este plan |
+| Estado | **`AP-007` implementado en `feat/AP-007-monorepo-ci`** (ver `docs/PROJECT-STATUS.md`); `AP-008` pendiente. Cierre técnico del Gate F0 por mandato ([acta](AP-006-acta-gate-f0.md)) |
 | Fecha | 2026-11-30 (sustituye la versión del 2026-11-27) |
 | Precedencia | Gate F0 aprobado → `AP-007` (`feat/AP-007-monorepo-ci`) → `AP-008` (`feat/AP-008-postgres-drizzle`) |
 | ADR y requisitos | `ADR-001`, `ADR-002`, `ADR-003`, `ADR-004`, `ADR-008`, `ADR-009`, `ADR-010` · `RNF-10`, `RNF-11`, `RNF-12`, `ST-20` |
@@ -28,7 +28,7 @@ pnpm-workspace.yaml  package.json  tsconfig.base.json  eslint.config.mjs  .prett
 vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.md
 ```
 - Paquetes internos `@asserta/<directorio>` (`private: true`, nunca publicados): `@asserta/web`, `@asserta/worker`, `@asserta/domain`, `@asserta/scheduling-engine`, `@asserta/database`, `@asserta/contracts`, `@asserta/authorization`, `@asserta/integrations`, `@asserta/ui`, `@asserta/gantt-adapter`. Cada paquete exporta solo un marcador (`export {}`/constante de versión); el motor real es `AP-016`.
-- `tests/fixtures` **enlaza** (no copia) `docs/f0/fixtures/engine/`.
+- `tests/fixtures` **no copia ni usa enlaces simbólicos** (frágiles en Windows): las pruebas leen `docs/f0/fixtures/engine/` por ruta relativa desde la raíz del repositorio.
 - **Separación PoC ↔ producción (invariante):** `poc/` queda **fuera** de `pnpm-workspace.yaml`, de `tsconfig`, de `eslint`, `prettier`, `vitest` y de la CI; el código de producción no importa de `poc/` ni `poc/` de producción; sus `package-lock.json` no entran en `pnpm-lock.yaml`. Se añade `poc/README.md` con el aviso «desechable, no importar» y un test de arquitectura (A4) que lo verifica.
 
 ### 1.3 Versiones exactas verificadas (registro npm, 2026-11-30; política: ≥ 14 días salvo CVE)
@@ -45,7 +45,7 @@ vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.
 | `pino` | `10.4.0` | MIT | 2026-10-02 | Logs JSON sanitizados |
 | `tailwindcss` · `@tailwindcss/postcss` | `4.3.5` | MIT | 2026-11-06 | Tokens C · Asserta |
 | `@fontsource-variable/inter-tight` · `@fontsource-variable/jetbrains-mono` | `5.3.0` | OFL-1.1 | 2026-07-19 | Fuentes locales, sin CDN |
-| `eslint` · `@eslint/js` | `9.39.5` | MIT | 2026-07-10 | *Deprecated* en npm; `eslint 10` incompatible con `eslint-config-next 16.4.6` (riesgo AUD-14) |
+| `eslint` · `@eslint/js` | `9.39.5` | MIT | 2026-07-10 | *Deprecated* en npm; `eslint 10` incompatible con `eslint-config-next 16.4.6` (riesgo R-A) |
 | `typescript-eslint` | `8.73.0` | MIT | 2026-11-16 | Excepción CVE: corrige `GHSA-g3hv-75wg-m249` |
 | `eslint-config-next` | `16.4.6` | MIT | 2026-11-09 | |
 | `prettier` | `3.10.1` | MIT | 2026-11-12 | |
@@ -99,14 +99,14 @@ vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.
 
 ### 1.8 Invariantes, riesgos y alternativas
 - **Invariantes:** sin código de dominio ni datos reales; sin Server Actions; versiones exactas; sin CDN ni activos externos; motor sin Node/DOM; `poc/` aislado.
-- **Riesgos:** `eslint 9` *deprecated* (AUD-14); la imagen Docker no se ha descargado ni su digest resuelto (AUD-15); `pnpm sbom`/`licenses` probados con `12.6.0` (AUD-16); `@img/sharp` opcional.
+- **Riesgos:** `eslint 9` *deprecated* (AUD-14); la imagen Docker no se ha descargado ni su digest resuelto (R-B); `pnpm sbom`/`licenses` probados con `12.6.0` (R-C); `@img/sharp` opcional.
 - **Alternativas descartadas:** `eslint-plugin-boundaries` (vulnerabilidad transitiva), `gitleaks-action` (licencia), `dependency-cruiser` (madurez), Turborepo/Nx (no hay necesidad con 10 paquetes; añadir cuando el tiempo de CI lo justifique).
 
 ### 1.9 Pruebas y evidencia exigidas al cerrar `AP-007`
 `pnpm install --frozen-lockfile`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `license:check`, `pnpm audit`, `pnpm sbom`, gitleaks y `docker compose up -d` + `pg_isready`, con **comandos reales, exit codes y recuento de tests**; prueba negativa de cada test de arquitectura (A1..A5 fallan al introducir la violación); CI verde en un PR de la rama. Reportar explícitamente lo no ejecutado.
 
 ### 1.10 Fuera de alcance
-Esquema y migraciones (`AP-008`), auth Entra (`AP-009`), motor (`AP-016`), UI C · Asserta (`AP-015a`), despliegue (`AP-058`), cualquier `push`, merge o publicación.
+Esquema y migraciones (`AP-008`), auth Entra (`AP-009`), motor (`AP-016`), UI C · Asserta (`AP-015a`), despliegue (`AP-058`), merge a `main` y despliegue (el push de ramas de trabajo está autorizado por `AGENTS.md` v1.2).
 
 ### 1.11 Preguntas para el responsable
 **Ratificado (mandato 2026-11-30):** ámbito `@asserta/*`, `eslint 9.39.5` temporal, Chromium en CI, `typescript 5.9.3`. Pendiente solo la protección de rama en `main`/`integration/*` (IT/propietario del repositorio).

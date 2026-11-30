@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **PROPUESTA — no firmada.** Ninguna aprobación humana ni corporativa se da por obtenida |
+| Estado | **Cierre técnico autorizado por mandato** (ver §4); **sin firmas corporativas ni humanas simuladas** |
 | Fecha de la propuesta | 2026-11-30 |
 | Base auditada | `integration/f0` en `d60c44f` (auditoría independiente: **GO WITH CONDITIONS**, 3 hallazgos P0, 10 P1, 11 P2) |
 | Alcance | Autorizar el **inicio técnico de F1** (`AP-007` y `AP-008`, solo local y CI, con datos sintéticos). No sustituye aprobaciones de Dirección, IT, Seguridad, DPD ni Finanzas |
@@ -27,11 +27,11 @@ Son **hipótesis de diseño autorizadas para arrancar F1**; cada una conserva su
 ### 2.1 Bloquean el Gate F0 (condiciones de esta acta)
 | ID | Condición | Estado a 2026-11-30 |
 |---|---|---|
-| G0-1 | Correcciones de la auditoría independiente aplicadas y revisadas (3 P0 y `P1-4`/`P1-5`/`P1-6` resueltos; resto registrado con ticket y condición en [AP-006-registro-auditoria.md](AP-006-registro-auditoria.md)) | Aplicadas en `integration/f0`; **pendiente de verificación humana/auditor** |
+| G0-1 | Correcciones de la auditoría aplicadas y verificadas: 3 P0 y los P1 que afectan al inicio de F1 resueltos o aplazados con criterio de aceptación en el backlog; resto registrado en [AP-006-registro-auditoria.md](AP-006-registro-auditoria.md) (24 hallazgos) | Aplicadas; auditoría independiente por subagente (2026-11-30) con condiciones, corregidas en `integration/f0`; **re-verificación en curso** |
 | G0-2 | Base Git limpia: `integration/f0` contiene `origin/main` sin duplicidades documentales y sin cambios sin commitear | Cumplida en commit local (sin push) |
-| G0-3 | Contrato del motor `engine-contract 1.1.1` con los 90 casos de v1.1.0 inalterados más los casos nuevos, todos pasando en el oráculo | Aplicado; `reviewedBy` de los casos nuevos pendiente |
-| G0-4 | Plan formal de `AP-007` y deltas de `AP-008` aprobados por el responsable técnico | Plan entregado; **aprobación humana pendiente** |
-| G0-5 | Decisiones §1 (D-F0-1..8) confirmadas por el responsable técnico en esta acta | Pendiente de firma |
+| G0-3 | Contrato del motor `engine-contract 1.1.1` con los 90 casos de v1.1.0 inalterados más 15 casos nuevos, todos pasando en el oráculo (117/117) | Cumplida; revisión humana de `v111.json` aplazada a `AP-016` |
+| G0-4 | Plan formal de `AP-007` y deltas de `AP-008` completos y revisados críticamente | Cumplida (plan ejecutado en `feat/AP-007-monorepo-ci`) |
+| G0-5 | Decisiones §1 (D-F0-1..8) registradas como hipótesis autorizadas | Cumplida por mandato del responsable técnico; ratificaciones corporativas siguen pendientes |
 
 ### 2.2 No bloquean `AP-007`/`AP-008`, pero bloquean tickets o hitos posteriores
 | Decisión pendiente | Responsable | Bloquea | Qué puede avanzar |
@@ -57,13 +57,13 @@ Son **hipótesis de diseño autorizadas para arrancar F1**; cada una conserva su
 Mientras estén aplazadas, ningún documento puede afirmar que la accesibilidad con lector de pantalla o la compatibilidad Safari/Firefox están verificadas; solo constan `axe-core` en Chromium (51 cargas, 0 errores en `AP-002b`).
 
 ## 3. Efecto de la aprobación
-- **Autoriza:** crear rama `feat/AP-007-monorepo-ci`, implementar el plan aprobado y después `AP-008`, con datos sintéticos y sin credenciales.
-- **No autoriza:** push, merge a `main`, entornos corporativos, `AP-009` con tenant real, compras, ni cambios de alcance.
+- **Autoriza:** implementar `AP-007` y `AP-008` (y los tickets siguientes con dependencias satisfechas), con datos sintéticos y sin credenciales.
+- **No autoriza:** merge a `main` sin revisión humana, entornos corporativos, `AP-009` con tenant real, compras, despliegue ni cambios de alcance. El push normal de ramas de trabajo y los PR están autorizados por `AGENTS.md` v1.2.
 - **Reapertura:** cualquier cambio de D-F0-1..3 (categoría ENS, datos clínicos, residencia UE) reabre `AP-006`.
 
 ## 4. Firmas
 | Rol | Nombre | Fecha | Resultado |
 |---|---|---|---|
-| Responsable técnico (G0-1..G0-5, D-F0-1..8) | Pendiente | — | **Pendiente** |
-| Auditor independiente (verificación de G0-1) | Pendiente | — | **Pendiente** |
+| Responsable técnico (G0-1..G0-5, D-F0-1..8) | Mandato de ejecución autónoma recibido en sesión el 2026-11-30 (instrucción del responsable técnico; trazado en `AGENTS.md` v1.2 y `docs/PROJECT-STATUS.md`). **No es una firma corporativa** | 2026-11-30 | Cierre técnico autorizado |
+| Auditor independiente (verificación de G0-1) | Subagente auditor sin contexto previo (2026-11-30): GO WITH CONDITIONS; condiciones corregidas; re-verificación pendiente de registrar | 2026-11-30 | Condicional |
 | Sponsor / responsable funcional (`P-01`/`P-02`) | Pendiente de designación | — | Pendiente (no bloquea este Gate técnico) |

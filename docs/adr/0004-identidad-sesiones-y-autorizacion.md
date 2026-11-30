@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Propuesta técnica consolidada (`AP-005` revisado) — parámetros y tenant pendientes de IT y Seguridad (`P-09`, `P-13`, `P-15`, `P-32`, `P-33`, `P-37`)** |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-27 (rev. 2026-11-30) |
 | Responsable | Arquitectura / Seguridad (aprobaciones corporativas: IT, Seguridad, Dirección) |
 | Requisitos | `RF-01`, `RF-02`, `RF-13`, `RF-32`, `RF-34`, `RNF-01` |
 | Tickets | `AP-005`, `AP-009`, `AP-010`, `AP-011a`, `AP-011b`, `AP-015b`, `AP-057` |
@@ -33,7 +33,7 @@ La aplicación es interna single-tenant sobre Microsoft Entra ID. Requiere evita
    - **Separación de planos:** `platform.admin` gestiona usuarios, equipos, calendarios y conectores; **no** concede `project.read` ni `financial.read`.
    - **Sin autoasignación:** `CHECK (principalType <> 'user' OR principalId <> grantedBy)` en BD + validación de servicio (`capability ⊆ capacidades del que concede`) + segundo aprobador al modificar la pertenencia propia a un equipo con grants.
    - **Sin escalada por membresía (`EP-12`):** `project_member` y `team_member` llevan `addedBy` NOT NULL con `CHECK (userId <> addedBy …)`; la única excepción es `origin = 'project_creation'` (propietario inicial, solo en la transacción que crea el proyecto, nunca sobre uno existente). La propiedad de un proyecto existente solo cambia por **transferencia** del `owner` vigente a otra persona. `membership.manage` asigna roles ≤ al propio y nunca al propio actor. **No hay `capabilityOverrides`:** las capabilities de cada rol son una tabla cerrada y toda excepción por proyecto es un `access_grant` (aprobado, `capability ⊆ concedente`, con caducidad opcional). Break-glass es un `access_grant` temporal aprobado por tercero y nunca crea membresía. Incorporar a un `platform.admin` a un proyecto restringido requiere aprobación del `owner`. Último `owner` protegido.
-   - **Break-glass (`P-15`):** solicitud con motivo, proyecto, capability y duración (8 h defecto, 72 h máx.), aprobador distinto (owner del proyecto o Seguridad), expiración automática, notificación y auditoría; sin vía sin aprobador.
+   - **Break-glass (`P-15`):** solicitud con motivo, proyecto, capability y duración (8 h defecto, 72 h máx.), aprobador distinto del solicitante que **posea la capability solicitada** (el `owner` del proyecto o un titular de `membership.manage` con alcance `org` designado por Seguridad; «Seguridad» no es un rol del sistema), `expiresAt` obligatorio y ≤ 72 h (`CHECK`, `origin = 'break_glass'`), expiración automática, notificación al `owner` y auditoría con resultado `ALLOW`/`DENY`/`ERROR`; sin vía sin aprobador.
    - **Anti-enumeración (`E-13`):** `404` cuando el recurso de proyecto no es accesible; `403` cuando es legible pero la acción está prohibida.
    - **Aislamiento de preferencias (`RF-34`, `EP-11`):** `user_preference` y `user_view_preference` accesibles exclusivamente por el propio `userId` (ni `platform.admin` puede leerlas o modificarlas); `404` sobre proyectos sin acceso.
 

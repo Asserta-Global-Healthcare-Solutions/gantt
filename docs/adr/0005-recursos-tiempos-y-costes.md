@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Aprobado técnicamente (ingeniería) — decisiones de negocio y finanzas pendientes (`P-10`, `P-11`, `P-12`)** |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-27 (rev. 2026-11-30) |
 | Responsable | Arquitectura / Producto (reglas económicas: Finanzas `P-10`/`P-11`; modo asignación: Recursos/Producto `P-12`) |
 | Requisitos | `RF-04`, `RF-05`, `RF-18`, `RF-19`, `RF-20`, `RF-21`, `RNF-11` |
 | Tickets | `AP-014`, `AP-036`, `AP-037`, `AP-038`, `AP-039`, `AP-040`, `AP-041` |

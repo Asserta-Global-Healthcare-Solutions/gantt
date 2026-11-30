@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Propuesta técnica — pendiente de IT y Seguridad (`P-22`; no bloquea F0–F4)** |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-27 (rev. 2026-11-30) |
 | Responsable | IT + Seguridad (`P-22`) |
 | Requisitos | `RF-28`, `RF-30`, `RNF-14` |
 | Tickets | `AP-046`, `AP-047` |

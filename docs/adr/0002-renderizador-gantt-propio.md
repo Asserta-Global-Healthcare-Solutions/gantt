@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Aprobado (`P-38`, 2026-11-27)** |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-27 (rev. 2026-11-30) |
 | Responsable | Solicitante / Responsable técnico + Arquitectura / UX |
 | Requisitos | `RF-06`, `RF-07`, `RF-15`, `RF-16`, `RNF-03`, `RNF-07`, `RNF-08`, `RNF-12` |
 | Tickets | `AP-003`, `AP-022`, `AP-023`, `AP-045`, `AP-052` |

@@ -1,6 +1,6 @@
 # Estrategia de testing, fases y release (v1.1 consolidada)
 
-Versión 1.1 | Fecha: 2026-11-27 | Historial v1.0 en commit `0de3056` · Casos de seguridad `ST-01..23` en [AP-005-05-riesgos-pruebas.md](f0/AP-005-05-riesgos-pruebas.md)
+Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Historial v1.0 en commit `0de3056` · Casos de seguridad `ST-01..23` en [AP-005-05-riesgos-pruebas.md](f0/AP-005-05-riesgos-pruebas.md)
 
 ## 1. Plan de fases y gates
 Las estimaciones de semanas se revisan tras el cierre de F0 (`D-18`, teniendo en cuenta la construcción del renderizador propio aprobado en `ADR-002`); la calidad, seguridad y mantenibilidad nunca se recortan por un plazo. Piloto core en F3 con gates propios de seguridad (`AP-057`) y continuidad (`AP-058`); release v1 solo al cerrar F6.

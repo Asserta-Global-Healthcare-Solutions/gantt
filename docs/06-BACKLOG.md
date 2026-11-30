@@ -1,15 +1,15 @@
 # Backlog de implementación consolidado (v1.1)
 
-Versión 1.1 | Fecha: 2026-11-27 | Sincronizado con `docs/backlog.csv` | Historial v1.0 en commit `0de3056`
+Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Sincronizado con `docs/backlog.csv` | Historial v1.0 en commit `0de3056`
 
-**59 tickets** (+ subtareas `AP-011a/b` y `AP-015a/b`, **62 filas** en total; **0 dependencias `P0 → P1`**).
+**59 tickets** (+ subtareas `AP-011a/b` y `AP-015a/b`, **61 filas** en total; **0 dependencias `P0 → P1`**).
 **P0** = imprescindible para piloto; **P1** = imprescindible para v1 completa. `S/M/L` indican tamaño relativo (los `L` se dividen en subtareas antes de implementar). Las estimaciones de calendario se revisan tras F0 (`D-18`).
 
 ## F0 — Definición y PoC
 
 | ID | Prioridad | Historia/tarea | Requisitos | Depende de | Aceptación | Tam. | Estado |
 |---|---|---|---|---|---|---|---|
-| AP-001 | P0 | Descubrimiento, auditoría y decisiones | Transversal | — | (a) Técnico aceptado; (b) sponsor y resp. funcional (`P-01/P-02`) y PRD v1.1 validado | M | (a) Aprobado; (b) pend. Gate F0 |
+| AP-001 | P0 | Descubrimiento, auditoría y decisiones | Transversal | — | (a) Técnico aceptado; (b) sponsor y resp. funcional (`P-01/P-02`) y PRD v1.1 validado | M | (a) Aprobado; (b) pend. `P-01`/`P-02` (no bloquea el Gate F0 técnico) |
 | AP-002a | P0 | Dirección visual oficial (**C · Asserta**) | RF-06, RF-31, RNF-07, RNF-08 | AP-001 | C · Asserta aprobada, sistema de diseño fijado; A y B archivados como evidencia histórica | M | **Cerrado (2026-11-26)** |
 | AP-002b | P0 | Diseño completo (17 pantallas y 7 recorridos sobre C) | RF-06, RF-07, RF-11, RF-12, RF-17, RF-18, RF-33, RF-34, RNF-07, RNF-08 | AP-002a | 17 pantallas navegables en claro/oscuro, 7 estados, 51 cargas `axe-core` 0 errores; pendiente cierre visual humano, **aplazado hasta `AP-015a` sin bloquear `AP-007`/`AP-008`**; `P-30`/`P-31` aplazadas a `AP-015a`, `AP-022` y `AP-052` | M | **Entregado (pend. cierre visual)** |
 | AP-003 | P0 | PoC comparativa Gantt (Next 16 + React 19) | RF-06, RF-07, RF-15, RF-16, RNF-03, RNF-07, RNF-12 | AP-002a, AP-004 | Build producción 1.000/2.000 para Frappe, SVAR, DHTMLX Community y render propio; `P-38` aprobada (render propio) y validación metodológica cerrada | L | **Cerrado (`P-38` aprobada)** |
@@ -28,9 +28,9 @@ Versión 1.1 | Fecha: 2026-11-27 | Sincronizado con `docs/backlog.csv` | Histori
 | AP-011a | P0 | Autorización centralizada: modelo `access_grant` y evaluador deny-by-default | RF-13, RNF-01 | AP-009, AP-010 | Grants `org`/`team`/`project`, scopes de proyecto/finanzas/export, `404` anti-enumeración; sin `capabilityOverrides` (capabilities de rol cerradas; excepciones solo por `access_grant`); `ST-01`, `ST-09` | M |
 | AP-011b | P0 | Concesiones, prohibición de autoasignación y break-glass | RF-13, RF-14, RNF-01 | AP-011a | `CHECK` + servicio contra autoasignación en `access_grant`, `project_member` y `team_member` con `addedBy` (`EP-12`; `project_creation` solo en la transacción de alta), transferencia de propiedad solo por el `owner`, roles asignables ≤ al propio, segundo aprobador equipo con grants, break-glass (`P-15`); `ST-04..06`, `ST-08`, `AT-21` | M |
 | AP-012 | P0 | Auditoría append-only y outbox transaccional | RF-14, RNF-09, RNF-11 | AP-008, AP-011a | Eventos mínimos actor/revisión/diff sanitizado sin valores económicos; rollback sin éxito; rol app sin `UPDATE`/`DELETE` (`ST-13`) | M |
-| AP-013 | P0 | CRUD proyectos, visibilidad y membresías | RF-03, RF-13 | AP-011a, AP-012 | Crear, editar, `visibility`, archivar/restaurar; revocación de responsable (`P-27`); acceso revocado inmediato local; altas de `project_member` sin autoasignación, elevación ni atribución de propiedad (`EP-12`) | M |
+| AP-013 | P0 | CRUD proyectos, visibilidad y membresías | RF-03, RF-13 | AP-011a, AP-012 | Crear, editar, `visibility`, archivar/restaurar; revocación de responsable (`P-27`); acceso revocado inmediato local; altas, cambios y bajas de `project_member` sin autoasignación, elevación, degradación de iguales ni atribución de propiedad (`EP-12`; ejecuta aquí la parte de `project_member` de `ST-04`/`ST-06`), transferencia de propiedad, bloqueo `FOR UPDATE` contra último `owner` | M |
 | AP-014 | P0 | CRUD WBS, responsable, colaboradores y hechos | RF-04, RF-05 | AP-013 | Grupos, hojas, hitos, `sortKey` fraccional, responsable principal, colaboradores, `estimatedEffortMinutes`, hechos y trabajo restante | L |
-| AP-015a | P0 | Shell web **C · Asserta** e inicio personal | RF-31, RNF-07, RNF-08 | AP-009, AP-011a, AP-013 | Navegación editorial C claro/oscuro, mis tareas sin fuga, 7 estados obligatorios, responsivo móvil `< 760 px`; cierre visual de `AP-002b` y verificación Safari/Firefox del shell (`P-30`) | M |
+| AP-015a | P0 | Shell web **C · Asserta** e inicio personal | RF-31, RNF-07, RNF-08 | AP-009, AP-011a, AP-013 | Navegación editorial C claro/oscuro, mis tareas sin fuga, 7 estados obligatorios, responsivo móvil `< 760 px`; cierre visual de `AP-002b` y verificación Safari/Firefox del shell (`P-30`); **reconciliación previa de las divergencias mockup↔especificación** ([registro P1-10](f0/AP-006-registro-auditoria.md)) | M |
 | **AP-015b** | **P1** | Preferencias de usuario versionadas en servidor (`RF-34`) | RF-34, RNF-01, RNF-08 | AP-015a, AP-008, AP-011a | `user_preference` + `user_view_preference` (`schemaVersion`), globales y por proyecto/vista, columnas/orden, zoom proyecto, reset, adaptación viewport; `AT-24`, `ST-23` | S/M |
 
 ## F2 — Motor y vistas
@@ -46,7 +46,7 @@ Versión 1.1 | Fecha: 2026-11-27 | Sincronizado con `docs/backlog.csv` | Histori
 | AP-022 | P0 | Renderizador Gantt propio virtualizado (`ADR-002`) | RF-06, RNF-03, RNF-07 | AP-003, AP-014, AP-021 | Virtualización vertical+horizontal, 2.000 vínculos indexados, WBS, hitos, conflictos, panel `ResizeObserver`, C · Asserta, ≤ 3 s / ≥ 45 fps; prueba con NVDA/VoiceOver del Gantt (`P-31`) | L |
 | AP-023 | P0 | Interacción Gantt, drag/resize y vínculos | RF-07, RF-08, RNF-03, RNF-07 | AP-021, AP-022 | Drag/resize con motor isomórfico (≤ 100 ms p95 E2E), edición vínculos, teclado/formulario, cancelar no persiste y error revierte; medición E2E real (puntero + motor + pintura) reproducible con script versionado | L |
 | AP-024 | P0 | Vista tabla y filtros no destructivos | RF-11, RF-22 | AP-014, AP-021 | Edición inline, columnas configurables, filtros sin mutar plan, misma revisión que Gantt, filtrado económico server-side | M |
-| AP-025 | P0 | Vista Kanban con diálogo de impacto (`CH-03`) | RF-12 | AP-014, AP-024 | Mover tarjeta actualiza estado; si registra hechos con impacto exige confirmación por preview/commit (`P-23`); teclado accesible | M |
+| AP-025 | P0 | Vista Kanban con diálogo de impacto (`CH-03`) | RF-12 | AP-014, AP-024 | Mover tarjeta actualiza estado; si registra hechos con impacto exige confirmación por preview/commit (`P-23`); los hitos solo admiten `pendiente`/`completada` (no se pueden soltar en En curso/Bloqueada); teclado accesible | M |
 | AP-026 | P0 | Exportación CSV básica autorizada | RF-22, RNF-02 | AP-024, AP-011a | Filtros efectivos y permisos vigentes, neutralización de fórmulas (`ST-17`), prueba de revocación (`ST-07`) | S |
 | AP-027 | P1 | CPM v1.1 y holguras | RF-15 | AP-019, AP-020 | Backward pass con 4 tipos, anclas manuales, `FACT_DONE` excluida, `criticalReason`, `PR-09` con oráculo | L |
 | AP-028 | P1 | Baselines inmutables y comparación | RF-16 | AP-020, AP-021 | Snapshot inmutable con `engineVersion` y `calendarVersionId`; deltas y overlay en Gantt (criticidad cuando `AP-027` esté listo) | L |

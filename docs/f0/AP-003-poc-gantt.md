@@ -5,7 +5,7 @@
 | Estado | **Cerrada y validada (2026-11-27) — `P-38` aprobada: renderizador propio virtualizado (`ADR-002`)** |
 | Fecha de ejecución | 2026-11-26 |
 | Rama / carpeta | `feat/AP-003-poc-gantt` · `poc/gantt-poc/` (desechable; cero código en `apps/` o `packages/`) |
-| Stack fijado | **Next.js `16.4.6`** (Turbopack, Active LTS) + **React `19.3.1`** + **TypeScript `5.8.3`** |
+| Stack fijado | **Next.js `16.4.6`** (Turbopack, Active LTS) + **React `19.3.1`** + **TypeScript `5.8.3`** (solo la PoC desechable; el producto usa `5.9.3`, `ADR-001`) |
 | Modo de benchmark | **Build de producción (`next build` + `next start`)** — sin métricas de servidor dev |
 | Entorno medido | Windows 11 (`win32 10.0.26300 x64`), Intel Core i7-8550U (8 hilos), 15,8 GB RAM, Node `v24.19.0`, Chrome `158.0.8127.88` headless |
 | Capturas | `docs/f0/assets/ap-003/{frappe,svar,dhtmlx,custom}-{light,dark}-1440.jpg` |

@@ -1,6 +1,6 @@
 # Requisitos funcionales y no funcionales (v1.1 consolidada)
 
-Versión 1.1 | Fecha: 2026-11-27 | Historial v1.0 en commit `0de3056` · Trazabilidad completa en [AP-001-04-trazabilidad.md](f0/AP-001-04-trazabilidad.md).
+Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Historial v1.0 en commit `0de3056` · Trazabilidad completa en [AP-001-04-trazabilidad.md](f0/AP-001-04-trazabilidad.md).
 Cada fila define la obligación y el criterio mínimo de aceptación. **P0** = piloto; **P1** = obligatorio para v1 completa.
 
 ## 1. Requisitos funcionales (`RF-01` a `RF-34`)
@@ -39,7 +39,7 @@ Cada fila define la obligación y el criterio mínimo de aceptación. **P0** = p
 | RF-30 | P1 | Administración segura de conectores, estado, reintentos y DLQ | Credenciales en gestor de secretos, nunca en logs (`ST-20`); desconectar cancela jobs; errores y redrive auditados |
 | RF-31 | P0 | Inicio personal: mis tareas (responsable/colaborador/asignado), vencimientos, conflictos, búsqueda y proyectos recientes | Solo proyectos accesibles; filtros consistentes; enlaces directos al plan |
 | RF-32 | P0 | Gestión de usuarios, equipos, calendarios, grants y configuración operativa | Alta/baja local, invalidación masiva de sesiones, protección del último admin/owner (`ST-11`), auditoría completa |
-| **RF-33** | **P1** *(P-17)* | **Nuevo v1.1:** Historial funcional de modificaciones por tarea (pestaña «Historial») y por proyecto (`/projects/:id/history`) | Proyectado desde `audit_event` (paginación por cursor, agrupación por revisión, filtros por actor/fecha/tipo); visible con `project.read`; campos económicos ocultos sin `financial.read`; sin cuerpos de comentarios ni tokens; revocado recibe `404` (`AT-20`) |
+| **RF-33** | **P1** *(P-17)* | **Nuevo v1.1:** Historial funcional de modificaciones por tarea (pestaña «Historial») y por proyecto (`/projects/:id/history`) | Proyectado desde `audit_event` (campos no económicos) y `economic_history` (valores económicos, solo con `financial.read`) (paginación por cursor, agrupación por revisión, filtros por actor/fecha/tipo); visible con `project.read`; campos económicos ocultos sin `financial.read`; sin cuerpos de comentarios ni tokens; revocado recibe `404` (`AT-20`) |
 | **RF-34** | **P1** *(P-29 aprob.)* | **Nuevo v1.1:** Persistencia en servidor de preferencias de interfaz versionadas por usuario, sincronizadas entre dispositivos (globales, por proyecto/vista, columnas visibles/orden, zoom de proyecto, restablecimiento y adaptación de viewport) | Tablas `user_preference` y `user_view_preference` con `schemaVersion` y catálogo cerrado (sin almacén KV arbitrario); endpoints `GET/PUT/reset` bajo `/api/v1/me/preferences`; adaptación no destructiva en 1920/1280/390 px; `400` ante valores/columnas arbitrarias; `404` en proyecto sin acceso; aislamiento estricto al propio `userId` ni `platform.admin` (`AT-24`, `ST-23`, ticket `AP-015b`) |
 
 ## 2. Requisitos no funcionales (`RNF-01` a `RNF-14`)

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Propuesta técnica — hosting, SSE y RPO/RTO definitivos pendientes de IT y Seguridad (`P-03`, `P-07`, `P-08`, `P-36`)** |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-27 (rev. 2026-11-30) |
 | Responsable | IT + Arquitectura + Seguridad (`P-03`, `P-07`, `P-08`, `P-36`) |
 | Requisitos | `RF-26`, `RF-30`, `RNF-03`, `RNF-04`, `RNF-05`, `RNF-06`, `RNF-09`, `RNF-14` |
 | Tickets | `AP-012`, `AP-029`, `AP-031`, `AP-032`, `AP-050`, `AP-052`, `AP-053`, `AP-058` |
@@ -29,7 +29,7 @@ El sistema ejecuta tareas fuera del ciclo HTTP (notificaciones in-app, Teams Wor
    - Sondas `/healthz` y `/readyz`, métricas de latencia p50/p95/p99, tasa 5xx, profundidad de cola/DLQ, fallos de login, backups y `preview_mismatch`.
 4. **Infraestructura, despliegue y continuidad (`P-07`, `P-08`, `P-36`, `AP-058`, `AP-053`):**
    - **Desarrollo local:** Docker Compose con PostgreSQL 17, semillas sintéticas y simuladores locales de OIDC/Teams/Jira.
-   - **Preproducción y producción (`P-08`):** decisión pendiente de IT entre contenedores Docker corporativos o PaaS gestionado en **región UE**; entornos aislados, BD no pública, TLS 1.2+, cabeceras estrictas (`CSP`, `HSTS`, `frame-ancestors 'none'`, `ST-19`), egress restringido y gestor de secretos corporativo.
+   - **Preproducción y producción (`P-08`):** infraestructura en **región UE mediante contenedores** (hipótesis autorizada, acta D-F0-3); proveedor y modelo de operación pendientes de IT; entornos aislados, BD no pública, TLS 1.2+, cabeceras estrictas (`CSP`, `HSTS`, `frame-ancestors 'none'`, `ST-19`), egress restringido y gestor de secretos corporativo.
    - **Objetivos provisionales de continuidad (`AP-005 04`, pendientes IT + Seguridad):** **RPO ≤ 4 h**, **RTO ≤ 8 h**, backups automáticos cifrados en ubicación separada UE con credenciales distintas a la app, **PITR de PostgreSQL** (WAL continuo) cuando la infraestructura lo soporte y **pruebas trimestrales de restauración** con acta de evidencias (conteos, constraints, revisiones, `inputHash`, tiempos medidos y revisión de grants revocados en la ventana RPO, `ST-21`, `AT-17`).
 5. **Objetivos de rendimiento (`RNF-03`, `P-03`, `AP-052`):**
    - Dataset de referencia: 50 proyectos, 10.000 tareas totales, 1.000 tareas y 2.000 vínculos por proyecto, 50 recursos, 20 usuarios concurrentes.

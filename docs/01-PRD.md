@@ -1,6 +1,6 @@
 # PRD — Asserta Projects (v1.1 consolidada)
 
-Versión 1.1 | Fecha: 2026-11-27 | Sponsor: pendiente (`P-01`) | Responsable funcional: pendiente (`P-02`) | Historial v1.0 en commit `0de3056`
+Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Sponsor: pendiente (`P-01`) | Responsable funcional: pendiente (`P-02`) | Historial v1.0 en commit `0de3056`
 
 ## 1. Problema y visión
 Centralizar la planificación temporal, ejecución, asignación de personas, horas y costes en una webapp corporativa, evitando planes desconectados y duplicidad con herramientas de incidencias. Gantt será la vista principal (renderizador propio virtualizado, `ADR-002`); las demás vistas operarán sobre las mismas entidades y revisión. Se pretende una alternativa interna inspirada funcionalmente en GanttPRO, con sistema de diseño propio (**C · Asserta**), no una copia visual ni paridad total. Jira conserva su función de seguimiento de incidencias/desarrollo en solo lectura.
@@ -48,9 +48,9 @@ Referencia visual oficial aprobada: **C · Asserta** (`docs/f0/AP-002a-sistema-d
 
 ## 6. Flujos de negocio (7 recorridos)
 1. **Alta e identidad:** SSO Entra ID single-tenant por `(tid, oid)`; sesiones opacas revocables en servidor; acceso a proyectos solo por membresía o grant explícito con alcance.
-2. **Creación de proyecto:** jefe crea proyecto vacío o desde plantilla versionada (sin copiar miembros, horas, costes ni secretos), fija calendario, visibilidad, propietario y miembros; cada cambio de plan se confirma tras su preview (sin borrador persistente).
+2. **Creación de proyecto:** jefe crea proyecto vacío o desde plantilla versionada (sin copiar miembros, horas, costes ni secretos), fija calendario, visibilidad y miembros (el creador es el propietario inicial; la propiedad de un proyecto existente solo cambia por transferencia del propietario vigente); cada cambio de plan se confirma tras su preview (sin borrador persistente).
 3. **Planificación y replanificación:** drag/resize o edición → preview local → `POST /plan/preview` en servidor → diálogo de impacto (tareas desplazadas y reconocimiento obligatorio de conflictos nuevos) → `POST /plan/commit` con `expectedRevision` e idempotencia (`409` ante concurrencia, nunca sobrescribir en silencio).
-4. **Ejecución de tareas:** pasar a «en curso» registra `actualStart` (≤ hoy); «completada» registra `actualFinish` y `progress = 100`; reabrir exige motivo, conserva historial y vuelve a «en curso» (`progress < 100`). El progreso no mueve fechas.
+4. **Ejecución de tareas:** pasar a «en curso» registra `actualStart` (≤ hoy); «completada» registra `actualFinish` y `progress = 100`; reabrir exige motivo, borra `actualFinish`, conserva historial y vuelve a «en curso» (`progress < 100`). El progreso no mueve fechas.
 5. **Recursos y capacidad:** gestor asigna esfuerzo total a personas/recursos virtuales sin sobrescribir el esfuerzo estimado; detecta sobrecarga diaria sin mover fechas automáticamente; proyectos restringidos redactados para quien carece de acceso.
 6. **Horas y seguimiento económico:** miembro registra horas (`borrador → enviada → aprobada → reabierta` con motivo); la aprobación congela la tarifa vigente y calcula coste exacto en EUR decimal (o marca «coste incompleto»); dirección/finanzas autorizados ven desviación y cartera.
 7. **Administración, importación e integraciones:** grants con alcance sin autoasignación, break-glass con aprobador distinto y caducidad, importación CSV/XLSX atómica tras preview, exportaciones reautorizadas, alertas Teams en modo tenant y vinculación Jira solo lectura (`linkOnly` por defecto).

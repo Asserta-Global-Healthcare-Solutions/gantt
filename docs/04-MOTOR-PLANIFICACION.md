@@ -1,6 +1,6 @@
 # Motor de planificación — especificación consolidada v1.1 (`engine-contract 1.1.1`)
 
-Versión 1.1 | Fecha: 2026-11-27 | Contrato normativo detallado y casos dorados (90 de `1.1.0` + 15 de `1.1.1`): [docs/f0/AP-004-contrato-motor.md](f0/AP-004-contrato-motor.md) · `ADR-003` · Historial v1.0 en commit `0de3056`
+Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Contrato normativo detallado y casos dorados (90 de `1.1.0` + 15 de `1.1.1`): [docs/f0/AP-004-contrato-motor.md](f0/AP-004-contrato-motor.md) · `ADR-003` · Historial v1.0 en commit `0de3056`
 
 ## 1. Principios y semántica temporal
 - **Función pura e isomórfica (`D-09`):** `schedule(ProjectInput) → Snapshot | ValidationError[]`. Prohibido depender de reloj, entorno, red, BD, Node, DOM o `Temporal` (ausente en Safari). Trabaja con cadenas ISO `YYYY-MM-DD` y enteros (día-época, índice de frontera laborable). «Hoy» entra como dato (`today`, derivado en API con `todayIn(instanteUTC, zonaIANA)`).
@@ -38,5 +38,5 @@ Para arista `A → B` con lag laboral `L` y duración `d_B`:
 
 ## 6. Verificación normativa (`AP-004`)
 - **90 casos dorados de `1.1.0` (sin cambios) + 15 de `1.1.1`** en `docs/f0/fixtures/engine/{base,c3,cal,cal-plan,cost,cpm,dep,dist,val,wbs,v111}.json` con esquema `schema.json` (117/117 tests pasando en `poc/engine-oracle/`). `1.1.1` aclara estados, fechas reales mostradas, hitos y progreso ([AP-004 §4.1, §9 y §16](f0/AP-004-contrato-motor.md)).
-- **12 propiedades obligatorias (`PR-01..PR-12`, incluyendo `PR-07a/b`):** verificadas con `fast-check` en `AP-016..027` y `PR-12` (isomorfía byte a byte Node vs Chromium headless, `AT-23`).
+- **13 propiedades obligatorias (`PR-01..PR-12`, con `PR-07` dividida en `PR-07a/b`):** verificadas con `fast-check` en `AP-016..027` y `PR-12` (isomorfía byte a byte Node vs Chromium headless, `AT-23`).
 - **Snapshot:** incluye `projectFinishIdx`, `tasks`, `conflicts`, `warnings`, `newConflicts?`, `engineVersion` e `inputHash` (SHA-256 de JSON canónico).
