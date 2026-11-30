@@ -24,7 +24,7 @@ Asserta Projects necesita un monolito modular en TypeScript con autoridad de bac
    | Monorepo | `pnpm` | `12.21.0` (`12.22`/`12.23` descartadas: < 14 días) | MIT | Fijado vía `packageManager` en `AP-007` |
    | Framework web/BFF | `next` | `16.4.6` | MIT | **Active LTS** (`nextjs.org/support-policy`) |
    | UI | `react` / `react-dom` | `19.3.1` | MIT | Probado en `AP-003` (build prod verde) |
-   | Lenguaje | `typescript` | `6.0.3` (última compatible con `typescript-eslint` `<6.1.0`; `7.x` descartada) | Apache-2.0 | Modo `strict: true`; si `AP-007` detecta incompatibilidad bloqueante, fallback `5.9.3` sin nuevo ADR |
+   | Lenguaje | `typescript` | `5.9.3` (verificado 2026-11-30 con `next 16.4.6`, `typescript-eslint 8.73.0`, `vitest 5.1.0`: sin incidencias de pares ni vulnerabilidades; `6.0.3` y `7.x` descartadas salvo justificación técnica verificable) | Apache-2.0 | Modo `strict: true` |
    | Estilos / tablas | `tailwindcss` / `@tanstack/react-table` | `4.3.5` / `9.3.1` | MIT / MIT | Tokens CSS 1:1 con **C · Asserta** |
    | Validación | `zod` | `4.6.7` | MIT | Validación estricta `.strict()` en `/api/v1` |
    | BD / ORM | `PostgreSQL 17` (imagen `postgres:17.11-alpine3.24` fijada por digest; `17.12` cuando cumpla 14 días o por CVE) · `drizzle-orm` · `drizzle-kit` · `pg` | `0.45.4` / `0.31.11` / `8.23.1` | PostgreSQL / Apache-2.0 / MIT / MIT | Sin DDL en runtime; migraciones expand-contract (`AP-008`) |

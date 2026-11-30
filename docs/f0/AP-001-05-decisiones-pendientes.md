@@ -27,8 +27,8 @@ Ninguna de estas decisiones corporativas está aprobada. **El criterio único de
 
 | P | Decisión | Propuesta técnica | Responsable propuesto | Bloquea |
 |---|---|---|---|---|
-| P-05 | Categorización ENS real del sistema y alcance de los controles | Diseñar para categoría MEDIA sin declarar cumplimiento (Anexo II RD 311/2022 cotejado en AP-005 03) | Responsable de seguridad | Base categoría: AP-006; cotejo refuerzos R1..R5 y DdA: AP-053 / piloto |
-| P-06 | Exclusión clínica, conservación diferenciada, residencia de datos (UE) y EIPD | Excluir datos clínicos e identificadores de pacientes; conservación diferenciada en AP-005 01 (`P-35`) | DPD + Seguridad | Exclusión clínica: AP-006; plazos definitivos: AP-012 / piloto |
+| P-05 | Categorización ENS real del sistema y alcance de los controles | Diseñar para categoría MEDIA sin declarar cumplimiento (Anexo II RD 311/2022 cotejado en AP-005 03) | Responsable de seguridad | Hipótesis MEDIA autorizada (acta D-F0-1): no bloquea el Gate F0 ni F1; reabre AP-006 solo si pasa a ALTA; cotejo R1..R5 y DdA: AP-053 / piloto |
+| P-06 | Exclusión clínica, conservación diferenciada, residencia de datos (UE) y EIPD | Excluir datos clínicos e identificadores de pacientes; conservación diferenciada en AP-005 01 (`P-35`) | DPD + Seguridad | Exclusión clínica autorizada como decisión de diseño (acta D-F0-2): no bloquea el Gate F0 ni F1; plazos definitivos: AP-012 / piloto |
 | P-07 | RPO/RTO definitivos | Alineados provisionalmente a RPO ≤4 h y RTO ≤8 h (`P-36`, AP-005 04) | IT + Seguridad | AP-058, AP-053 (no bloquea F0/F1) |
 | P-13 | ¿`portfolio.read` de Dirección incluye proyectos restringidos? | Sí, solo agregados y mediante concesión explícita; el contenido requiere `project.read` | Dirección + Seguridad | AP-011b, AP-034 |
 | P-15 | Break-glass: aprobadores, duración máxima, revisión periódica | Owner del proyecto o responsable de seguridad; 8 h por defecto, 72 h como máximo; revisión mensual; sin vía sin aprobador | Responsable de seguridad | AP-011b |

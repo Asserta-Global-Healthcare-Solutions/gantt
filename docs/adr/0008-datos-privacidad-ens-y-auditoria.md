@@ -19,7 +19,7 @@ Asserta opera en el sector sanitario, pero Asserta Projects gestiona exclusivame
 1. **Inventario de activos (`DA-01..19`, `SV-01..12`):** recoge todos los activos de negocio, seguridad y operación, incluyendo `DA-18` (`user_preference` / `user_view_preference`, `RF-34`) y `DA-19` (registros técnicos).
 2. **Estándar técnico de verificación:** **OWASP ASVS 5.0.0** (nivel objetivo L2, capítulos exactos `V1..V17`, con `V17 WebRTC` N/A en v1), trazado a 23 casos de prueba de seguridad (`ST-01..ST-23` en [AP-005-05-riesgos-pruebas.md](../f0/AP-005-05-riesgos-pruebas.md)).
 3. **Separación entre auditoría de seguridad e historial funcional:**
-   - **Auditoría de seguridad (`audit_event`, `DA-10`, `RF-14`):** tabla **append-only** desde el rol ordinario de aplicación (sin `UPDATE` ni `DELETE`; purga aprobada solo con rol separado); registra actor `(tid, oid)` + ID interno, acción, timestamp UTC de servidor, recurso, resultado (`ALLOW`/`DENY`/`ERROR`), `correlationId`, revisión y diff sanitizado (excluye secretos, tokens, cookies y cuerpos de comentarios). Acceso restringido por `audit.read` con alcance. Refuerzo propuesto v1: encadenado diario de hashes (`P-34`).
+   - **Auditoría de seguridad (`audit_event`, `DA-10`, `RF-14`):** tabla **append-only** desde el rol ordinario de aplicación (sin `UPDATE` ni `DELETE`; purga aprobada solo con rol separado); registra actor `(tid, oid)` + ID interno, acción, timestamp UTC de servidor, recurso, resultado (`ALLOW`/`DENY`/`ERROR`), `correlationId`, revisión y diff sanitizado (excluye secretos, tokens, cookies, cuerpos de comentarios y **valores económicos**: solo nombre de campo y `economic = true`, de modo que `audit.read` no es una vía de lectura de costes). Acceso restringido por `audit.read` con alcance. Refuerzo propuesto v1: encadenado diario de hashes (`P-34`).
    - **Historial funcional (`RF-33`, `AP-056`):** vista de cambios por tarea y proyecto proyectada desde `audit_event` (sin tabla duplicada inconsistente), accesible con `project.read` y filtrando server-side campos económicos si falta `financial.read` (`AT-20`).
 4. **Privacidad, entrada accidental sensible y conservación diferenciada (`P-06`, `P-35`, `R-08`, `R-14`):**
    - Residencia de datos y copias de seguridad en la **Unión Europea**.
@@ -32,7 +32,7 @@ Asserta opera en el sector sanitario, pero Asserta Projects gestiona exclusivame
 ## 4. Pendientes corporativos y bloqueo exacto
 | Decisión | Responsable | Bloquea |
 |---|---|---|
-| `P-05` base (confirmar categoría objetivo MEDIA) / `P-05` detalle (cotejo formal `R1..R5` y DdA, `R-13`) | Seguridad | Base: `AP-006`/Gate F0 (solo si sube a ALTA); detalle: `AP-053` / piloto |
+| `P-05` base (confirmar categoría objetivo MEDIA) / `P-05` detalle (cotejo formal `R1..R5` y DdA, `R-13`) | Seguridad | Base: hipótesis MEDIA autorizada (acta D-F0-1); reabre `AP-006` solo si Seguridad la sube a ALTA; detalle: `AP-053` / piloto |
 | `P-06` base (exclusión clínica) / `P-35` (plazos conservación, anonimización y sanitización `R-08`) | DPD + Seguridad | Base: congelación de esquema; plazos: `AP-012` / `AP-057` |
 | `P-20` (reclasificación de gates piloto `AP-057`/`AP-058`) | Resp. técnico + Seguridad | Planificación F3 |
 | `P-34` (encadenado de hashes de auditoría) | Seguridad + IT | Refuerzo en `AP-012` (no bloquea F0/F1 inicial) |

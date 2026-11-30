@@ -40,7 +40,7 @@ vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.
 | `pnpm` (`packageManager`) | `12.21.0` | MIT | 2026-11-13 | `12.22`/`12.23` descartadas (< 14 días) |
 | `next` | `16.4.6` | MIT | 2026-11-09 | Active LTS |
 | `react` · `react-dom` | `19.3.1` | MIT | 2026-10-14 | |
-| `typescript` | `6.0.3` | Apache-2.0 | 2026-04-16 | Compatible con `typescript-eslint` (`<6.1.0`); `7.x` descartada. Fallback `5.9.3` si hay bloqueo |
+| `typescript` | `5.9.3` | Apache-2.0 | 2025-09-30 | Ratificada (mandato 2026-11-30); `6.0.3` solo con justificación técnica verificable; `7.x` incompatible con `typescript-eslint` |
 | `zod` | `4.6.7` | MIT | 2026-10-12 | Validación `.strict()` del entorno |
 | `pino` | `10.4.0` | MIT | 2026-10-02 | Logs JSON sanitizados |
 | `tailwindcss` · `@tailwindcss/postcss` | `4.3.5` | MIT | 2026-11-06 | Tokens C · Asserta |
@@ -99,7 +99,7 @@ vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.
 
 ### 1.8 Invariantes, riesgos y alternativas
 - **Invariantes:** sin código de dominio ni datos reales; sin Server Actions; versiones exactas; sin CDN ni activos externos; motor sin Node/DOM; `poc/` aislado.
-- **Riesgos:** `eslint 9` *deprecated* (AUD-14); TypeScript 6 puede exigir ajustes de `tsconfig` (fallback `5.9.3`); la imagen Docker no se ha descargado ni su digest resuelto (AUD-15); `pnpm sbom`/`licenses` probados con `12.6.0` (AUD-16); `@img/sharp` opcional.
+- **Riesgos:** `eslint 9` *deprecated* (AUD-14); la imagen Docker no se ha descargado ni su digest resuelto (AUD-15); `pnpm sbom`/`licenses` probados con `12.6.0` (AUD-16); `@img/sharp` opcional.
 - **Alternativas descartadas:** `eslint-plugin-boundaries` (vulnerabilidad transitiva), `gitleaks-action` (licencia), `dependency-cruiser` (madurez), Turborepo/Nx (no hay necesidad con 10 paquetes; añadir cuando el tiempo de CI lo justifique).
 
 ### 1.9 Pruebas y evidencia exigidas al cerrar `AP-007`
@@ -109,7 +109,7 @@ vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.
 Esquema y migraciones (`AP-008`), auth Entra (`AP-009`), motor (`AP-016`), UI C · Asserta (`AP-015a`), despliegue (`AP-058`), cualquier `push`, merge o publicación.
 
 ### 1.11 Preguntas para el responsable
-1. ¿Se acepta el ámbito `@asserta/*` para paquetes internos privados? 2. ¿Se acepta `eslint 9.39.5` (*deprecated*) hasta que `eslint-config-next` admita `eslint 10`? 3. ¿`typescript 6.0.3` (recomendado) o `5.9.3`? 4. ¿Runners `ubuntu-24.04` alojados por GitHub y descarga de Chromium en CI aceptables? 5. ¿Protección de rama en `main`/`integration/f0` la configura IT?
+**Ratificado (mandato 2026-11-30):** ámbito `@asserta/*`, `eslint 9.39.5` temporal, Chromium en CI, `typescript 5.9.3`. Pendiente solo la protección de rama en `main`/`integration/*` (IT/propietario del repositorio).
 
 ---
 
@@ -123,7 +123,7 @@ PostgreSQL **17** local y de CI, roles de mínimo privilegio, esquema inicial Dr
 - `packages/database/{drizzle.config.ts,schema,migrations,queries,seeds}` con `drizzle-orm 0.45.4`, `drizzle-kit 0.31.11`, `pg 8.23.1`. Migración SQL explícita (`0000_init.sql`, `0001_constraints_and_roles.sql`) con:
   - `organization`, `user` (`UNIQUE(tid, oid)`), `session` (`idHash PK`, índice `(userId, revokedAt)`), `team`, `team_member`.
   - `access_grant` con `CHECK (principal_type <> 'user' OR principal_id <> granted_by)`; `access_request` con `CHECK (approver_id <> requester_id)`.
-  - **`project_member`: `added_by NOT NULL`, `approved_by`, `CHECK (user_id <> added_by OR role = 'owner')`, `capability_overrides jsonb` con `CHECK` de forma `{ "deny": [...] }` y de catálogo de capabilities de proyecto (solo restringe; `EP-12`).**
+  - **`project_member`: `origin` (`project_creation`\|`membership_grant`\|`ownership_transfer`), `added_by NOT NULL`, `approved_by`, `CHECK (user_id <> added_by OR origin = 'project_creation')`, *constraint trigger* que limita `project_creation` a `role = 'owner'`, `user_id = project.created_by` y la misma transacción del `INSERT` del proyecto (índice único parcial); `team_member` con `added_by NOT NULL`, `CHECK (user_id <> added_by)`. Sin columna `capability_overrides` (`EP-12`).**
   - `project` (`visibility`, `revision`), `calendar`, `calendar_version` (inmutable, sin `validFrom`), `calendar_exception`, `task` (FK compuesta `(parentId, projectId)`, sin `requestedStart`), `task_collaborator`, `task_dependency` (FK compuestas, `UNIQUE`, `CHECK(predecessorId <> successorId)`), `schedule_conflict`.
   - `user_preference` y `user_view_preference` (checks de rango y `UNIQUE(userId, COALESCE(projectId, '0000…'::uuid), viewKey)`).
   - **`audit_event` con `outcome` en un tipo/`CHECK` `ALLOW | DENY | ERROR`**, índice `(projectId, targetType, targetId, occurredAt)`; `outbox_event`; `idempotency_record`.
@@ -132,11 +132,12 @@ PostgreSQL **17** local y de CI, roles de mínimo privilegio, esquema inicial Dr
 - `tests/integration/database.test.ts` contra PostgreSQL 17 real:
   1. Migración limpia desde vacío y re-ejecución (upgrade).
   2. Rechazo por BD de autoasignación en `access_grant` (`ST-04`) y de autoaprobación en `access_request`.
-  3. **Rechazo por BD de `project_member` con `userId = addedBy` y rol ≠ `owner`, y de `capabilityOverrides` fuera de forma o catálogo (`EP-12`, `ST-04`/`ST-06`).**
+  3. **Rechazo por BD de `project_member`/`team_member` con `userId = addedBy` (salvo `project_creation` en la transacción de alta), de `project_creation` sobre un proyecto existente o con otro `userId` que el creador, y ausencia de la columna `capability_overrides` (`EP-12`, `ST-04`/`ST-06`).**
   4. Rechazo de `UPDATE`/`DELETE` sobre `audit_event` con `asserta_app` (`ST-13`), de un `outcome` fuera de `ALLOW/DENY/ERROR`, y ausencia de evento tras rollback.
   5. Rechazo de cruces de proyecto en `task.parentId` y `task_dependency`.
-  6. Rangos de `user_preference` y unicidad de `user_view_preference` con `projectId IS NULL`.
-  7. `pnpm db:seed` idempotente.
+  6. `user_preference`/`user_view_preference`: rangos (`panelWidthPx`, `taskColWidthPx`), valores de enums cerrados (`theme`, `density`, `defaultZoom`, `panelMode`, `viewKey`), `visibleColumns`/`columnOrder` solo del catálogo por vista, `schemaVersion` válido y unicidad con `projectId IS NULL`; aislamiento por `userId`.
+  7. Migraciones: desde vacío, **upgrade con datos sintéticos presentes** (`N-1 → N`), re-ejecución idempotente y verificación de que cada migración es expand-contract (sin `DROP`/`RENAME` destructivo en la misma versión).
+  8. `pnpm db:seed` idempotente.
 
 ### Riesgos y mitigaciones
 Drizzle y constraints avanzadas → SQL explícito versionado junto al catálogo; credenciales locales → `.env` ignorado, `.env.example` sin valores, gitleaks en CI; la imagen `17.11` puede cambiar de digest → se fija por digest.

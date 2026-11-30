@@ -31,11 +31,7 @@
 ## Condiciones de bloqueo — resumen ejecutivo
 El desglose completo por decisión y ticket está en [AP-005-05 §2](AP-005-05-riesgos-pruebas.md#2-condiciones-de-bloqueo-gate-f0--ap-006--f1-vs-fases-posteriores).
 
-- **Bloquean Gate F0 / `AP-006` / entrada a F1:**
-  1. Revisión técnica de `AP-005` (Responsable técnico).
-  2. Confirmación de categoría ENS objetivo de diseño (`P-05`, Seguridad — solo bloquea arquitectura en `AP-006` si cambia de MEDIA a ALTA).
-  3. Ratificación de principios de privacidad y exclusión de datos clínicos/motivo médico (`P-06` base, DPD — antes de congelar el modelo de datos en `AP-006`).
-  4. Definición de infraestructura/hosting en UE y gestión de secretos (`P-08` base, IT — condiciona `AP-006` y `AP-007`).
+- **Criterio único del Gate F0:** [AP-006-acta-gate-f0.md](AP-006-acta-gate-f0.md). Solo bloquea la revisión técnica de `AP-005` (Responsable técnico). Las hipótesis `P-05` (ENS MEDIA), `P-06` (exclusión clínica) y `P-08` (UE por contenedores, sin proveedor) están **autorizadas como hipótesis de diseño** y su ratificación corporativa queda pendiente sin bloquear F1: `P-05` reabre `AP-006` solo si pasa a ALTA; `P-08` bloquea `AP-058`/`AP-053`.
 - **NO bloquean F0 ni F1 (bloquean solo los tickets/fases indicados):**
   - `AP-009` (Entra ID y sesiones): `P-09`, `P-32`, `P-33`, `P-37`.
   - `AP-011b` (break-glass): `P-15`.
