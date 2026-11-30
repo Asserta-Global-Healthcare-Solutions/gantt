@@ -1,0 +1,10 @@
+{
+  "name": "@asserta/scheduling-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor de planificacion puro e isomorfico (AP-016..); sin Node, DOM, ORM ni Temporal",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

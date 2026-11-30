@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Politica de madurez (ADR-001): ninguna version con menos de 14 dias (20160 min).
+minimumReleaseAge: 20160
+# Excepcion CVE documentada: typescript-eslint 8.73.0 corrige GHSA-g3hv-75wg-m249 (minimatch).
+minimumReleaseAgeExclude:
+  - typescript-eslint
+  - '@typescript-eslint/*'

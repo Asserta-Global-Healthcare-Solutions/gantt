@@ -1,0 +1,10 @@
+{
+  "name": "@asserta/gantt-adapter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Renderizador Gantt propio virtualizado (AP-022)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

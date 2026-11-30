@@ -1,0 +1,10 @@
+{
+  "name": "@asserta/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sistema de diseno C - Asserta (AP-015a)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

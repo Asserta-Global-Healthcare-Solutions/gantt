@@ -1,0 +1,11 @@
+title = "Asserta Projects - gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Plantilla sin valores y artefactos de prueba"
+paths = [
+  '''^\.env\.example$''',
+  '''^pnpm-lock\.yaml$''',
+]
