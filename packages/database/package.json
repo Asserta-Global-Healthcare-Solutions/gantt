@@ -1,0 +1,10 @@
+{
+  "name": "@asserta/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Esquema Drizzle, migraciones y semillas (AP-008)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

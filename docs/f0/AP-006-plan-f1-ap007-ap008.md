@@ -77,7 +77,7 @@ vitest.config.ts  .env.example  .gitignore  .gitleaks.toml  THIRD_PARTY_NOTICES.
 | `pnpm test:e2e` | Playwright (smoke) | Real, 1 prueba |
 | `pnpm build` | Build de producción de `apps/*` y paquetes | Real |
 | `pnpm license:check` | `scripts/check-licenses.mjs` sobre `pnpm licenses list --json` + `THIRD_PARTY_NOTICES.md` | Real |
-| `pnpm sbom` | `pnpm sbom --sbom-format cyclonedx` | Real |
+| `pnpm sbom --sbom-format cyclonedx` | Comando nativo de pnpm (no es un script: el nombre colisiona con el comando integrado) | Real |
 | `pnpm dev` / `pnpm db:up` / `pnpm db:down` | Web + worker / Compose PostgreSQL 17 | Real |
 | `pnpm test:integration`, `test:security`, `test:performance`, `db:migrate`, `db:seed` | — | **Placeholders que fallan con mensaje claro «no implementado (AP-008/…)»**; nunca verdes en falso |
 

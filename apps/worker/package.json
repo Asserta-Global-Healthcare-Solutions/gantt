@@ -1,0 +1,13 @@
+{
+  "name": "@asserta/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts"
+  },
+  "dependencies": {
+    "pino": "10.4.0"
+  }
+}

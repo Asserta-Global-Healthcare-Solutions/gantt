@@ -1,0 +1,10 @@
+{
+  "name": "@asserta/authorization",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Evaluador deny-by-default con alcance org/team/project (AP-011a)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
