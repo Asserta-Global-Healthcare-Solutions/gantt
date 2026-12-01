@@ -7,6 +7,7 @@ const webFiles = ['apps/web/**/*.{ts,tsx}'];
 export default tseslint.config(
   {
     ignores: [
+      '.claude/**',
       'poc/**',
       'docs/**',
       '**/.next/**',
@@ -49,7 +50,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['*', '!./*', '!../*'],
+              regex: '^(?!\\.{1,2}/)',
               message: 'El motor es puro: sin imports externos (ADR-003).',
             },
           ],

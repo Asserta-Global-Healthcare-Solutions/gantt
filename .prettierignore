@@ -1,4 +1,5 @@
 poc/
+.claude/
 docs/
 pnpm-lock.yaml
 THIRD_PARTY_NOTICES.md
@@ -8,3 +9,4 @@ playwright-report/
 test-results/
 AGENTS.md
 README.md
+packages/database/migrations/

@@ -63,6 +63,43 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git --redact --config .gitleaks.toml --verbose
 
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Credenciales efimeras locales (sin secretos corporativos)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import secrets
+          admin, migrator, app = (secrets.token_hex(24) for _ in range(3))
+          values = {
+              'POSTGRES_PASSWORD': admin,
+              'ASSERTA_MIGRATOR_PASSWORD': migrator,
+              'ASSERTA_APP_PASSWORD': app,
+              'DATABASE_TEST_ADMIN_URL': f'postgresql://postgres:{admin}@127.0.0.1:5432/asserta',
+              'DATABASE_URL': f'postgresql://asserta_migrator:{migrator}@127.0.0.1:5432/asserta',
+              'DATABASE_APP_URL': f'postgresql://asserta_app:{app}@127.0.0.1:5432/asserta',
+          }
+          Path('.env').write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
+          PY
+      - run: pnpm db:up
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm db:seed
+      - run: pnpm test:integration
+      - if: always()
+        run: pnpm db:down
+
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -80,3 +117,9 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - run: pnpm test:isomorphism
+      - run: pnpm test:performance
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: calendar-benchmark
+          path: test-results/performance/calendar.json
