@@ -89,16 +89,23 @@ export class SessionService {
     return now;
   }
   /** Solo tras validacion completa OIDC y usuario asignado/activo; no es una ruta de login. */
-  async issue(userId: string, previous: string | null): Promise<string> {
+  async issue(userId: string, previous: string | null, authenticatedAt?: number): Promise<string> {
     const now = this.now();
+    const issuedAt = authenticatedAt ?? now;
+    if (
+      !Number.isSafeInteger(issuedAt) ||
+      issuedAt > now ||
+      now - issuedAt >= this.policy.absoluteMs
+    )
+      throw new AuthenticationError('UNAUTHENTICATED');
     const token = randomBytes(32).toString('base64url');
     await this.repository.createReplacing(
       {
         idHash: hashSessionId(token),
         userId,
-        createdAt: now,
+        createdAt: issuedAt,
         lastSeenAt: now,
-        expiresAt: now + this.policy.absoluteMs,
+        expiresAt: issuedAt + this.policy.absoluteMs,
         revokedAt: null,
         userActive: true,
       },
