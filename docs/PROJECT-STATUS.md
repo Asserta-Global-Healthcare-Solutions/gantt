@@ -4,11 +4,11 @@
 
 | Campo | Valor |
 |---|---|
-| Actualizado | 2026-12-01 (recuperación verificada; AP-008/AP-016 en curso) |
+| Actualizado | 2026-12-01 (AP-008/AP-016 entregados técnicamente; revisión/CI remota pendientes) |
 | Fase | **F0 cerrada técnicamente** (acta, sin firmas corporativas); **F1 en curso** |
-| Ticket activo | `AP-008` (PostgreSQL/Drizzle) y `AP-016` (motor calendario), en paralelo |
+| Ticket activo | Cierre de evidencia y PR de `AP-008`/`AP-016`; siguiente `AP-009` con simulador aislado |
 | Rama de integración | `integration/f1`, sincronizada con `origin/main` tras PR #5; `main` no se modifica |
-| Último commit válido | `bc1b58f` en `origin/main` e `integration/f1`, comprobado tras `git fetch origin` el 2026-12-01 |
+| Último commit válido | `f850e2d` en `integration/f1` (implementación y evidencia integradas); `origin/main` permanece en `bc1b58f`; comprobar `git log` para documentación posterior |
 | Autorización | `AGENTS.md` § «Autorización permanente de ejecución técnica» (mandato 2026-11-30) |
 | Límites duros | Sin `force-push`, sin merge a `main` sin revisión humana, sin despliegue, sin credenciales ni tenants reales, sin declarar cumplimiento ENS, sin firmas simuladas |
 
@@ -16,7 +16,7 @@
 | Estado | Tickets |
 |---|---|
 | Completados | F0: `AP-001` (técnico), `AP-002a`, `AP-003`, `AP-004`, `AP-005` (base técnica), `AP-006`. F1: `AP-007` (CI remota verde: `quality`, `supply-chain`, `e2e`) |
-| En revisión | `AP-002b` (cierre visual aplazado a `AP-015a`) |
+| En revisión | `AP-002b` (cierre visual aplazado a `AP-015a`); `AP-008` y `AP-016` (entregados técnicamente, revisión humana y CI remota pendientes) |
 | Pendientes | Resto del backlog (`docs/backlog.csv`, 61 filas) |
 
 ## Hallazgos de auditoría
@@ -39,6 +39,14 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 `@asserta/*`; PostgreSQL 17; cookie `__Host-asserta_sid`; enum `ALLOW/DENY/ERROR`; ESLint 9 temporal; Chromium en CI; TypeScript 5.9.3; renderizador propio; C · Asserta; aritmética decimal exacta; contrato del motor 1.1.1; sin `capabilityOverrides`.
 
 ## Pruebas ejecutadas (última verificación)
+### Entrega local del 2026-12-01
+- Árbol combinado: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (72 pasados, 102 omitidos del motor aún no implementado), `pnpm build`, `pnpm test:e2e` (2), `pnpm test:isomorphism` (1), `pnpm test:performance` (50 muestras, 20 de calentamiento), `pnpm test:integration` (108/108, PostgreSQL 17.11 real): todos exit 0. `pnpm db:migrate`, `db:seed` dos veces y `db:generate`: exit 0; segunda semilla crea 0 proyectos; generate no cambia esquema.
+- Suministro: `pnpm audit --audit-level=low` 0 vulnerabilidades (exit 0), `pnpm license:check` 352 paquetes (exit 0), SBOM CycloneDX 1.7 con 431 componentes (exit 0), gitleaks 8.30.1 Windows (checksum oficial verificado) 36 commits sin secretos (exit 0). Se corrigieron cross-spawn/CVE-2026-137199 y esbuild/GHSA-67mh-4wv8-2f99 con overrides exactos y acotados, sin desactivar controles. Un primer comando SBOM usó un flag inexistente (exit 2); repetición con el comando nativo correcto, exit 0.
+- Informes: [AP-008](f0/AP-008-entrega.md), [AP-016](f0/AP-016-entrega.md), [seguimiento AP-007](f0/AP-007-seguimiento-2026-12-01.md). Auditor independiente inicial detectó y verificó por inspección las correcciones de xid/grants y ejecutó 4.500 inversas de calendario + siete zonas inválidas (exit 0). La terminación de tests y revisión final la hizo el coordinador: **revisión separada, no independiente**. Subagentes detenidos por falta de créditos del workspace; sin aprobación final independiente ni humana simulada.
+- No se ha eliminado ningún worktree, rama ni volumen previo. Contenedor sintético adicional `asserta-ap008-verify` en 55432; el original en 5432 se conserva. Firma SSH local no disponible: commits técnicos sin firma mediante override por comando, sin modificar configuración ni simular firma.
+- Metadatos: el commit documental `0dfe839` de AP-008 omitió por error el trailer de coautoría solicitado. Se conserva sin reescribir historial; la omisión se registra en un commit posterior con el trailer requerido.
+
+### Evidencia histórica (no sustituye la CI de esta entrega)
 - `poc/engine-oracle`: `npm test` → 117/117 (90 casos 1.1.0 + 15 casos 1.1.1 + 12 propiedades).
 - `integration/f1` (AP-007): `pnpm lint`, `typecheck`, `test` (17), `build`, `test:e2e` (2, Chromium), `license:check` (347 paquetes), `pnpm audit` (0), SBOM CycloneDX: todos exit 0. **CI en GitHub (`integration/f1` @ `2ba180a`, run 46383370824): `quality`, `supply-chain` (audit, license, SBOM, gitleaks) y `e2e` en `success`.** PostgreSQL en Docker: se valida en `AP-008`.
 - Conjunto de dependencias de `AP-007` en directorio temporal: `pnpm audit` 0 vulnerabilidades, `pnpm peers check` limpio.
@@ -51,8 +59,8 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 - AP-008: revisión del modelo, SQL y privilegios antes de pruebas reales PostgreSQL 17 (vacío/upgrade, seeds idempotentes, constraints positivos/negativos, ST-04/06/13 y A6). AP-016: calendario civil, fixtures de tipo `calendar`, propiedades con oráculo independiente, Node/Chromium y microbenchmark de calendario. El benchmark del motor completo y propiedades de grafos corresponden a AP-018/AP-019/AP-027; siguen pendientes hasta existir esos componentes.
 - Entorno: Docker Desktop está iniciado; sandbox deniega acceso al pipe Docker y al lock del almacén pnpm. Se repiten los comandos con ejecución técnica autorizada fuera del sandbox. Los intentos denegados no cuentan como pruebas pasadas ni como fallo funcional del producto.
 
-1. `AP-008` (esquema/BD, `packages/database`) y `AP-016` (motor, `packages/scheduling-engine`) en *worktrees* separados.
-2. Después: `AP-009` (con simulador OIDC/Graph), `AP-010`, `AP-011a/b`, `AP-012`, `AP-013`, `AP-014`, `AP-015a`.
+1. Publicar ramas de trabajo y comprobar CI remota de la entrega; PR para revisión humana. Sin merge a `main`. AP-008/AP-016 quedan en revisión, no cerrados por el agente.
+2. Continuar `AP-009` (simulador OIDC/Graph aislado, sin bypass en producción), `AP-010`, `AP-011a/b`, `AP-012`, `AP-013`, `AP-014`, `AP-015a`. Las decisiones corporativas pendientes siguen sin ratificar.
 3. Consultar la CI tras cada push: `GET https://api.github.com/repos/Asserta-Global-Healthcare-Solutions/gantt/actions/runs` (accesible sin autenticar).
 
 ## Recuperación

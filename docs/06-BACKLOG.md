@@ -19,6 +19,8 @@ Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Sincronizado con `docs/back
 
 ## F1 — Fundamentos
 
+Entrega técnica 2026-12-01: [AP-008](f0/AP-008-entrega.md) y [AP-016](f0/AP-016-entrega.md), en revisión humana y pendientes de CI remota; no se cierra la fase ni se sustituyen los criterios de aceptación.
+
 | ID | Prioridad | Historia/tarea | Requisitos | Depende de | Aceptación | Tam. |
 |---|---|---|---|---|---|---|
 | AP-007 | P0 | Inicializar monorepo Next 16/React 19 y CI | RNF-10, RNF-12 | AP-006 | pnpm workspaces con versiones exactas verificadas (plan definitivo en `docs/f0/AP-006-plan-f1-ap007-ap008.md`), lint, typecheck, Vitest + Playwright, lockfile, SCA, SBOM CycloneDX, `license:check`, secret scan, `.env.example`, tests de arquitectura (incl. aislamiento de `poc/`), PostgreSQL 17 en Docker y build verde en PR | M |
