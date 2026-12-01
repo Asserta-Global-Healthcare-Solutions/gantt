@@ -149,7 +149,7 @@ describe('A5 - configuracion y nombres', () => {
 describe('comandos de fases futuras', () => {
   it('fallan con codigo distinto de 0 en lugar de dar un verde falso', () => {
     const script = join(ROOT, 'scripts', 'not-implemented.mjs');
-    const r = spawnSync(process.execPath, [script, 'test:integration', 'AP-008']);
+    const r = spawnSync(process.execPath, [script, 'test:security', 'AP-011b']);
     expect(r.status).toBe(1);
     expect(r.stderr.toString()).toMatch(/no esta implementado/);
   });
