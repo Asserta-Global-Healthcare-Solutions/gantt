@@ -4,11 +4,11 @@
 
 | Campo | Valor |
 |---|---|
-| Actualizado | 2026-12-01 (AP-008/AP-016 entregados técnicamente; CI remota verde en 8ae1039; revisión humana pendiente) |
+| Actualizado | 2026-12-01 (AP-008/AP-016 entregados; CI completa verde en 9f9a76f; AP-009.1 en curso) |
 | Fase | **F0 cerrada técnicamente** (acta, sin firmas corporativas); **F1 en curso** |
-| Ticket activo | `AP-008`/`AP-016` en revisión humana; preparado worktree `AP-009` con simulador aislado (sin implementar aún) |
+| Ticket activo | `AP-009` en curso: núcleo y persistencia de sesiones probados; falta OIDC/Graph/simulador. `AP-008`/`AP-016` en revisión humana |
 | Rama de integración | `integration/f1`, sincronizada con `origin/main` tras PR #5; `main` no se modifica |
-| Último commit válido | `8ae1039` en `integration/f1` (CI remota verde); `origin/main` permanece en `bc1b58f`; comprobar `git log` para documentación posterior |
+| Último commit válido | `9f9a76f` en `integration/f1` (cuatro jobs verdes); `origin/main` permanece en `bc1b58f`; AP-009 separado en `d485ccf` y commits posteriores |
 | Autorización | `AGENTS.md` § «Autorización permanente de ejecución técnica» (mandato 2026-11-30) |
 | Límites duros | Sin `force-push`, sin merge a `main` sin revisión humana, sin despliegue, sin credenciales ni tenants reales, sin declarar cumplimiento ENS, sin firmas simuladas |
 
@@ -40,7 +40,7 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 
 ## Pruebas ejecutadas (última verificación)
 ### Entrega local del 2026-12-01
-- Corrección de evidencia de licencias: los 352 paquetes del modo anterior eran solo de la raíz, no todos los workspaces. `license:check` ahora usa `--recursive --include-workspace-root`: **415 paquetes/13 licencias en integración**, exit 0; **418 en AP-009**, exit 0, incluyendo su nueva dependencia y transitivas. Reglas y avisos sin cambios; [detalle](f0/AP-007-seguimiento-2026-12-01.md). CI del ajuste pendiente, sin presentar el recuento anterior como cobertura completa.
+- Corrección de evidencia de licencias: los 352 paquetes del modo anterior eran solo de la raíz, no todos los workspaces. `license:check` ahora usa `--recursive --include-workspace-root`: **415 paquetes/13 licencias en integración**, exit 0; **418 en AP-009**, exit 0. La primera CI recursiva (`edd896e`, run 46642042971) falló en Linux; se explicitaron los avisos LGPL de `@img/sharp-libvips-linux-x64`/`linuxmusl-x64`, licencia contrastada en npm oficial, sin eximir paquetes ni relajar reglas. **CI `9f9a76f`, [run 46643189704](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46643189704): quality/database/supply-chain/e2e todos success.** [Detalle](f0/AP-007-seguimiento-2026-12-01.md).
 - **CI remota `integration/f1 @ 8ae1039`: [run 46639386624](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46639386624), `quality`, `database`, `supply-chain` y `e2e` en success.** Incluye PostgreSQL real, isomorfía y artefacto de microbenchmark. Consultado por API pública; el primer resultado cacheado mostraba aún in_progress, comprobación sin caché confirmó completed/success.
 - Push normal (exit 0) de `integration/f1`, `feat/AP-008-postgres-drizzle` y `feat/AP-016-motor-calendario`. No hay GH_TOKEN/GITHUB_TOKEN ni gh; **PR no creados automáticamente**: [abrir AP-008](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/compare/main...feat/AP-008-postgres-drizzle?expand=1), [abrir AP-016](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/compare/main...feat/AP-016-motor-calendario?expand=1). Cuerpos listos en [AP-008-PR](f0/AP-008-PR.md) y [AP-016-PR](f0/AP-016-PR.md). No se invocó el gestor de credenciales para extraer tokens.
 - Cobertura v8 real del calendario: `pnpm exec vitest run --coverage --coverage.include='packages/scheduling-engine/src/**/*.ts' --coverage.exclude='**/*.test.ts'` → exit 0; ramas **95,45 % (147/154)**, líneas 97,93 %. Mide el calendario implementado, no el motor completo. Gitleaks repetido tras commits finales: **47 commits, 0 secretos, exit 0**.
@@ -75,7 +75,8 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 ### Avance AP-009.1 (2026-12-01, rama separada)
 - Plan crítico en `docs/f0/AP-009-plan.md` del worktree AP-009. openid-client **6.9.0** instalado con versión exacta: 6.9.1 no cumple madurez; audit 0 y control recursivo de 418 licencias/paquetes sin incidencias (exit 0).
 - Núcleo de sesiones opacas y CSRF en `apps/web/server/auth/session.ts`: 256 bits, solo hash, cookie __Host estricta, rotación, límites configurados de inactividad/absoluto, revocación masiva, usuario activo y rechazo de revocación concurrente. Reloj inyectable y puerto de persistencia explícito. **23 pruebas nuevas pasadas; batería 95 pasados / 102 omitidos; typecheck y lint exit 0.** El primer typecheck falló porque el add filtrado solo había enlazado web; instalación completa congelada y repetición exit 0.
-- **AP-009 no terminado ni integrado.** Falta implementar repositorio PostgreSQL del puerto, estado OIDC de un uso, adaptadores/handlers OIDC/Graph, simulador HTTP y ST-02/03 completos. No existe ruta de login, bypass ni configuración mock utilizable en producción. No dar por verificadas integración/E2E de autenticación ni políticas corporativas P-37.
+- Repositorio PostgreSQL implementado en commit `d485ccf`: rotación/revocación con auditoría y outbox en la misma transacción; solo hash, usuario activo, touch monotónico que no resucita sesiones. **114/114 integración PostgreSQL 17 real**, incluidas seis pruebas nuevas de sesiones y rollback si falla auditoría; lint/typecheck exit 0. Rama `feat/AP-009-oidc-sessions` publicada con commits pequeños; no se ha integrado en F1.
+- **AP-009 no terminado ni integrado.** Falta estado OIDC de un uso, adaptadores/handlers OIDC/Graph, simulador HTTP y ST-02/03 completos. No existe ruta de login, bypass ni configuración mock utilizable en producción. No dar por verificadas E2E de autenticación ni políticas corporativas P-37. El almacenamiento en memoria existe únicamente dentro de pruebas.
 
 ## Recuperación
 `git fetch origin`; comprobar `git status`, `git log` y `git worktree list`; continuar en `integration/f1` y los worktrees de los tickets activos. Leer este archivo, `AGENTS.md`, `README.md`, el backlog, el acta/registro/plan de F0 y los requisitos del ticket. No cambiar a la base histórica F0 para continuar F1.
