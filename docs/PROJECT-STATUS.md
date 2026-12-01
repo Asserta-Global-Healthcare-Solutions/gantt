@@ -51,3 +51,7 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 
 ## Recuperación
 `git fetch`; `git checkout integration/f0`; leer este archivo, `AGENTS.md`, `docs/06-BACKLOG.md`, el registro de auditoría y el plan de `AP-007`; ejecutar `npm test` en `poc/engine-oracle`.
+
+## Entrega de esta rama (2026-12-01)
+
+AP-008: entregado tecnicamente, en revision humana y CI remota pendiente. 108/108 integracion PostgreSQL 17.11, 29 unitarias/A6; lint/typecheck/generate/migrate/seed: exit 0. Informe: [entrega](f0/AP-008-entrega.md); [cuerpo de PR](f0/AP-008-PR.md). No se cierra la fase ni se fusiona main. Punto central actualizado en integration/f1; esta rama mantiene alcance individual.
