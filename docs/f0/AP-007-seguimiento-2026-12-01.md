@@ -18,3 +18,7 @@ Fuentes consultadas el 2026-12-01: [aviso del mantenedor](https://github.com/mox
 La firma SSH configurada localmente no está disponible sin passphrase. Los commits técnicos se crean con `git -c commit.gpgsign=false` por comando, sin modificar la configuración permanente ni simular firma o aprobación humana. No existe requisito de firma de commits en el flujo normativo del repositorio.
 
 Rollback: revertir el commit de exclusión solo reintroduce el fallo de lint local. No revertir el parche CVE a una versión afectada; sustituirlo por otra versión corregida verificada cuando se retire el override.
+
+## Alcance del control de licencias (hallazgo durante AP-009)
+
+La llamada previa `pnpm licenses list --json` inspeccionaba solo el proyecto raíz. Sus recuentos de 347/352 no acreditan todas las dependencias de los workspaces. Se corrige el script a `pnpm licenses list --recursive --include-workspace-root --json`: **415 paquetes / 13 licencias** en integración, exit 0; **418** en AP-009, incluidos openid-client/jose/oauth4webapi, exit 0. No se modifican las reglas de licencias permitidas, avisos MPL/LGPL ni bloqueo GPL/AGPL/comercial. La corrección tiene revisión separada del coordinador, pendiente de auditoría independiente final.
