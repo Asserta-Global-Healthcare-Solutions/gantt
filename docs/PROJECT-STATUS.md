@@ -6,7 +6,7 @@ Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `eabb756`; CI [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
-- Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). Publicar continuación en PR nueva hacia main; la #7 ya está cerrada.
+- Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. CI de #8 pendiente de resultado.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
 - Siguiente: AP-010 (RF-02/RF-32, ST-11), después AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
 
@@ -18,6 +18,7 @@ Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de
 - `pnpm test:auth:e2e`: exit 0, **13/13 Chromium**, proveedor OIDC RSA/PKCE y Graph HTTP locales, repositorios reales y reloj inyectable. Incluye replay/fijación, revocación y políticas explícitas de caída Graph.
 - `pnpm build` y `pnpm test:e2e`: exit 0; cuatro pruebas sobre Next de producción, sin ruta de simulador ni identidad por cabecera/query. El primer build falló por importar migradores desde el barrel DB; corregido con entrada pública `@asserta/database/auth`.
 - `pnpm audit --audit-level=low`: exit 0, 0 vulnerabilidades; `pnpm license:check`: exit 0, 418 paquetes/13 licencias; SBOM CycloneDX generado con `--out` (primer intento `--output`, exit 1, corregido).
+- `pnpm install --frozen-lockfile` y `pnpm db:generate`: exit 0, sin drift. Gitleaks sobre historial: 61 commits, 0 secretos, exit 0. El escaneo de directorio detectó ocho claves efímeras solo en .next ignorado; no se relajó allowlist.
 - Revisión separada del coordinador, **no independiente**: subagentes anteriores agotaron créditos del workspace. Carrera de sesión creada después del corte Graph corregida con marca monotónica persistida y bloqueo del usuario; regresión PostgreSQL positiva/negativa. No simular aprobación humana o corporativa.
 
 ## Bloqueos externos

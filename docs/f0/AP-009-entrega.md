@@ -43,7 +43,7 @@ openid-client 6.9.0 exacto, MIT, publicado 2026-11-13 (>=14 días). 6.9.1 de 202
 
 ## Verificaciones adicionales y secretos
 
-`pnpm install --frozen-lockfile` y `pnpm db:generate`: exit 0; sin drift de esquema. Escaneo `gitleaks dir . --redact` detectó ocho claves efímeras generadas por Next exclusivamente dentro de apps/web/.next ignorado (exit 1); se clasificaron por ruta/regla sin mostrar valores, no se incorporan al repositorio ni se amplió la allowlist. El control de publicación es gitleaks sobre historial Git, registrado tras el commit de esta entrega.
+`pnpm install --frozen-lockfile` y `pnpm db:generate`: exit 0; sin drift de esquema. Escaneo `gitleaks dir . --redact` detectó ocho claves efímeras generadas por Next exclusivamente dentro de apps/web/.next ignorado (exit 1); se clasificaron por ruta/regla sin mostrar valores, no se incorporan al repositorio ni se amplió la allowlist. El control de publicación es gitleaks sobre historial Git, 61 commits escaneados, 0 secretos, exit 0. [PR #8](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) abierta hacia main; CI pendiente de resultado.
 
 ## Pendientes reales
 
