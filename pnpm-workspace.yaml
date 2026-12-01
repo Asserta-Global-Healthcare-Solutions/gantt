@@ -8,3 +8,8 @@ minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - typescript-eslint
   - '@typescript-eslint/*'
+  # Excepcion CVE-2026-137199: GHSA-ghv9-86vm-4v8m, parche exacto 7.1.0 (2026-11-28).
+  - cross-spawn@7.1.0
+
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
