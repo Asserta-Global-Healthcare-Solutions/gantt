@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ALLOWED_DEPS,
@@ -13,6 +13,7 @@ import {
   hasUseServer,
   importsOf,
   read,
+  usesIntl,
   walk,
 } from './rules';
 
@@ -40,7 +41,27 @@ describe('A1 - motor puro (ADR-003)', () => {
     expect(engineViolations('const t = new Date();')).not.toEqual([]);
     expect(engineViolations('const t = Math.random();')).not.toEqual([]);
     expect(engineViolations('const e = process.env.X;')).not.toEqual([]);
+    expect(engineViolations('process.exit(0);')).not.toEqual([]);
+    expect(engineViolations('window.location.href;')).not.toEqual([]);
+    expect(engineViolations('document.createElement(0);')).not.toEqual([]);
     expect(engineViolations("import { a } from './a'; const d = new Date(0);")).toEqual([]);
+  });
+});
+
+describe('A1b - Intl solo en todayIn (contrato §1.2)', () => {
+  it('ningun fichero del motor usa Intl salvo calendar/today.ts', () => {
+    const files = walk(join(ROOT, 'packages', 'scheduling-engine', 'src')).filter(
+      (f) => !f.endsWith('.test.ts'),
+    );
+    const users = files
+      .filter((f) => usesIntl(read(f)))
+      .map((f) => relative(ROOT, f).split(sep).join('/'));
+    expect(users).toEqual(['packages/scheduling-engine/src/calendar/today.ts']);
+  });
+  it('detecta el uso (prueba negativa)', () => {
+    expect(usesIntl("new Intl.DateTimeFormat('en-CA')")).toBe(true);
+    expect(usesIntl("const s = 'Intl';")).toBe(false);
+    expect(usesIntl('const x = 1;')).toBe(false);
   });
 });
 
