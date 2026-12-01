@@ -22,11 +22,11 @@
 | ID | Hallazgo | Estado | Corrección / evidencia |
 |---|---|---|---|
 | P1-1 | Estados, fechas reales, hitos y progreso del motor | **RR** | `engine-contract 1.1.1`; 90 casos de `1.1.0` intactos + 15 nuevos; oráculo 117/117; `AP-004` distingue la aprobación de `1.1.0` de la validación de `1.1.1` y documenta la compatibilidad; `CHECK` de `task` en `05`; reabrir borra `actualFinish` (PRD). Sin revisión humana de los casos nuevos |
-| P1-2 | Rendimiento real del motor sin demostrar | **AP** | `AP-016`: microbenchmark del motor de producción (1.000/2.000, ≤ 50 ms p95) antes de `AP-022` |
+| P1-2 | Rendimiento real del motor sin demostrar | **AP** | `AP-019`: microbenchmark del motor completo (1.000/2.000, ≤ 50 ms p95) antes de `AP-022`; `AP-016` mide solo calendario (precisión de alcance por mandato 2026-12-01) |
 | P1-3 | Limitaciones metodológicas de los benchmarks del Gantt | **AP** | Documentadas en `AP-003 §3.1`; `AP-022`/`AP-023`/`AP-052`: medición E2E real reproducible, `N ≥ 120` frames, 2.000 vínculos con índice espacial |
 | P1-4 | Escalada por membresías y `capabilityOverrides` | **RR** | Sin `capabilityOverrides`; `addedBy`/`updatedBy`; `project_creation` solo en la transacción de alta (`createdXid`); transferencia de propiedad; asignar y retirar/degradar con la misma regla; grants a equipos, `approvedBy`, break-glass (≤ 72 h, aprobador con la capability), `delegable` y revocación en cascada; bloqueo `FOR UPDATE`; riesgo de cuentas duplicadas aceptado. Implementación y pruebas en `AP-008`/`AP-011b`/`AP-013` |
 | P1-5 | PostgreSQL, cookie y enum de auditoría | **RV** | `grep` de `16/17`, `postgres:16`, `__Host-sid` → 0 fuera de este registro; PostgreSQL 17, `__Host-asserta_sid`, `ALLOW/DENY/ERROR` en `RF-14`, `05`, `ADR-004`, `ADR-008`, `AP-005-02` |
-| P1-6 | Versiones y licencias | **RR** | Verificado en directorio temporal (`pnpm audit` 0 vulnerabilidades, `peers check` limpio, 388 paquetes sin GPL/AGPL, `minimumReleaseAge`) y **reproducido en `AP-007`** (`feat/AP-007-monorepo-ci`: `pnpm audit`, `license:check` 347 paquetes, SBOM). Se mantiene RR hasta que la CI en GitHub lo repita; riesgos R-A..R-C |
+| P1-6 | Versiones y licencias | **RV** | Reproducido en `AP-007`: local (`pnpm audit` 0, `license:check` 347 paquetes, SBOM) y **en GitHub Actions** (run 46383370824, `supply-chain` y `quality` en `success`). Persisten R-A..R-C como riesgos menores |
 | P1-7 | Revocación de accesos mediante Entra y Graph | **AP** | `ADR-004 §3`: ventana residual explícita (baja local inmediata; Entra ≤ 15 min; tope 30 min/8 h); implementación y `ST-03`/`ST-07` con simulador en `AP-009`. Pendientes `P-09/32/33/37` |
 | P1-8 | Exposición de información económica mediante auditoría | **RR** | `audit_event.diff` sin valores económicos; nueva tabla `economic_history` (misma transacción, `financial.read`) como única fuente de valores para `RF-33`; `05`, `ADR-008`, `RF-33`, `AP-012` |
 | P1-9 | Pruebas del piloto sobre funcionalidades inexistentes | **RR** | `AP-057` limitado a las `ST` aplicables al piloto; el resto pasa a `AP-051` (`06-BACKLOG`, `backlog.csv`) |
@@ -39,9 +39,9 @@
 | P2-1 | Recuentos inconsistentes | **RR** | 61 filas (md y csv), 105 casos dorados, 25 códigos, 117 tests, 13 propiedades `PR` |
 | P2-2 | Enlaces absolutos locales | **RV** | `grep "file:///"` → 0 (fuera de este registro); comprobador de enlaces relativos: 0 rotos |
 | P2-3 | Cabeceras desactualizadas | **RR** | `01`..`07`, `ADR-001..010` y `README` con «rev. 2026-11-30»; `AP-004` (estado 1.1.0 aprobado / 1.1.1 validado); `AGENTS.md` v1.2 |
-| P2-4 | Independencia limitada del oráculo | **AP** | `AP-016`: segunda implementación/oráculo independiente y revisión humana de los casos |
-| P2-5 | Pruebas matemáticas sobre grafos pequeños | **AP** | `AP-016`: propiedades `fast-check` sobre grafos hasta 1.000 nodos |
-| P2-6 | Reproducibilidad del benchmark | **AP** | `AP-016`, `AP-023`, `AP-052`: semilla fija, calentamiento, `N` mínimo, hardware y versiones registrados, script versionado |
+| P2-4 | Independencia limitada del oráculo | **AP** | `AP-016`: oráculo independiente de calendario; `AP-018`/`AP-019`/`AP-027`: resto del motor; revisión humana de casos sigue pendiente |
+| P2-5 | Pruebas matemáticas sobre grafos pequeños | **AP** | `AP-018`/`AP-019`/`AP-027`: propiedades `fast-check` sobre grafos hasta 1.000 nodos; `AP-016` cubre calendario, sin grafo |
+| P2-6 | Reproducibilidad del benchmark | **AP** | `AP-016` (calendario), `AP-019` (motor completo), `AP-023`, `AP-052`: semilla fija, calentamiento, `N` mínimo, hardware y versiones registrados, script versionado |
 | P2-7 | Commits accidentales sobre `main` | **AP** | El historial no se reescribe. Mitigación: protección de rama en `main`/`integration/*` (IT/propietario del repositorio) y PR obligatorio; registrado en `PROJECT-STATUS` |
 | P2-8 | Ramas históricas pendientes de limpieza | **RR** | 5 ramas locales ya integradas eliminadas con `git branch -d`; `feat/AP-005-threat-model` y las ramas remotas se conservan hasta revisión humana |
 | P2-9 | Precisión de `ST-03` y `ST-17` | **RR** | Reescritos en `AP-005-05` con comprobaciones concretas |
