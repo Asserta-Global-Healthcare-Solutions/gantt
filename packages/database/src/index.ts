@@ -1,2 +1,7 @@
-// Marcador del paquete @asserta/database. Esquema Drizzle, migraciones y semillas (AP-008)
+// @asserta/database: esquema Drizzle, migraciones SQL, semillas sinteticas y consultas (AP-008).
 export const PACKAGE_NAME = '@asserta/database' as const;
+export * from './schema/index.ts';
+export { createDb, createPool, type Database } from './client.ts';
+export { MIGRATIONS_FOLDER, runMigrations } from './migrate.ts';
+export { seedSynthetic, sid, type SeedSummary } from './seeds/synthetic.ts';
+export * from './queries/preferences.ts';

@@ -8,3 +8,6 @@ minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - typescript-eslint
   - '@typescript-eslint/*'
+# Scripts de instalacion: esbuild (dependencia de drizzle-kit) funciona sin postinstall; se deniega.
+allowBuilds:
+  esbuild: false
