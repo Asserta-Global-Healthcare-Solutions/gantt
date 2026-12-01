@@ -58,6 +58,15 @@ for (const [license, pkgs] of Object.entries(byLicense)) {
 }
 
 if (problems.length) {
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    for (const problem of [...new Set(problems)]) {
+      const message = problem
+        .replaceAll('%', '%25')
+        .replaceAll('\r', '%0D')
+        .replaceAll('\n', '%0A');
+      console.error(`::error::${message}`);
+    }
+  }
   console.error(
     `license:check FALLO (${problems.length}):\n- ${[...new Set(problems)].join('\n- ')}`,
   );
