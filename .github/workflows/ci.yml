@@ -97,6 +97,8 @@ jobs:
       - run: pnpm db:seed
       - run: pnpm db:seed
       - run: pnpm test:integration
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:auth:e2e
       - if: always()
         run: pnpm db:down
 

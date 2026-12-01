@@ -6,6 +6,7 @@ const port = 3100;
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
+  testIgnore: '**/auth.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -14,6 +15,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: `pnpm --filter @asserta/web exec next start --port ${port} --hostname 127.0.0.1`,
+    env: { AUTH_TEST_CONFIGURATION_REJECTED: '1' },
     url: `http://127.0.0.1:${port}/api/v1/healthz`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
