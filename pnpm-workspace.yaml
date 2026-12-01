@@ -13,6 +13,7 @@ minimumReleaseAgeExclude:
 
 overrides:
   'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
+  '@esbuild-kit/core-utils>esbuild': 0.25.12
 # Scripts de instalacion: esbuild (dependencia de drizzle-kit) funciona sin postinstall; se deniega.
 allowBuilds:
   esbuild: false
