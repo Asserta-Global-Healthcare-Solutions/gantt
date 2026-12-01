@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-01. Estado: implementación y validación local entregadas; revisión humana y CI remota pendientes. No se cierra F1 ni se declara listo el producto v1.
 
+Actualización: CI de integración [46639386624](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46639386624) en `8ae1039`, `quality`, `database`, `supply-chain` y `e2e` en success. La revisión humana continúa pendiente.
+
 ## Requisitos y plan ejecutado
 
 `RF-03`, `RF-04`, base de `RF-13`/`RF-14`/`RF-34`, `RNF-10`/`RNF-11`/`RNF-12`, `ST-04`/`ST-06`/`ST-13`, `ADR-001`/`ADR-004`/`ADR-008`/`ADR-009`. Se continúa el plan aprobado de [AP-006 §2](AP-006-plan-f1-ap007-ap008.md), conservando el trabajo recuperable del worktree y corrigiendo los hallazgos antes de integrarlo.

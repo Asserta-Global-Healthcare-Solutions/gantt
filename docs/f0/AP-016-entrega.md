@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-01. Estado: implementación y validación local entregadas; revisión humana y CI remota pendientes. `RF-09`, `RNF-10`, `RNF-11`, `ADR-001`, `ADR-003`, engine-contract 1.1.1 §3.
 
+Actualización: CI de integración [46639386624](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46639386624) en `8ae1039`, success en los cuatro jobs. Cobertura local v8 del calendario: ramas 95,45 % (147/154), líneas 97,93 %, exit 0. La revisión humana continúa pendiente.
+
 ## Plan y cambio
 
 Continuación del worktree existente: conservar aritmética civil e índice semanal con prefijos de excepciones, revisar todas las entradas, reforzar pruebas y contrastar con un oráculo independiente. Sin reloj, Temporal, Node, DOM ni dependencias externas en producción. `Intl` solo en `calendar/today.ts`; las fechas entran explícitamente. `B`, `Bend`, `dateOf`, minutos por excepción y horizonte de 10 años con ajuste de 29-febrero.
