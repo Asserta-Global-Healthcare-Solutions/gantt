@@ -1,0 +1,91 @@
+{
+  "benchmark": "calendar",
+  "ticket": "AP-016",
+  "engineContractVersion": "1.1.1",
+  "methodology": {
+    "seed": 20261130,
+    "warmupSamplesPerOperation": 20,
+    "samplesPerOperation": 50,
+    "operationsPerSample": 20000,
+    "workloadSize": 4096,
+    "unit": "ns por operacion (p50/p95 sobre las muestras)",
+    "calendar": {
+      "weekdayMinutes": [
+        480,
+        480,
+        480,
+        480,
+        480,
+        0,
+        0
+      ],
+      "exceptions": 160,
+      "startDate": "2026-11-30",
+      "horizonYears": 10,
+      "maxIndex": 2513
+    }
+  },
+  "environment": {
+    "node": "v24.19.0",
+    "v8": "13.6.233.17-node.51",
+    "platform": "win32 x64",
+    "os": "Windows_NT 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "logicalCores": 8,
+    "totalMemoryGiB": 15.8,
+    "gitCommit": "69d2e4cdd1757be81de2c638b1568606cf66a36c",
+    "gitDirty": true
+  },
+  "results": {
+    "B(iso)": {
+      "samples": 50,
+      "p50": 431.7,
+      "p95": 1032.7,
+      "min": 254.5,
+      "max": 13407
+    },
+    "Bend(iso)": {
+      "samples": 50,
+      "p50": 384.6,
+      "p95": 831.3,
+      "min": 273.1,
+      "max": 1471.3
+    },
+    "dateOf(k)": {
+      "samples": 50,
+      "p50": 2126,
+      "p95": 3906.8,
+      "min": 1191.7,
+      "max": 4382.6
+    },
+    "bOfDay(epochDay)": {
+      "samples": 50,
+      "p50": 124.7,
+      "p95": 226,
+      "min": 95.8,
+      "max": 263.6
+    },
+    "bendOfDay(epochDay)": {
+      "samples": 50,
+      "p50": 172.9,
+      "p95": 457.3,
+      "min": 104.4,
+      "max": 597.2
+    },
+    "dayOf(k)": {
+      "samples": 50,
+      "p50": 1273.2,
+      "p95": 5038.9,
+      "min": 800.4,
+      "max": 18259.1
+    }
+  },
+  "indexBuildMicroseconds": {
+    "samples": 50,
+    "p50": 206.4,
+    "p95": 1160.2,
+    "min": 146.7,
+    "max": 2976
+  },
+  "checksum": 38315409860
+}
