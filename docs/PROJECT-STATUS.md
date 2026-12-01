@@ -4,11 +4,11 @@
 
 | Campo | Valor |
 |---|---|
-| Actualizado | 2026-11-30 (cierre técnico de F0 + AP-007) |
+| Actualizado | 2026-12-01 (recuperación verificada; AP-008/AP-016 en curso) |
 | Fase | **F0 cerrada técnicamente** (acta, sin firmas corporativas); **F1 en curso** |
 | Ticket activo | `AP-008` (PostgreSQL/Drizzle) y `AP-016` (motor calendario), en paralelo |
-| Rama de integración | `integration/f1` (contiene `integration/f0` + `AP-007`); `integration/f0` = base documental de F0 |
-| Último commit válido | `2ba180a` en `integration/f1` (CI verde); ver `git log -1` |
+| Rama de integración | `integration/f1`, sincronizada con `origin/main` tras PR #5; `main` no se modifica |
+| Último commit válido | `bc1b58f` en `origin/main` e `integration/f1`, comprobado tras `git fetch origin` el 2026-12-01 |
 | Autorización | `AGENTS.md` § «Autorización permanente de ejecución técnica» (mandato 2026-11-30) |
 | Límites duros | Sin `force-push`, sin merge a `main` sin revisión humana, sin despliegue, sin credenciales ni tenants reales, sin declarar cumplimiento ENS, sin firmas simuladas |
 
@@ -45,9 +45,15 @@ Ver [AP-006-registro-auditoria.md](f0/AP-006-registro-auditoria.md) (24 hallazgo
 - Enlaces markdown relativos: 0 rotos.
 
 ## Próximas tareas
+### Recuperación del 2026-12-01
+- Lectura de recuperación y fuentes normativas completada. `git fetch origin`: exit 0; `main` limpio y PR #5 presente; `integration/f1` ya apunta a `bc1b58f` (actualización `--ff-only`: exit 0). Los worktrees AP-008/AP-016 siguen en `2ba180a`, con cambios sin commit preservados, en revisión y terminación paralela; no son evidencia de tickets completados.
+- Plan de continuidad: terminar y probar cada ticket en su rama existente; auditar con agente independiente; integrar únicamente commits verificados en `integration/f1`; regenerar allí el lockfile con `pnpm install`; repetir controles combinados y preparar PR para revisión humana. Sin merge a `main` ni despliegue.
+- AP-008: revisión del modelo, SQL y privilegios antes de pruebas reales PostgreSQL 17 (vacío/upgrade, seeds idempotentes, constraints positivos/negativos, ST-04/06/13 y A6). AP-016: calendario civil, fixtures de tipo `calendar`, propiedades con oráculo independiente, Node/Chromium y microbenchmark de calendario. El benchmark del motor completo y propiedades de grafos corresponden a AP-018/AP-019/AP-027; siguen pendientes hasta existir esos componentes.
+- Entorno: Docker Desktop está iniciado; sandbox deniega acceso al pipe Docker y al lock del almacén pnpm. Se repiten los comandos con ejecución técnica autorizada fuera del sandbox. Los intentos denegados no cuentan como pruebas pasadas ni como fallo funcional del producto.
+
 1. `AP-008` (esquema/BD, `packages/database`) y `AP-016` (motor, `packages/scheduling-engine`) en *worktrees* separados.
 2. Después: `AP-009` (con simulador OIDC/Graph), `AP-010`, `AP-011a/b`, `AP-012`, `AP-013`, `AP-014`, `AP-015a`.
 3. Consultar la CI tras cada push: `GET https://api.github.com/repos/Asserta-Global-Healthcare-Solutions/gantt/actions/runs` (accesible sin autenticar).
 
 ## Recuperación
-`git fetch`; `git checkout integration/f0`; leer este archivo, `AGENTS.md`, `docs/06-BACKLOG.md`, el registro de auditoría y el plan de `AP-007`; ejecutar `npm test` en `poc/engine-oracle`.
+`git fetch origin`; comprobar `git status`, `git log` y `git worktree list`; continuar en `integration/f1` y los worktrees de los tickets activos. Leer este archivo, `AGENTS.md`, `README.md`, el backlog, el acta/registro/plan de F0 y los requisitos del ticket. No cambiar a la base histórica F0 para continuar F1.
