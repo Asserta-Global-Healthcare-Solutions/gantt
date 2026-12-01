@@ -19,7 +19,7 @@ Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Sincronizado con `docs/back
 
 ## F1 — Fundamentos
 
-Entrega técnica 2026-12-01: [AP-008](f0/AP-008-entrega.md) y [AP-016](f0/AP-016-entrega.md), en revisión humana y pendientes de CI remota; no se cierra la fase ni se sustituyen los criterios de aceptación.
+Entrega técnica 2026-12-01: [AP-008](f0/AP-008-entrega.md) y [AP-016](f0/AP-016-entrega.md), CI de integración verde en `8ae1039`, en revisión humana; no se cierra la fase ni se sustituyen los criterios de aceptación.
 
 | ID | Prioridad | Historia/tarea | Requisitos | Depende de | Aceptación | Tam. |
 |---|---|---|---|---|---|---|
