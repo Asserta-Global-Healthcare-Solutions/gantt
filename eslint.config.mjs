@@ -7,6 +7,7 @@ const webFiles = ['apps/web/**/*.{ts,tsx}'];
 export default tseslint.config(
   {
     ignores: [
+      '.claude/**',
       'poc/**',
       'docs/**',
       '**/.next/**',
