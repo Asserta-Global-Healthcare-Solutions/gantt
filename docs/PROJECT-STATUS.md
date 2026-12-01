@@ -42,7 +42,7 @@ Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de
 3. Sandbox: escrituras en worktrees externos, almacén pnpm y pipe Docker necesitan ejecución técnica escalada. No cuentan como pruebas pasadas los intentos denegados.
 4. Sin force-push, reescritura, merge a main por el agente, despliegue, tenants/credenciales reales, datos clínicos ni firmas simuladas. Firma SSH local indisponible: override de firma por comando, sin cambiar configuración. Commits con trailer solicitado.
 5. PR por API GitHub usando el credential helper estándar con secreto solo en memoria de proceso, nunca mostrado ni guardado. No hay GH_TOKEN ni gh. PR #6/#7 creadas así y fusionadas por el humano; no repetir la afirmación histórica de que era imposible abrirlas.
-6. Revisión automática rechazó un merge amplio de integration/f1 en AP-009 por introducir cambios ajenos al ticket. No se ejecutó; se mantuvo el trabajo separado y la continuación se publica en PR nueva.
+6. Revisión automática rechazó un merge amplio de integration/f1 en AP-009 por introducir cambios ajenos al ticket. No se ejecutó. Después de abrir PR #8, GitHub confirmó conflictos únicamente documentales con origin/main (nueve archivos, sin código); se autorizó y realizó merge normal de la base oficial, conservando ambas evidencias. No hubo merge a main por el agente.
 
 ## Evidencia histórica y hallazgos
 

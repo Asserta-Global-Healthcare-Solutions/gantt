@@ -1,6 +1,8 @@
 # AP-016 · Calendario civil e isomorfía
 
-Fecha: 2026-12-01. Estado: implementación y validación local entregadas; revisión humana y CI remota pendientes. `RF-09`, `RNF-10`, `RNF-11`, `ADR-001`, `ADR-003`, engine-contract 1.1.1 §3.
+Fecha: 2026-12-01. Estado: implementación validada localmente y en CI de integración; revisión humana pendiente. `RF-09`, `RNF-10`, `RNF-11`, `ADR-001`, `ADR-003`, engine-contract 1.1.1 §3.
+
+Actualización: CI de integración [46639386624](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46639386624) en `8ae1039`, success en los cuatro jobs. Cobertura local v8 del calendario: ramas 95,45 % (147/154), líneas 97,93 %, exit 0. La revisión humana continúa pendiente.
 
 ## Plan y cambio
 
@@ -29,4 +31,4 @@ En la ejecución conservada del árbol combinado: B p50/p95 431,7/1032,7 ns, Ben
 
 ## Riesgos y siguiente paso
 
-El soporte de zonas depende de datos IANA de Intl de cada runtime; PR-12 compara el corpus en Node y Chromium, no todas las versiones de navegadores. Compatibilidad Safari/Firefox sigue en sus tickets. No cambia UX ni requiere migración de datos. Rollback técnico: revertir consumidores nuevos junto con el paquete; sin persistencia ni datos que transformar. Pendientes: revisión humana de casos nuevos 1.1.1, resto del motor y CI remota de la entrega.
+El soporte de zonas depende de datos IANA de Intl de cada runtime; PR-12 compara el corpus en Node y Chromium, no todas las versiones de navegadores. Compatibilidad Safari/Firefox sigue en sus tickets. No cambia UX ni requiere migración de datos. Rollback técnico: revertir consumidores nuevos junto con el paquete; sin persistencia ni datos que transformar. Pendientes: revisión humana de casos nuevos 1.1.1 y resto del motor.
