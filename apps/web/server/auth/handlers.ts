@@ -1,3 +1,4 @@
+import type { createAdministrationService } from '@asserta/database/auth';
 import { randomUUID } from 'node:crypto';
 import { LoginFlowError, clearLoginCookie } from './login-flow.ts';
 import type { LoginFlowStore } from './login-flow.ts';
@@ -18,6 +19,10 @@ export interface AuthProfile {
   displayName: string;
 }
 export interface AuthRuntime {
+  administration?: (
+    actorId: string,
+    correlationId: string,
+  ) => ReturnType<typeof createAdministrationService>;
   appOrigin: string;
   absoluteMs: number;
   clock: () => number;

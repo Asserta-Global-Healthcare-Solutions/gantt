@@ -1,5 +1,7 @@
+import { createAdministrationHandlers } from './administration-handlers.ts';
 import pino from 'pino';
 import {
+  createAdministrationService,
   createDb,
   createPool,
   createSessionRepository,
@@ -80,6 +82,12 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
           clock,
         );
       return {
+        administration: (actorId, correlationId) =>
+          createAdministrationService(
+            db,
+            { orgId: organization.id, actorId, correlationId },
+            clock,
+          ),
         appOrigin,
         clock,
         absoluteMs: config.AUTH_SESSION_ABSOLUTE_SECONDS * 1000,
@@ -119,3 +127,4 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
   return cached;
 }
 export const authHandlers = createAuthHandlers(resolveRuntime);
+export const administrationHandlers = createAdministrationHandlers(resolveRuntime);

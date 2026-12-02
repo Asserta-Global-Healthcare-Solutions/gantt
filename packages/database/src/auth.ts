@@ -9,3 +9,4 @@ export {
   getEnabledAuthProfile,
   recordLoginFailure,
 } from './queries/auth-login.ts';
+export { createAdministrationService, AdministrationError } from './queries/administration.ts';
