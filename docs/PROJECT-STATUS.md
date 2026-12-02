@@ -12,7 +12,7 @@ Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Continuidad AP-011a (2026-12-02)
 
-- Implementado en worktree ap011a, rama feat/AP-011a-central-authorization. [Plan](f0/AP-011a-plan.md), [entrega](f0/AP-011a-entrega.md). PR propia en preparación, base main con #11/#12 fusionadas por BilalGates.
+- Implementado en worktree ap011a, rama feat/AP-011a-central-authorization. [Plan](f0/AP-011a-plan.md), [entrega](f0/AP-011a-entrega.md). [PR #13 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/13), base main con #11/#12 fusionadas por BilalGates; CI de #13 pendiente.
 - 247 unitarias/102 fixtures futuros omitidos; security168; integración152 PostgreSQL17.11; E2E Next4 y auth13; lint/typecheck/build/generate sin drift/install congelado/audit0/license418/SBOM: exit0.
 - Auditor independiente /root/audit detectó y verificó por inspección correcciones P1 de instantánea SQL única y microsegundos PostgreSQL; regresiones reales del coordinador pasadas. No se afirma carrera con barrera. Retirado evaluador duplicado de AP-010; A3 respetado con callback server-side y contratos compartidos.
 - AP-011b break-glass: laguna normativa elevada ([cuestión](f0/AP-011b-cuestion-break-glass.md)): modelo exige tres identidades distintas, flujo no identifica concedente. Sin relajar CHECK ni simular aprobación; pendiente P-15. Seguir AP-012 independiente y partes no bloqueadas de AP-011b.
@@ -21,7 +21,7 @@ Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de
 
 - pnpm lint/typecheck/test/build/test:e2e: exit 0; 196 unitarias, 102 fixtures futuros omitidos, 4/4 Chromium Next. Security 117/117, integración 140/140 PostgreSQL 17.11 real, exit 0. Regresión OIDC/Graph Chromium 13/13 de la sesión anterior, sin presentarla como E2E administrativo positivo.
 - Auditor independiente /root/audit: sin P0/P1 confirmados por lectura. P2 de nombre de equipo corregido a409 y regresiones PostgreSQL ampliadas. ST-11 protege operaciones locales; Graph y caducidades externas pueden dejar cero admins. Grupos con grants sin alta hasta AP-011b/AP-013; sin aprobar ST-05 por anticipado.
-- Base reparada #11: CI [46831327151](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46831327151), quality/database/supply-chain/e2e success. Main b0750fb tenía CI failure, reparación pendiente de merge humano. Sin dependencias nuevas ni migraciones AP-010.
+- Base reparada #11: CI [46831327151](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46831327151), quality/database/supply-chain/e2e success. Main b0750fb tenía CI failure, reparación fusionada por el humano en c2f133f. Sin dependencias nuevas ni migraciones AP-010.
 - Bloqueo de créditos del 2026-12-01 superado; artefactos test-results/AP-010-RECOVERY.md y pending.patch de raíz son históricos. Parche aplicado y probado; seguir este estado versionado.
 
 ## Evidencia local AP-009
