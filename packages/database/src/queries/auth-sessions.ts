@@ -1,6 +1,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Database } from '../client.ts';
-import { auditEvent, outboxEvent, session, user } from '../schema/index.ts';
+import { authDirectoryState, auditEvent, outboxEvent, session, user } from '../schema/index.ts';
 
 interface NewSession {
   idHash: string;
@@ -73,10 +73,18 @@ export function createSessionRepository(db: Database, context: SessionAuditConte
           await tx.select().from(user).where(eq(user.id, record.userId)).for('update')
         )[0];
         if (!owner?.active) throw new Error('Session user is not active');
+        const directory = (
+          await tx
+            .select()
+            .from(authDirectoryState)
+            .where(eq(authDirectoryState.userId, record.userId))
+        )[0];
+        if (directory && record.createdAt < directory.sessionsValidFromAt.getTime())
+          throw new Error('Session authentication precedes directory cutoff');
         if (previousHash)
           await tx
             .update(session)
-            .set({ revokedAt: new Date(record.createdAt) })
+            .set({ revokedAt: new Date(record.lastSeenAt) })
             .where(and(eq(session.idHash, previousHash), isNull(session.revokedAt)));
         await tx.insert(session).values({
           idHash: record.idHash,

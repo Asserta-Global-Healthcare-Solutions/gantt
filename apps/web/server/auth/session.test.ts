@@ -194,3 +194,15 @@ describe('cookie y CSRF de sesion', () => {
     ).toThrow('CSRF_REJECTED');
   });
 });
+
+it('conserva el instante de autenticacion anterior a Graph para revocacion y limite absoluto', async () => {
+  const { service, repository, advance } = setup();
+  const authenticatedAt = Date.UTC(2026, 11, 1);
+  advance(5000);
+  const token = await service.issue('usuario-1', null, authenticatedAt);
+  const row = repository.rows.get(hashSessionId(token));
+  expect(row?.createdAt).toBe(authenticatedAt);
+  expect(row?.lastSeenAt).toBe(authenticatedAt + 5000);
+  expect(row?.expiresAt).toBe(authenticatedAt + 8 * HOUR);
+  await expect(service.issue('usuario-1', null, authenticatedAt + 6000)).rejects.toThrow();
+});
