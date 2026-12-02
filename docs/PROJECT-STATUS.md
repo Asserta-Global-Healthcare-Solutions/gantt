@@ -54,6 +54,7 @@ Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Entrega de esta rama (2026-12-01)
 
+AP-016: entregado tecnicamente, en revision humana y CI remota pendiente. 60 pasados,102 omitidos; Chromium1/1; microbenchmark50 muestras; lint/typecheck: exit 0. Informe: [entrega](f0/AP-016-entrega.md); [cuerpo de PR](f0/AP-016-PR.md). No se cierra la fase ni se fusiona main. Punto central actualizado en integration/f1; esta rama mantiene alcance individual.
 AP-008: entregado tecnicamente, en revision humana y CI remota pendiente. 108/108 integracion PostgreSQL 17.11, 29 unitarias/A6; lint/typecheck/generate/migrate/seed: exit 0. Informe: [entrega](f0/AP-008-entrega.md); [cuerpo de PR](f0/AP-008-PR.md). No se cierra la fase ni se fusiona main. Punto central actualizado en integration/f1; esta rama mantiene alcance individual.
 
 Nota de integridad Git: el commit documental 0dfe839 omitio el trailer de coautoria solicitado. Se registra esta correccion en un commit posterior, sin enmendar ni reescribir historial.
