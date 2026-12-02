@@ -8,6 +8,8 @@ test('produccion sin configuracion valida no admite identidad de cabecera/query 
     '/api/v1/auth/login?mock=1&userId=synthetic',
     '/api/v1/auth/callback?code=synthetic&state=synthetic',
     '/api/v1/me?mock=1',
+    '/api/v1/admin/users?mock=1',
+    '/api/v1/admin/teams?mock=1',
   ]) {
     const response = await request.get(path, {
       headers: { 'x-asserta-user': 'synthetic', 'x-user-id': 'synthetic' },
@@ -15,7 +17,11 @@ test('produccion sin configuracion valida no admite identidad de cabecera/query 
     expect(response.status()).toBe(503);
     expect(response.headers()['cache-control']).toBe('no-store');
     const body = (await response.json()) as { code: string };
-    expect(body.code).toBe('AUTHENTICATION_UNAVAILABLE');
+    expect(body.code).toBe(
+      path.startsWith('/api/v1/admin/')
+        ? 'ADMINISTRATION_UNAVAILABLE'
+        : 'AUTHENTICATION_UNAVAILABLE',
+    );
     expect(response.headers()['set-cookie'] ?? '').not.toContain('__Host-asserta_sid=');
   }
 });
