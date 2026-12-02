@@ -1,12 +1,12 @@
 # Estado del proyecto — punto de recuperación
 
-Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de continuar.
+Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de continuar.
 
 ## Estado real y siguiente trabajo
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
-- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `eabb756`; CI [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
-- Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. CI de #8 pendiente de resultado.
+- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `b0750fb`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
+- Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 fusionada](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. PR #8 fusionada por el humano en 0ae6d67; CI de implementación 46679540093 success.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
 - Siguiente: AP-010 (RF-02/RF-32, ST-11), después AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
 
@@ -25,39 +25,6 @@ Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de
 
 | Decisión | Responsable | Impacto |
 |---|---|---|
-| `P-01`/`P-02` sponsor y responsable funcional | Dirección | Cierre formal de `AP-001`, go/no-go `AP-035` |
-| `P-09`, `P-32`, `P-33`, `P-37` (Entra/Graph/sesiones) | IT + Seguridad | `AP-009` con tenant real (se avanza con simulador aislado) |
-| `P-15` break-glass | Seguridad | `AP-011b` (parámetros) |
-| `P-08` proveedor de hosting, `P-07`/`P-36` RPO/RTO | IT + Seguridad | `AP-058`, `AP-053`, despliegue |
-| `P-21`/`P-22` Jira y Teams reales | IT, propietarios | Verificación real de `AP-046..049` (se avanza con mocks) |
-| `P-10`/`P-11`/`P-12` política económica | Finanzas | Validación final de `AP-037`, `AP-040` (datos sintéticos) |
-| Ratificación ENS/DPD (`P-05`, `P-06`, `P-35`) | Seguridad, DPD | Cierre de controles y piloto real |
-| Protección de rama en `main` | IT/propietario del repo | Mitigación `P2-7` |
-| Revisión visual `AP-002b`, Safari/Firefox, NVDA/VoiceOver | Responsable técnico / IT | Antes de `AP-015a`, `AP-022`, `AP-052` |
-
-## Decisiones ratificadas (mandato 2026-11-30)
-`@asserta/*`; PostgreSQL 17; cookie `__Host-asserta_sid`; enum `ALLOW/DENY/ERROR`; ESLint 9 temporal; Chromium en CI; TypeScript 5.9.3; renderizador propio; C · Asserta; aritmética decimal exacta; contrato del motor 1.1.1; sin `capabilityOverrides`.
-
-## Pruebas ejecutadas (última verificación)
-- `poc/engine-oracle`: `npm test` → 117/117 (90 casos 1.1.0 + 15 casos 1.1.1 + 12 propiedades).
-- `integration/f1` (AP-007): `pnpm lint`, `typecheck`, `test` (17), `build`, `test:e2e` (2, Chromium), `license:check` (347 paquetes), `pnpm audit` (0), SBOM CycloneDX: todos exit 0. **No verificado:** CI en GitHub; PostgreSQL en Docker (daemon no activo; solo `docker compose config`).
-- Conjunto de dependencias de `AP-007` en directorio temporal: `pnpm audit` 0 vulnerabilidades, `pnpm peers check` limpio.
-- Enlaces markdown relativos: 0 rotos.
-
-## Próximas tareas
-1. `AP-008` (esquema/BD, `packages/database`) y `AP-016` (motor, `packages/scheduling-engine`) en *worktrees* separados.
-2. Después: `AP-009` (con simulador OIDC/Graph), `AP-010`, `AP-011a/b`, `AP-012`, `AP-013`, `AP-014`, `AP-015a`.
-3. Comprobar la CI de GitHub tras el primer push de ramas de trabajo.
-
-## Recuperación
-`git fetch`; `git checkout integration/f0`; leer este archivo, `AGENTS.md`, `docs/06-BACKLOG.md`, el registro de auditoría y el plan de `AP-007`; ejecutar `npm test` en `poc/engine-oracle`.
-
-## Entrega de esta rama (2026-12-01)
-
-AP-016: entregado tecnicamente, en revision humana y CI remota pendiente. 60 pasados,102 omitidos; Chromium1/1; microbenchmark50 muestras; lint/typecheck: exit 0. Informe: [entrega](f0/AP-016-entrega.md); [cuerpo de PR](f0/AP-016-PR.md). No se cierra la fase ni se fusiona main. Punto central actualizado en integration/f1; esta rama mantiene alcance individual.
-AP-008: entregado tecnicamente, en revision humana y CI remota pendiente. 108/108 integracion PostgreSQL 17.11, 29 unitarias/A6; lint/typecheck/generate/migrate/seed: exit 0. Informe: [entrega](f0/AP-008-entrega.md); [cuerpo de PR](f0/AP-008-PR.md). No se cierra la fase ni se fusiona main. Punto central actualizado en integration/f1; esta rama mantiene alcance individual.
-
-Nota de integridad Git: el commit documental 0dfe839 omitio el trailer de coautoria solicitado. Se registra esta correccion en un commit posterior, sin enmendar ni reescribir historial.
 | P-09/P-32/P-33/P-37 | IT + Seguridad | Tenant/assignment required, consentimiento User.Read.All y políticas de sesión/caída sin ratificar; AP-009 solo verificado con simuladores. Producción exige configuración explícita, sin valores permisivos por defecto. |
 | P-01/P-02 | Dirección | Cierre formal AP-001 y go/no-go AP-035 |
 | P-15 | Seguridad | Parámetros de break-glass AP-011b |
@@ -83,3 +50,7 @@ Nota de integridad Git: el commit documental 0dfe839 omitio el trailer de coauto
 - [Seguimiento AP-007](f0/AP-007-seguimiento-2026-12-01.md): CI 9f9a76f completa verde, licencia recursiva corregida (415 paquetes en integración; antiguo 352 solo raíz), avisos LGPL Linux explícitos sin relajar controles.
 - [Registro de 24 hallazgos](f0/AP-006-registro-auditoria.md), [acta F0](f0/AP-006-acta-gate-f0.md). No cambiar estados sin nueva evidencia. Oracle histórico 117/117 no sustituye pruebas de producto.
 - Omisión histórica de trailer en commit documental AP-008 `0dfe839` registrada sin reescribir historial. Auditor independiente inicial AP-008/AP-016 sí existió; revisión final posterior fue separada del coordinador.
+
+## Incidencia de merges del 2026-12-02
+
+Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 continúa sin commit en su worktree, arreglo E2E aplicado, 188 unitarias y 4 E2E Next exit 0. No integrar main por el agente.
