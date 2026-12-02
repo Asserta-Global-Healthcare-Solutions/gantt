@@ -1,3 +1,4 @@
+import { orgAdministratorIds } from '@asserta/authorization';
 import { createAdministrationHandlers } from './administration-handlers.ts';
 import pino from 'pino';
 import {
@@ -87,6 +88,7 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
             db,
             { orgId: organization.id, actorId, correlationId },
             clock,
+            orgAdministratorIds,
           ),
         appOrigin,
         clock,

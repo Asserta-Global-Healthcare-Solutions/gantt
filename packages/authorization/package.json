@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Evaluador deny-by-default con alcance org/team/project (AP-011a)",
+  "dependencies": {
+    "@asserta/contracts": "workspace:*"
+  },
   "exports": {
     ".": "./src/index.ts"
   }

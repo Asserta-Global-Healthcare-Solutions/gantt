@@ -218,6 +218,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@asserta/authorization':
+        specifier: workspace:*
+        version: link:../../packages/authorization
       '@asserta/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -265,12 +268,19 @@ importers:
         specifier: 10.4.0
         version: 10.4.0
 
-  packages/authorization: {}
+  packages/authorization:
+    dependencies:
+      '@asserta/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   packages/contracts: {}
 
   packages/database:
     dependencies:
+      '@asserta/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)

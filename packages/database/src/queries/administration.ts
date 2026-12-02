@@ -12,7 +12,12 @@ import {
   teamMember,
   user,
 } from '../schema/index.ts';
-import { orgAdministratorIds } from './org-administrators.ts';
+import { loadAuthorizationSnapshot } from './authorization-snapshot.ts';
+export type AdministrationPolicy = (
+  snapshot: Awaited<ReturnType<typeof loadAuthorizationSnapshot>>,
+  orgId: string,
+  now: number,
+) => ReadonlySet<string>;
 
 export class AdministrationError extends Error {
   constructor(
@@ -39,33 +44,10 @@ export function createAdministrationService(
   db: Database,
   context: AdministrationContext,
   clock: () => number,
+  administrators: AdministrationPolicy,
 ) {
   const { orgId, actorId, correlationId } = Object.freeze({ ...context });
   type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
-  async function snapshot(tx: Transaction) {
-    const users = await tx
-      .select({ id: user.id, active: user.active })
-      .from(user)
-      .where(eq(user.orgId, orgId));
-    const teams = await tx.select({ id: team.id }).from(team).where(eq(team.orgId, orgId));
-    const members = await tx
-      .select({
-        teamId: teamMember.teamId,
-        userId: teamMember.userId,
-        addedBy: teamMember.addedBy,
-        approvedBy: teamMember.approvedBy,
-        approvalStatus: teamMember.approvalStatus,
-      })
-      .from(teamMember)
-      .innerJoin(team, eq(team.id, teamMember.teamId))
-      .where(eq(team.orgId, orgId));
-    // Incluye ancestros de grants derivados; el evaluador solo acepta scope org exacto.
-    const grants = await tx
-      .select()
-      .from(accessGrant)
-      .where(and(eq(accessGrant.scopeType, 'org'), eq(accessGrant.scopeId, orgId)));
-    return { users, teams, members, grants };
-  }
   async function event(tx: Transaction, action: string, targetType: string, targetId: string) {
     const actor = (
       await tx
@@ -112,12 +94,12 @@ export function createAdministrationService(
         if (
           !org ||
           !Number.isSafeInteger(now) ||
-          !orgAdministratorIds(await snapshot(tx), orgId, now).has(actorId)
+          !administrators(await loadAuthorizationSnapshot(tx, orgId), orgId, now).has(actorId)
         )
           throw new AdministrationError('FORBIDDEN');
         await tx.execute(sql`select set_config('app.actor_id', ${actorId}, true)`);
         const result = await operation(tx, now, org.entraTenantId);
-        if (orgAdministratorIds(await snapshot(tx), orgId, now).size === 0)
+        if (administrators(await loadAuthorizationSnapshot(tx, orgId), orgId, now).size === 0)
           throw new AdministrationError('LAST_ADMIN');
         return result;
       })

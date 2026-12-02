@@ -1,3 +1,4 @@
+import { orgAdministratorIds } from '../../packages/authorization/src/index.ts';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createDb, createPool } from '../../packages/database/src/client.ts';
@@ -24,7 +25,12 @@ const orgId = sid('org', 1),
   u = (n: number) => sid('user', n),
   now = Date.UTC(2026, 11, 1);
 const service = (actorId = u(1), correlationId: string = randomUUID()) =>
-  createAdministrationService(db, { orgId, actorId, correlationId }, () => now);
+  createAdministrationService(
+    db,
+    { orgId, actorId, correlationId },
+    () => now,
+    orgAdministratorIds,
+  );
 let initialized = false;
 beforeAll(async () => {
   const version = await admin.query('SHOW server_version_num');
@@ -181,6 +187,7 @@ describe('AP-010 PostgreSQL: usuarios/equipos y ST-11', () => {
         db,
         { orgId: randomUUID(), actorId: u(1), correlationId: randomUUID() },
         () => now,
+        orgAdministratorIds,
       ).listUsers(),
     ).rejects.toThrow();
   });
