@@ -6,3 +6,5 @@ export * from './authorization.ts';
 export * from './tasks.ts';
 export * from './audit-outbox.ts';
 export * from './preferences.ts';
+export * from './auth-login-attempt.ts';
+export * from './auth-directory-state.ts';

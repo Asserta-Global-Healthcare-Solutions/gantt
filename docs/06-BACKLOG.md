@@ -19,6 +19,8 @@ Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Sincronizado con `docs/back
 
 ## F1 — Fundamentos
 
+Entrega técnica 2026-12-01: [AP-008](f0/AP-008-entrega.md) y [AP-016](f0/AP-016-entrega.md), CI de integración verde en `8ae1039`, en revisión humana; no se cierra la fase ni se sustituyen los criterios de aceptación.
+
 | ID | Prioridad | Historia/tarea | Requisitos | Depende de | Aceptación | Tam. |
 |---|---|---|---|---|---|---|
 | AP-007 | P0 | Inicializar monorepo Next 16/React 19 y CI | RNF-10, RNF-12 | AP-006 | pnpm workspaces con versiones exactas verificadas (plan definitivo en `docs/f0/AP-006-plan-f1-ap007-ap008.md`), lint, typecheck, Vitest + Playwright, lockfile, SCA, SBOM CycloneDX, `license:check`, secret scan, `.env.example`, tests de arquitectura (incl. aislamiento de `poc/`), PostgreSQL 17 en Docker y build verde en PR | M |
@@ -37,10 +39,10 @@ Versión 1.1 | Fecha: 2026-11-27 (rev. 2026-11-30) | Sincronizado con `docs/back
 
 | ID | Prioridad | Historia/tarea | Requisitos | Depende de | Aceptación | Tam. |
 |---|---|---|---|---|---|---|
-| AP-016 | P0 | Motor calendario civil e isomorfía | RF-09, RNF-10, RNF-11 | AP-004, AP-007 | Sin `Temporal`; fronteras `B`/`Bend`; excepciones, DST/bisiesto, zona proyecto; 105 fixtures (90 + 15 de `1.1.1`) + `PR-12` (Node y Chromium); **microbenchmark real del motor de producción** (1.000 tareas / 2.000 vínculos, ≤ 50 ms p95) con metodología reproducible (semilla fija, calentamiento, N ≥ 30, hardware y versiones registrados) **antes de `AP-022`**; propiedades `fast-check` sobre grafos hasta 1.000 nodos y segunda implementación/oráculo independiente del motor; revisión humana de los casos dorados | L |
+| AP-016 | P0 | Motor calendario civil e isomorfía | RF-09, RNF-10, RNF-11 | AP-004, AP-007 | Sin `Temporal`; `B`/`Bend`/`dateOf`/`todayIn`, horizonte 10 años; excepciones, DST/bisiesto y zona proyecto; fixtures de `kind: calendar` y `PR-12` de calendario Node/Chromium byte a byte; propiedades `fast-check` con oráculo ingenuo independiente; microbenchmark de calendario (semilla fija, calentamiento, N ≥ 30, hardware/versiones, p50/p95). Motor completo y benchmark 1.000/2.000 en `AP-019`; grafos en `AP-018`/`AP-019`/`AP-027`; revisión humana de casos dorados pendiente | L |
 | AP-017 | P0 | Editor calendarios inmutables versionados | RF-09, RF-32 | AP-016, AP-012, AP-013 | Instantáneas sin `validFrom`; cambiar versión de proyecto muestra preview de impacto antes de confirmar (`P-04`) | M |
-| AP-018 | P0 | Validación DAG/WBS | RF-04, RF-08 | AP-014, AP-016 | Kahn, 25 códigos `ValidationError`, ciclos (incl. manuales) y vínculos sobre grupos rechazados | M |
-| AP-019 | P0 | Forward scheduling, clases y conflictos (`D-08`) | RF-08, RF-10 | AP-016, AP-018 | `AUTO`/`MANUAL`/`FACT_RUNNING`/`FACT_DONE`, 4 ecuaciones, lags, `schedule_conflict`, `PR-01..08`, `PR-10`, `PR-11` | L |
+| AP-018 | P0 | Validación DAG/WBS | RF-04, RF-08 | AP-014, AP-016 | Kahn, 25 códigos `ValidationError`, ciclos (incl. manuales) y vínculos sobre grupos rechazados; propiedades `fast-check` de grafos hasta 1.000 nodos con oráculo independiente | M |
+| AP-019 | P0 | Forward scheduling, clases y conflictos (`D-08`) | RF-08, RF-10 | AP-016, AP-018 | `AUTO`/`MANUAL`/`FACT_RUNNING`/`FACT_DONE`, 4 ecuaciones, lags, `schedule_conflict`, `PR-01..08`, `PR-10`, `PR-11`; microbenchmark del motor completo 1.000 tareas/2.000 vínculos ≤ 50 ms p95 antes de `AP-022` (semilla fija, calentamiento, N ≥ 30, hardware/versiones, p50/p95) | L |
 | AP-020 | P0 | Rollup de grupos y progreso | RF-04, RF-05, RF-10 | AP-019 | Fechas y progreso sobre hojas descendientes (esfuerzo estimado o duración, sin mezclar); hitos y árboles profundos | M |
 | AP-021 | P0 | API `preview`/`commit`, conflictos y concurrencia | RF-07, RF-10, RNF-06 | AP-017, AP-019, AP-020, AP-012 | Reconocimiento obligatorio `acknowledgedConflicts` (`422`), `expectedRevision` (`409`), idempotencia, `preview_mismatch`, auditoría (`ST-22`) | L |
 | AP-022 | P0 | Renderizador Gantt propio virtualizado (`ADR-002`) | RF-06, RNF-03, RNF-07 | AP-003, AP-014, AP-021 | Virtualización vertical+horizontal, 2.000 vínculos indexados, WBS, hitos, conflictos, panel `ResizeObserver`, C · Asserta, ≤ 3 s / ≥ 45 fps; prueba con NVDA/VoiceOver del Gantt (`P-31`) | L |

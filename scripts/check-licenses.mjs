@@ -19,11 +19,15 @@ const ALLOWED = new Set([
 const NEEDS_NOTICE = /LGPL|MPL/;
 const BLOCKED = /(^|[^L])GPL|AGPL|SSPL|BUSL|Commercial|UNLICENSED/i;
 
-const raw = execFileSync('pnpm', ['licenses', 'list', '--json'], {
-  encoding: 'utf8',
-  maxBuffer: 64 * 1024 * 1024,
-  shell: process.platform === 'win32',
-});
+const raw = execFileSync(
+  'pnpm',
+  ['licenses', 'list', '--recursive', '--include-workspace-root', '--json'],
+  {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    shell: process.platform === 'win32',
+  },
+);
 const byLicense = JSON.parse(raw);
 const notices = readFileSync(new URL('../THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8');
 
@@ -54,6 +58,15 @@ for (const [license, pkgs] of Object.entries(byLicense)) {
 }
 
 if (problems.length) {
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    for (const problem of [...new Set(problems)]) {
+      const message = problem
+        .replaceAll('%', '%25')
+        .replaceAll('\r', '%0D')
+        .replaceAll('\n', '%0A');
+      console.error(`::error::${message}`);
+    }
+  }
   console.error(
     `license:check FALLO (${problems.length}):\n- ${[...new Set(problems)].join('\n- ')}`,
   );

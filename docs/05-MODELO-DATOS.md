@@ -37,6 +37,12 @@ PostgreSQL 17 (versión mayor de referencia): UUID PK, timestamps UTC generados 
 | `economic_history` | **Nueva (`P1-8`):** `id`, `projectId`, `targetType`, `targetId`, `field`, `oldValue`/`newValue` (`numeric`, nunca `float`), `currency 'EUR'`, `actorId`, `occurredAt`, `revision?`, `correlationId`; escrita **en la misma transacción** que el cambio económico; acceso solo con `financial.read`; **única fuente de valores económicos para el historial funcional (`RF-33`)**, que `audit_event` no duplica; **append-only**: `asserta_app` solo `SELECT`/`INSERT` (`ST-13`); la crea `AP-012` y la escriben `AP-014`/`AP-040`/`AP-041` en la misma transacción que el cambio |
 | `outbox_event` / `session` / `idempotency_record` | `outbox_event` en misma transacción que mutación; `session(idHash PK, userId, createdAt, lastSeenAt, expiresAt, revokedAt)` con índice `(userId, revokedAt)` para revocación masiva; `idempotency_record(actorId, operation, key, requestHash, resultRef, expiresAt)` |
 
+### Estado técnico de autenticación (AP-009)
+
+`auth_login_attempt(idHash PK, createdAt, expiresAt, consumedAt?)` permite consumir una sola vez el estado previo OIDC, con CHECK de hash/expiración/consumo; no almacena tokens, claims ni PKCE en claro. La cookie previa se cifra/autentica con AES-256-GCM y caduca a los cinco minutos.
+
+`auth_directory_state(userId PK/FK user, sessionsValidFromAt NOT NULL)` conserva el máximo corte Graph observado. Su actualización y la creación de sesión bloquean el mismo `user` para impedir sesiones tardías anteriores al corte. No reactiva usuarios ni concede permisos. App solo SELECT/INSERT/UPDATE sobre esta tabla; migraciones expand-only 0003/0004. Retención y purga se coordinan con AP-012/AP-053 sin alterar auditoría histórica.
+
 ## 2. Matriz de autorización (deny-by-default con alcance, `ADR-004`)
 Capabilities cerradas: `platform.admin`, `project.create`, `project.read`, `portfolio.read`, `resource.capacity.read`, `financial.read`, `financial.write`, `project.export`, `audit.read`, `integration.manage`, `time.approve`, `membership.manage`.
 

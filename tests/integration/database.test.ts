@@ -1,3 +1,10 @@
+import { createDirectoryRepository } from '../../packages/database/src/queries/auth-directory.ts';
+import {
+  createLoginAttemptRepository,
+  findEnabledLoginUser,
+} from '../../packages/database/src/queries/auth-login.ts';
+import { SessionService, hashSessionId } from '../../apps/web/server/auth/session.ts';
+import { createSessionRepository } from '../../packages/database/src/queries/auth-sessions.ts';
 import { randomUUID } from 'node:crypto';
 type QueryRows = { rowCount: number | null; rows: Record<string, unknown>[] };
 import { mkdtemp, readFile, readdir, copyFile, mkdir } from 'node:fs/promises';
@@ -123,6 +130,7 @@ describe('PostgreSQL 17 - migraciones y roles (RNF-11, ST-13)', () => {
         (await upgradePool.query('SELECT count(*)::int n FROM drizzle.__drizzle_migrations'))
           .rows[0],
       ).toEqual({ n: 3 });
+      ).toEqual({ n: journal.entries.length + 1 });
     } finally {
       await upgradePool.end();
       await bootstrap.end();
@@ -1142,5 +1150,345 @@ it('sin autoactualizacion de rol incluso falseando actor de columnas', async () 
         [user(1), project, user(8)],
       ),
     ).rejects.toMatchObject({ code: '23514' });
+  });
+});
+
+describe('AP-009.1 repositorio de sesiones PostgreSQL real', () => {
+  const start = Date.UTC(2026, 11, 1);
+  const policy = { absoluteMs: 8 * 3_600_000, idleMs: 30 * 60_000 };
+  function auth() {
+    let time = start;
+    const correlationId = id();
+    const repository = createSessionRepository(db, { actorId: user(1), correlationId });
+    const service = new SessionService(repository, policy, () => time);
+    return { service, repository, correlationId, advance: (ms: number) => (time += ms) };
+  }
+  it('solo hash persistido, lectura activa y cookie rotada con revocacion atomica', async () => {
+    const { service, correlationId } = auth();
+    const old = await service.issue(user(3), null);
+    const token = await service.issue(user(3), old);
+    const row = (
+      await app.query('SELECT id_hash,revoked_at FROM session WHERE id_hash=$1', [
+        hashSessionId(token),
+      ])
+    ).rows[0];
+    expect(row?.id_hash).toBe(hashSessionId(token));
+    expect(row?.id_hash).not.toBe(token);
+    expect(row?.revoked_at).toBeNull();
+    await expect(service.validate(old)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    expect((await service.validate(token)).userId).toBe(user(3));
+    expect(
+      (
+        await app.query('SELECT count(*)::int n FROM audit_event WHERE correlation_id=$1', [
+          correlationId,
+        ])
+      ).rows[0]?.n,
+    ).toBe(2);
+    expect(
+      (
+        await app.query('SELECT count(*)::int n FROM outbox_event WHERE correlation_id=$1', [
+          correlationId,
+        ])
+      ).rows[0]?.n,
+    ).toBe(2);
+  });
+  it('revokeAll invalida siguientes peticiones, sin afectar a otro usuario', async () => {
+    const { service } = auth();
+    const one = await service.issue(user(3), null);
+    const two = await service.issue(user(3), null);
+    const other = await service.issue(user(4), null);
+    await service.revokeAll(user(3));
+    await expect(service.validate(one)).rejects.toThrow();
+    await expect(service.validate(two)).rejects.toThrow();
+    await expect(service.validate(other)).resolves.toMatchObject({ userId: user(4) });
+  });
+  it('caducidad inactiva y absoluta con reloj inyectado', async () => {
+    const idle = auth();
+    const one = await idle.service.issue(user(3), null);
+    idle.advance(policy.idleMs);
+    await expect(idle.service.validate(one)).rejects.toThrow();
+    const absolute = auth();
+    const two = await absolute.service.issue(user(3), null);
+    for (let i = 0; i < 31; i++) {
+      absolute.advance(15 * 60_000);
+      await absolute.service.validate(two);
+    }
+    absolute.advance(15 * 60_000);
+    await expect(absolute.service.validate(two)).rejects.toThrow();
+  });
+  it('desactivar usuario se comprueba por join en siguiente validacion y tambien en touch', async () => {
+    const { service, repository } = auth();
+    const token = await service.issue(user(3), null);
+    try {
+      await app.query('UPDATE "user" SET active=false WHERE id=$1', [user(3)]);
+      expect(await repository.touchActive(hashSessionId(token), start)).toBe(false);
+      await expect(service.validate(token)).rejects.toThrow();
+      await expect(service.issue(user(3), null)).rejects.toThrow('not active');
+    } finally {
+      await app.query('UPDATE "user" SET active=true WHERE id=$1', [user(3)]);
+    }
+  });
+  it('fallo de auditoria revierte INSERT y revocacion previa, sin evento de exito ni outbox', async () => {
+    const stable = auth();
+    const old = await stable.service.issue(user(3), null);
+    const correlationId = id();
+    const repository = createSessionRepository(db, { actorId: id(), correlationId });
+    const invalid = new SessionService(repository, policy, () => start);
+    const countBefore = (await app.query('SELECT count(*)::int n FROM session')).rows[0]?.n;
+    await expect(invalid.issue(user(3), old)).rejects.toThrow('Invalid audit actor');
+    expect((await app.query('SELECT count(*)::int n FROM session')).rows[0]?.n).toBe(countBefore);
+    await expect(stable.service.validate(old)).resolves.toMatchObject({ userId: user(3) });
+    expect(
+      (await app.query('SELECT id FROM audit_event WHERE correlation_id=$1', [correlationId])).rows,
+    ).toEqual([]);
+    expect(
+      (await app.query('SELECT id FROM outbox_event WHERE correlation_id=$1', [correlationId]))
+        .rows,
+    ).toEqual([]);
+  });
+  it('touch concurrente no deshace revocacion ni reduce lastSeen', async () => {
+    const { service, repository } = auth();
+    const token = await service.issue(user(3), null);
+    const hash = hashSessionId(token);
+    expect(await repository.touchActive(hash, start + 20_000)).toBe(true);
+    expect(await repository.touchActive(hash, start + 10_000)).toBe(true);
+    expect((await repository.find(hash))?.lastSeenAt).toBe(start + 20_000);
+    await repository.revoke(hash, start + 30_000);
+    expect(await repository.touchActive(hash, start + 40_000)).toBe(false);
+    expect((await repository.find(hash))?.revokedAt).toBe(start + 30_000);
+  });
+});
+
+describe('AP-009.2 estado OIDC de un uso en PostgreSQL', () => {
+  const now = Date.UTC(2026, 11, 1);
+  it('consume exactamente una vez con dos conexiones concurrentes', async () => {
+    const parallelPool = createPool(inDatabase(appUrl), 3);
+    const repository = createLoginAttemptRepository(createDb(parallelPool));
+    try {
+      const hash = hashSessionId(id());
+      await repository.create(hash, now, now + 300000);
+      const results = await Promise.all([
+        repository.consume(hash, now + 1),
+        repository.consume(hash, now + 1),
+      ]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect(await repository.consume(hash, now + 2)).toBe(false);
+      const columns = (
+        await app.query(
+          "SELECT column_name FROM information_schema.columns WHERE table_name='auth_login_attempt' ORDER BY column_name",
+        )
+      ).rows.map((r) => r.column_name);
+      expect(columns).toEqual(['consumed_at', 'created_at', 'expires_at', 'id_hash']);
+    } finally {
+      await parallelPool.end();
+    }
+  });
+  it('no consume intentos caducados, futuros o inexistentes', async () => {
+    const repository = createLoginAttemptRepository(db);
+    const hash = hashSessionId(id());
+    await repository.create(hash, now, now + 300000);
+    expect(await repository.consume(hash, now - 1)).toBe(false);
+    expect(await repository.consume(hash, now + 300000)).toBe(false);
+    expect(await repository.consume(hashSessionId(id()), now)).toBe(false);
+  });
+  it.each([
+    ['hash', "'invalid'", "'2026-12-01T00:00:00Z'", "'2026-12-01T00:05:00Z'", 'NULL'],
+    ['expiry', null, "'2026-12-01T00:00:00Z'", "'2026-11-30T00:00:00Z'", 'NULL'],
+    [
+      'consumed earlier',
+      null,
+      "'2026-12-01T00:00:00Z'",
+      "'2026-12-01T00:05:00Z'",
+      "'2026-11-30T00:00:00Z'",
+    ],
+    [
+      'consumed expired',
+      null,
+      "'2026-12-01T00:00:00Z'",
+      "'2026-12-01T00:05:00Z'",
+      "'2026-12-01T00:05:00Z'",
+    ],
+  ])(
+    'constraint de login positiva/negativa: %s',
+    async (_name, hash, created, expiry, consumed) => {
+      await rollback(async (q) => {
+        expect(
+          (
+            await q(
+              "INSERT INTO auth_login_attempt(id_hash,created_at,expires_at) VALUES($1,'2026-12-01','2026-12-02')",
+              [hashSessionId(id())],
+            )
+          ).rowCount,
+        ).toBe(1);
+        await q('SAVEPOINT negative');
+        await expect(
+          q(
+            'INSERT INTO auth_login_attempt(id_hash,created_at,expires_at,consumed_at) VALUES(' +
+              [hash ?? '$1', created, expiry, consumed].join(',') +
+              ')',
+            hash ? [] : [hashSessionId(id())],
+          ),
+        ).rejects.toMatchObject({ code: '23514' });
+        await q('ROLLBACK TO SAVEPOINT negative');
+      });
+    },
+  );
+  it('identidad local estable tid+oid y activa; nunca busca por email', async () => {
+    const profile = (await app.query('SELECT tid,oid,upn FROM "user" WHERE id=$1', [user(3)]))
+      .rows[0];
+    const tid = String(profile?.tid),
+      oid = String(profile?.oid);
+    expect((await findEnabledLoginUser(db, tid, oid))?.id).toBe(user(3));
+    expect(await findEnabledLoginUser(db, id(), oid)).toBeNull();
+    expect(await findEnabledLoginUser(db, tid, id())).toBeNull();
+    try {
+      await app.query('UPDATE "user" SET upn=$1 WHERE id=$2', ['changed@example.invalid', user(3)]);
+      expect((await findEnabledLoginUser(db, tid, oid))?.id).toBe(user(3));
+      await app.query('UPDATE "user" SET active=false WHERE id=$1', [user(3)]);
+      expect(await findEnabledLoginUser(db, tid, oid)).toBeNull();
+    } finally {
+      await app.query('UPDATE "user" SET active=true,upn=$1 WHERE id=$2', [profile?.upn, user(3)]);
+    }
+  });
+});
+
+describe('AP-009.3 Graph simulado: estado y revocacion PostgreSQL atomicos', () => {
+  const start = Date.UTC(2026, 11, 1);
+  it('corte de sesiones revoca solo las anteriores y no altera sesiones nuevas', async () => {
+    let now = start;
+    const sessions = new SessionService(
+      createSessionRepository(db, { actorId: user(1), correlationId: id() }),
+      { absoluteMs: 28800000, idleMs: 1800000 },
+      () => now,
+    );
+    const old = await sessions.issue(user(8), null);
+    now += 5000;
+    const fresh = await sessions.issue(user(8), null);
+    const directory = createDirectoryRepository(db, id());
+    try {
+      expect(
+        (
+          await directory.apply(
+            user(8),
+            { enabled: true, userType: 'Member', validFromMs: start + 2000 },
+            start + 6000,
+          )
+        ).active,
+      ).toBe(true);
+      await expect(sessions.validate(old)).rejects.toThrow();
+      await expect(sessions.validate(fresh)).resolves.toMatchObject({ userId: user(8) });
+      expect((await directory.read(user(8)))?.lastCheckedAt).toBe(start + 6000);
+    } finally {
+      await owner.query('DELETE FROM auth_directory_state WHERE user_id=$1', [user(8)]);
+      await app.query('UPDATE "user" SET active=true,last_graph_check_at=NULL WHERE id=$1', [
+        user(8),
+      ]);
+    }
+  });
+  it('una autenticacion anterior al corte no puede crear sesion tardia; el corte nunca retrocede', async () => {
+    const directory = createDirectoryRepository(db, id());
+    const sessions = new SessionService(
+      createSessionRepository(db, { actorId: user(1), correlationId: id() }),
+      { absoluteMs: 28800000, idleMs: 1800000 },
+      () => start + 10000,
+    );
+    try {
+      await directory.apply(
+        user(8),
+        { enabled: true, userType: 'Member', validFromMs: start + 5000 },
+        start + 6000,
+      );
+      await directory.apply(
+        user(8),
+        { enabled: true, userType: 'Member', validFromMs: start },
+        start + 7000,
+      );
+      await expect(sessions.issue(user(8), null, start + 4999)).rejects.toThrow(
+        'precedes directory cutoff',
+      );
+      const token = await sessions.issue(user(8), null, start + 5000);
+      await expect(sessions.validate(token)).resolves.toMatchObject({ userId: user(8) });
+    } finally {
+      await owner.query('DELETE FROM auth_directory_state WHERE user_id=$1', [user(8)]);
+      await app.query('UPDATE "user" SET last_graph_check_at=NULL WHERE id=$1', [user(8)]);
+    }
+  });
+  it('baja/Guest revoca todas las sesiones, bloquea nuevo login y no reactiva perfil automaticamente', async () => {
+    const sessions = new SessionService(
+      createSessionRepository(db, { actorId: user(1), correlationId: id() }),
+      { absoluteMs: 28800000, idleMs: 1800000 },
+      () => start,
+    );
+    const token = await sessions.issue(user(8), null);
+    const correlationId = id();
+    const directory = createDirectoryRepository(db, correlationId);
+    try {
+      expect(
+        (
+          await directory.apply(
+            user(8),
+            { enabled: false, userType: 'Member', validFromMs: 0 },
+            start + 1,
+          )
+        ).active,
+      ).toBe(false);
+      await expect(sessions.validate(token)).rejects.toThrow();
+      await expect(sessions.issue(user(8), null)).rejects.toThrow('not active');
+      expect(
+        (
+          await directory.apply(
+            user(8),
+            { enabled: true, userType: 'Member', validFromMs: 0 },
+            start + 2,
+          )
+        ).active,
+      ).toBe(false);
+      expect(
+        (await app.query('SELECT id FROM audit_event WHERE correlation_id=$1', [correlationId]))
+          .rowCount,
+      ).toBe(1);
+      expect(
+        (await app.query('SELECT id FROM outbox_event WHERE correlation_id=$1', [correlationId]))
+          .rowCount,
+      ).toBe(1);
+      await app.query('UPDATE "user" SET active=true WHERE id=$1', [user(8)]);
+      expect(
+        (
+          await directory.apply(
+            user(8),
+            { enabled: true, userType: 'Guest', validFromMs: 0 },
+            start + 3,
+          )
+        ).active,
+      ).toBe(false);
+    } finally {
+      await owner.query('DELETE FROM auth_directory_state WHERE user_id=$1', [user(8)]);
+      await app.query('UPDATE "user" SET active=true,last_graph_check_at=NULL WHERE id=$1', [
+        user(8),
+      ]);
+    }
+  });
+  it('fallo de auditoria revierte baja, ultima comprobacion y revocacion', async () => {
+    const sessions = new SessionService(
+      createSessionRepository(db, { actorId: user(1), correlationId: id() }),
+      { absoluteMs: 28800000, idleMs: 1800000 },
+      () => start,
+    );
+    const token = await sessions.issue(user(8), null);
+    const before = (
+      await app.query('SELECT active,last_graph_check_at FROM "user" WHERE id=$1', [user(8)])
+    ).rows[0];
+    await expect(
+      createDirectoryRepository(db, 'synthetic-invalid-uuid').apply(
+        user(8),
+        { enabled: false, userType: 'Member', validFromMs: 0 },
+        start + 1,
+      ),
+    ).rejects.toThrow();
+    expect(
+      (await app.query('SELECT active,last_graph_check_at FROM "user" WHERE id=$1', [user(8)]))
+        .rows[0],
+    ).toEqual(before);
+    await expect(sessions.validate(token)).resolves.toMatchObject({ userId: user(8) });
   });
 });

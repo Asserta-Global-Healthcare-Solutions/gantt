@@ -86,6 +86,17 @@ export function engineViolations(source: string): string[] {
   return found;
 }
 
+/** A1b: `Intl` solo se permite en `todayIn` (contrato §1.2, ADR-003). */
+export function usesIntl(source: string): boolean {
+  let found = false;
+  const visit = (node: ts.Node): void => {
+    if (ts.isIdentifier(node) && node.text === 'Intl') found = true;
+    ts.forEachChild(node, visit);
+  };
+  visit(parse(source));
+  return found;
+}
+
 /** A2: directiva 'use server' (prohibido mutar mediante Server Actions, CH-10). */
 export function hasUseServer(source: string): boolean {
   let found = false;
