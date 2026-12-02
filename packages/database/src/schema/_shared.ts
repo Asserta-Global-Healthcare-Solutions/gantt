@@ -2,20 +2,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import { customType, timestamp } from 'drizzle-orm/pg-core';
 
 /** Catalogos cerrados del modelo de datos v1.1 (docs/05-MODELO-DATOS.md). Una sola fuente. */
-export const CAPABILITIES = [
-  'platform.admin',
-  'project.create',
-  'project.read',
-  'portfolio.read',
-  'resource.capacity.read',
-  'financial.read',
-  'financial.write',
-  'project.export',
-  'audit.read',
-  'integration.manage',
-  'time.approve',
-  'membership.manage',
-] as const;
+export { AUTHORIZATION_CAPABILITIES as CAPABILITIES } from '@asserta/contracts';
 export const SCOPE_TYPES = ['org', 'team', 'project'] as const;
 export const PRINCIPAL_TYPES = ['user', 'team'] as const;
 export const GRANT_ORIGINS = ['standard', 'break_glass'] as const;

@@ -5,16 +5,23 @@ Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de
 ## Estado real y siguiente trabajo
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
-- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `b0750fb`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
+- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `d798b82`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
 - Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 fusionada](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. PR #8 fusionada por el humano en 0ae6d67; CI de implementación 46679540093 success.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
-- AP-010 entregado técnicamente en feat/AP-010-user-administration (worktree ap010), [PR #12 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/12) sobre reparación #11; CI de #12 pendiente. [Plan](f0/AP-010-plan.md), [entrega](f0/AP-010-entrega.md). Siguiente AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
+- AP-010 entregado técnicamente en feat/AP-010-user-administration (worktree ap010), [PR #12 fusionada por el humano](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/12) (base #11 también fusionada); CI main [46832330594](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46832330594) success. [Plan](f0/AP-010-plan.md), [entrega](f0/AP-010-entrega.md). Siguiente AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
 
-## Última evidencia local AP-010 (2026-12-02)
+## Continuidad AP-011a (2026-12-02)
+
+- Implementado en worktree ap011a, rama feat/AP-011a-central-authorization. [Plan](f0/AP-011a-plan.md), [entrega](f0/AP-011a-entrega.md). [PR #13 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/13), base main con #11/#12 fusionadas por BilalGates; CI de #13 pendiente.
+- 247 unitarias/102 fixtures futuros omitidos; security168; integración152 PostgreSQL17.11; E2E Next4 y auth13; lint/typecheck/build/generate sin drift/install congelado/audit0/license418/SBOM: exit0.
+- Auditor independiente /root/audit detectó y verificó por inspección correcciones P1 de instantánea SQL única y microsegundos PostgreSQL; regresiones reales del coordinador pasadas. No se afirma carrera con barrera. Retirado evaluador duplicado de AP-010; A3 respetado con callback server-side y contratos compartidos.
+- AP-011b break-glass: laguna normativa elevada ([cuestión](f0/AP-011b-cuestion-break-glass.md)): modelo exige tres identidades distintas, flujo no identifica concedente. Sin relajar CHECK ni simular aprobación; pendiente P-15. Seguir AP-012 independiente y partes no bloqueadas de AP-011b.
+
+## Evidencia local AP-010 (2026-12-02)
 
 - pnpm lint/typecheck/test/build/test:e2e: exit 0; 196 unitarias, 102 fixtures futuros omitidos, 4/4 Chromium Next. Security 117/117, integración 140/140 PostgreSQL 17.11 real, exit 0. Regresión OIDC/Graph Chromium 13/13 de la sesión anterior, sin presentarla como E2E administrativo positivo.
 - Auditor independiente /root/audit: sin P0/P1 confirmados por lectura. P2 de nombre de equipo corregido a409 y regresiones PostgreSQL ampliadas. ST-11 protege operaciones locales; Graph y caducidades externas pueden dejar cero admins. Grupos con grants sin alta hasta AP-011b/AP-013; sin aprobar ST-05 por anticipado.
-- Base reparada #11: CI [46831327151](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46831327151), quality/database/supply-chain/e2e success. Main b0750fb tenía CI failure, reparación pendiente de merge humano. Sin dependencias nuevas ni migraciones AP-010.
+- Base reparada #11: CI [46831327151](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46831327151), quality/database/supply-chain/e2e success. Main b0750fb tenía CI failure, reparación fusionada por el humano en c2f133f. Sin dependencias nuevas ni migraciones AP-010.
 - Bloqueo de créditos del 2026-12-01 superado; artefactos test-results/AP-010-RECOVERY.md y pending.patch de raíz son históricos. Parche aplicado y probado; seguir este estado versionado.
 
 ## Evidencia local AP-009
