@@ -9,3 +9,4 @@ playwright-report/
 test-results/
 AGENTS.md
 README.md
+packages/database/migrations/

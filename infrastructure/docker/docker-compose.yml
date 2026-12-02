@@ -1,4 +1,5 @@
 # PostgreSQL 17 para desarrollo local (ADR-001, ADR-010). Roles e inicializacion: AP-008.
+# Roles (asserta_app, asserta_purge): init-roles.sql, solo en un volumen nuevo (AP-008).
 # Imagen fijada por digest del indice multi-arquitectura (resuelto el 2026-11-30 en Docker Hub).
 # 17.12 se adoptara cuando cumpla 14 dias de madurez o por CVE.
 name: asserta-dev
@@ -8,15 +9,19 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: asserta
-      POSTGRES_USER: asserta_migrator
+      POSTGRES_USER: postgres
       # Sin valor por defecto: se toma de .env (ignorado por Git). Nunca versionar la contrasena.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      # Contrasena de asserta_app (la lee init-roles.sql); tambien desde .env, nunca versionada.
+      ASSERTA_APP_PASSWORD: ${ASSERTA_APP_PASSWORD:?define ASSERTA_APP_PASSWORD en .env}
+      ASSERTA_MIGRATOR_PASSWORD: ${ASSERTA_MIGRATOR_PASSWORD:?define ASSERTA_MIGRATOR_PASSWORD en .env}
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
       - asserta_pgdata:/var/lib/postgresql/data
+      - ./init-roles.sql:/docker-entrypoint-initdb.d/10-init-roles.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U asserta_migrator -d asserta']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d asserta']
       interval: 5s
       timeout: 3s
       retries: 20

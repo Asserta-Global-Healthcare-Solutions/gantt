@@ -26,6 +26,15 @@
     "db:generate": "node scripts/not-implemented.mjs db:generate AP-008",
     "db:migrate": "node scripts/not-implemented.mjs db:migrate AP-008",
     "db:seed": "node scripts/not-implemented.mjs db:seed AP-008",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:security": "vitest run apps/web/server/auth",
+    "test:auth:e2e": "playwright test --config tests/e2e/auth.playwright.config.ts",
+    "test:performance": "node tests/performance/calendar.bench.ts",
+    "db:up": "docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d --wait",
+    "db:down": "docker compose --env-file .env -f infrastructure/docker/docker-compose.yml down",
+    "db:generate": "pnpm --filter @asserta/database exec drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env packages/database/src/cli.ts migrate",
+    "db:seed": "node --env-file-if-exists=.env packages/database/src/cli.ts seed",
     "license:check": "node scripts/check-licenses.mjs"
   },
   "devDependencies": {
@@ -36,6 +45,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "fast-check": "4.10.2",
+    "openid-client": "6.9.0",
     "prettier": "3.10.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.73.0",
