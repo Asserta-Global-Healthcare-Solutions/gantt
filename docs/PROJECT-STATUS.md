@@ -8,9 +8,16 @@ Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `b0750fb`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
 - Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 fusionada](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. PR #8 fusionada por el humano en 0ae6d67; CI de implementación 46679540093 success.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
-- Siguiente: AP-010 (RF-02/RF-32, ST-11), después AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
+- AP-010 entregado técnicamente en feat/AP-010-user-administration (worktree ap010), publicación de PR en curso sobre reparación #11. [Plan](f0/AP-010-plan.md), [entrega](f0/AP-010-entrega.md). Siguiente AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
 
-## Última evidencia local AP-009
+## Última evidencia local AP-010 (2026-12-02)
+
+- pnpm lint/typecheck/test/build/test:e2e: exit 0; 196 unitarias, 102 fixtures futuros omitidos, 4/4 Chromium Next. Security 117/117, integración 140/140 PostgreSQL 17.11 real, exit 0. Regresión OIDC/Graph Chromium 13/13 de la sesión anterior, sin presentarla como E2E administrativo positivo.
+- Auditor independiente /root/audit: sin P0/P1 confirmados por lectura. P2 de nombre de equipo corregido a409 y regresiones PostgreSQL ampliadas. ST-11 protege operaciones locales; Graph y caducidades externas pueden dejar cero admins. Grupos con grants sin alta hasta AP-011b/AP-013; sin aprobar ST-05 por anticipado.
+- Base reparada #11: CI [46831327151](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46831327151), quality/database/supply-chain/e2e success. Main b0750fb tenía CI failure, reparación pendiente de merge humano. Sin dependencias nuevas ni migraciones AP-010.
+- Bloqueo de créditos del 2026-12-01 superado; artefactos test-results/AP-010-RECOVERY.md y pending.patch de raíz son históricos. Parche aplicado y probado; seguir este estado versionado.
+
+## Evidencia local AP-009
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: exit 0; **160 pasados, 102 omitidos** (fixtures de motor todavía no implementado; no son autenticación omitida).
 - `pnpm test:security`: exit 0, **88 pruebas de autenticación**; todavía no representa toda ST-01..23 de fases futuras.
@@ -53,4 +60,4 @@ Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Incidencia de merges del 2026-12-02
 
-Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 continúa sin commit en su worktree, arreglo E2E aplicado, 188 unitarias y 4 E2E Next exit 0. No integrar main por el agente.
+Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 tiene commits 7d66d0d/991f1b2 y merge de dependencia #11, arreglo E2E aplicado. No hay merge a main por el agente. No integrar main por el agente.
