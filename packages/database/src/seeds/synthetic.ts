@@ -408,6 +408,17 @@ export async function seedSynthetic(db: Database): Promise<SeedSummary> {
       .insert(accessGrant)
       .values([
         {
+          id: sid('grant', 4),
+          principalType: 'user',
+          principalId: U.admin,
+          capability: 'platform.admin',
+          scopeType: 'org',
+          scopeId: ORG,
+          grantedBy: U.direccion,
+          reason: 'Bootstrap sintetico local (no aprobacion corporativa)',
+          validFrom,
+        },
+        {
           id: sid('grant', 1),
           principalType: 'user',
           principalId: U.direccion,
