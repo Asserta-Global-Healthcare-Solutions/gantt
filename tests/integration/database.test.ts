@@ -129,6 +129,7 @@ describe('PostgreSQL 17 - migraciones y roles (RNF-11, ST-13)', () => {
       expect(
         (await upgradePool.query('SELECT count(*)::int n FROM drizzle.__drizzle_migrations'))
           .rows[0],
+      ).toEqual({ n: 3 });
       ).toEqual({ n: journal.entries.length + 1 });
     } finally {
       await upgradePool.end();
