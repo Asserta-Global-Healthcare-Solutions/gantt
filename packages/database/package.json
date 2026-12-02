@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Esquema Drizzle, migraciones y semillas (AP-008)",
   "exports": {
+    ".": "./src/index.ts"
     ".": "./src/index.ts",
     "./auth": "./src/auth.ts"
   },

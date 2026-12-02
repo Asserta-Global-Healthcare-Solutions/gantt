@@ -1,5 +1,6 @@
 # AP-008 · PostgreSQL 17, Drizzle y migraciones
 
+Fecha: 2026-12-01. Estado: implementación y validación local entregadas; revisión humana y CI remota pendientes. No se cierra F1 ni se declara listo el producto v1.
 Fecha: 2026-12-01. Estado: implementación validada localmente y en CI de integración; revisión humana pendiente. No se cierra F1 ni se declara listo el producto v1.
 
 Actualización: CI de integración [46639386624](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46639386624) en `8ae1039`, `quality`, `database`, `supply-chain` y `e2e` en success. La revisión humana continúa pendiente.
