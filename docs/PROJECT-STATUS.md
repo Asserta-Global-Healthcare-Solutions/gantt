@@ -1,12 +1,12 @@
 # Estado del proyecto — punto de recuperación
 
-Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de continuar.
+Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de continuar.
 
 ## Estado real y siguiente trabajo
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
-- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `eabb756`; CI [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
-- Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. CI de #8 pendiente de resultado.
+- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `b0750fb`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
+- Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 fusionada](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. PR #8 fusionada por el humano en 0ae6d67; CI de implementación 46679540093 success.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
 - Siguiente: AP-010 (RF-02/RF-32, ST-11), después AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
 
@@ -50,3 +50,7 @@ Actualizado: 2026-12-01. Fuente de recuperación; comprobar siempre Git antes de
 - [Seguimiento AP-007](f0/AP-007-seguimiento-2026-12-01.md): CI 9f9a76f completa verde, licencia recursiva corregida (415 paquetes en integración; antiguo 352 solo raíz), avisos LGPL Linux explícitos sin relajar controles.
 - [Registro de 24 hallazgos](f0/AP-006-registro-auditoria.md), [acta F0](f0/AP-006-acta-gate-f0.md). No cambiar estados sin nueva evidencia. Oracle histórico 117/117 no sustituye pruebas de producto.
 - Omisión histórica de trailer en commit documental AP-008 `0dfe839` registrada sin reescribir historial. Auditor independiente inicial AP-008/AP-016 sí existió; revisión final posterior fue separada del coordinador.
+
+## Incidencia de merges del 2026-12-02
+
+Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 continúa sin commit en su worktree, arreglo E2E aplicado, 188 unitarias y 4 E2E Next exit 0. No integrar main por el agente.
