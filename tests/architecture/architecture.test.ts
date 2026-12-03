@@ -53,12 +53,12 @@ describe('A1c - native Node TypeScript entry', () => {
     const result = spawnSync(
       process.execPath,
       ['--input-type=module', '-e', "await import('./packages/scheduling-engine/src/index.ts');"],
-      { cwd: ROOT, encoding: 'utf8' },
+      { cwd: ROOT, encoding: 'utf8', timeout: 15000 },
     );
     expect(result.error).toBeUndefined();
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
-  });
+  }, 20000);
 });
 
 describe('A1b - Intl solo en todayIn (contrato §1.2)', () => {

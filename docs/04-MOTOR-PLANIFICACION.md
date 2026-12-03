@@ -43,3 +43,6 @@ Para arista `A → B` con lag laboral `L` y duración `d_B`:
 
 
 Implementación AP-018 (2026-12-03): validateProjectInput valida24 reglas previas y obtiene orden Kahn sin resultados parciales. Catálogo25 y validatePlanHorizon separados: HORIZON_EXCEEDED se evaluará sobre posiciones del scheduling AP-019. [Evidencia y límites](f0/AP-018-entrega.md).30 casos dorados de error activados,72 fixtures de fases posteriores siguen omitidos; no se declara completo schedule/rollup/CPM/hash.
+
+
+Base AP-019 (2026-12-03): scheduleForward calcula hojas/hitos, conflictos/avisos y huella SHA256 canónica, fase forward sin rollup/CPM. [Evidencia](f0/AP-019-entrega.md):19 golden completos antes omitidos y28 proyecciones forward explícitas;53 casos futuros siguen omitidos. AP-020 añade grupos y se repite benchmark integrado antes de AP-022; AP-027 añade CPM. AP-019 no se cierra por medir únicamente esta fase.

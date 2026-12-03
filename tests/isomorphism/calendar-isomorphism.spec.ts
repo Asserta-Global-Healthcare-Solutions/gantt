@@ -28,6 +28,8 @@ const MOUNTS: Record<string, string> = {
   '/support/': join(ROOT, 'tests', 'support'),
 };
 
+import { forwardCorpus } from '../support/forward-corpus.ts';
+
 const SEED = 20261130;
 
 const INDEX_HTML = `<!doctype html><meta charset="utf-8"><title>PR-12</title>
@@ -38,6 +40,7 @@ window.__run = (input) => runCalendarSuite(engine, input);
 window.__ready = true;
 import { validationProjection } from '/support/validation-cases.ts';
 window.__validate = inputs => validationProjection(engine,inputs);
+window.__forward = inputs => inputs.map(engine.scheduleForward);
 </script>`;
 
 async function serve(route: Route): Promise<void> {
@@ -138,5 +141,29 @@ test('PR-12 (validacion AP-018): errores y orden identicos Node/Chromium', async
     inputs,
   );
   expect(cases).toHaveLength(30);
+  expect(canonicalJson(actual)).toBe(canonicalJson(expected));
+});
+
+test('PR-12 (forward AP-019): fechas/conflictos/avisos/hash identicos Node y Chromium', async ({
+  page,
+}) => {
+  const dir = join(ROOT, 'docs', 'f0', 'fixtures', 'engine');
+  const inputs = readdirSync(dir)
+    .filter((f) => f.endsWith('.json') && f !== 'schema.json')
+    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as GoldenFile)
+    .filter((g) => g.kind === 'schedule')
+    .flatMap((g) => g.cases.map((kase) => validationInput(g.defaults, kase.input)));
+  inputs.push(...forwardCorpus());
+  const expected = inputs.map(engine.scheduleForward);
+  await page.route(`${ORIGIN}/**`, serve);
+  await page.goto(`${ORIGIN}/`);
+  await page.waitForFunction(
+    () => (globalThis as unknown as { __ready?: boolean }).__ready === true,
+  );
+  const actual = await page.evaluate(
+    (data) => (globalThis as unknown as { __forward: (data: unknown) => unknown }).__forward(data),
+    inputs,
+  );
+  expect(inputs).toHaveLength(185);
   expect(canonicalJson(actual)).toBe(canonicalJson(expected));
 });

@@ -102,3 +102,6 @@ RF-04/RF-05/RF-13/RF-14, RNF-01/06/10/11 → [base AP-014.1](AP-014-entrega.md):
 
 
 AP-018 (2026-12-03), RF-04/05/08/09/10 y RNF-10/11: [validación pura DAG/WBS y evidencia](AP-018-entrega.md).24 reglas previas, catálogo25 y checker posterior de horizonte;30 golden de error activos, propiedades con oráculos independientes y2 pruebas Node/Chromium. El cálculo de fechas, conflictos, rollup/CPM/hash y la persistencia AP-014 siguen en sus tickets; sin cerrar RF completos por esta base.
+
+
+Base AP-019 (2026-12-03), RF-08/09/10, hechos RF-05 y RNF-03/10/11: [forward/conflictos/huella y evidencia](AP-019-entrega.md).681 pruebas/53 fixtures futuros omitidos,3 Node/Chromium, benchmark del pipeline actual; no se cierran motor integrado, rollup/CPM ni persistencia AP-014 por esta base. Gate≤50ms se repite tras AP-020, antes de AP-022.

@@ -370,3 +370,10 @@ describe('AP-018 validation contract', () => {
     expect(() => validatePlanHorizon(r.calendar, [p])).toThrow(ProjectInputError);
   });
 });
+
+it('radix ranks retain Unicode edge units and ready masks span more than1024 leaves', () => {
+  const ids = ['\uffff', '\u0000', '\u0100', '😀', 'a', 'aa'];
+  expect(order(ids.map((id) => task(id)))).toEqual([...ids].sort());
+  const many = Array.from({ length: 4097 }, (_, i) => task(`N${i}`));
+  expect(order(many)).toEqual(many.map((t) => t.id).sort());
+});
