@@ -4,8 +4,10 @@ Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Estado real y siguiente trabajo
 
+- Continuidad actual: AP-013 entregado técnicamente en su worktree y pendiente de revisión; siguiente AP-014/AP-015a. Evidencia y límites en la sección AP-013 de este documento.
+
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
-- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `f929730`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
+- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `ac75a82`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
 - Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 fusionada](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. PR #8 fusionada por el humano en 0ae6d67; CI de implementación 46679540093 success.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
 - AP-010 entregado técnicamente en feat/AP-010-user-administration (worktree ap010), [PR #12 fusionada por el humano](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/12) (base #11 también fusionada); CI main [46832330594](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46832330594) success. [Plan](f0/AP-010-plan.md), [entrega](f0/AP-010-entrega.md). Siguiente AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
@@ -19,11 +21,19 @@ Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Continuidad AP-012 (2026-12-03)
 
-- Completado técnicamente en feat/AP-012-audit-outbox, worktree C:/repositorios/gantt/wt/ap012. [Plan](f0/AP-012-plan.md), [entrega y revisión separada no independiente](f0/AP-012-entrega.md). [PR #14 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14); CI de implementación c4be60b [47059289459](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47059289459) success en quality/supply-chain/database/e2e; revisión humana pendiente. El commit posterior solo registra esta evidencia documental.
+- Completado técnicamente en feat/AP-012-audit-outbox, worktree C:/repositorios/gantt/wt/ap012. [Plan](f0/AP-012-plan.md), [entrega y revisión separada no independiente](f0/AP-012-entrega.md). [PR #14 fusionada por BilalGates](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14); CI de implementación c4be60b [47059289459](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47059289459) success en quality/supply-chain/database/e2e; PR #14 fusionada por BilalGates en ac75a82, confirmado por API en esta sesión; sin merge por el agente.
 - Contrato audit/outbox cerrado, migraciones 0005/0006, historial económico exacto append-only, escritor transaccional usado en administración y lectores server-side con permisos separados. Sin nuevas dependencias, UI ni worker.
 - Lint/typecheck/build exit 0; 360 unitarias/102 fixtures futuros omitidos; 281 seguridad; 250 integración PostgreSQL 17.11; 4 Chromium Next y 13 OIDC/Graph. Audit 0 vulnerabilidades/license 418/install congelado/generate sin drift/SBOM: exit 0. Fallos iniciales y correcciones en entrega.
 - Docker inicialmente detenido y .env ausente; Docker Desktop iniciado y creado contenedor aislado asserta-ap012-verify puerto 55433. Credenciales solo en .env ignorado del worktree. Contenedor anterior 5432 preservado. Tests crean/borran solo sus bases sintéticas aleatorias.
 - Revisión separada del autor, no independiente. P-34/P-35 sin ratificar: no hashchain ni retención/purga automática. AP-011b break-glass sigue bloqueado por cuestión normativa/P-15. Siguiente AP-013 y partes no bloqueadas AP-011b; leer requisitos/ADR y preparar plan.
+
+## Continuidad AP-013 (2026-12-03)
+
+- Entrega técnica en feat/AP-013-projects-memberships, worktree C:/repositorios/gantt/wt/ap013, base oficial ac75a82. [Plan](f0/AP-013-plan.md), [entrega y revisión separada no independiente](f0/AP-013-entrega.md). PR/CI remota y revisión humana pendientes de registrar.
+- API proyectos/membresías, revisión409, visibilidad/equipo solo owner con confirmación, archivo/restauración sin inventar estado, creación owner inicial y calendario compartido. P-27 resuelta expresamente por el usuario: elegir sustituto o null explícito/auditado, guardado atómicamente con tareas, sesiones, membresía y evidencia.
+- Lint/typecheck/build exit0;407 unitarias/102 fixtures futuros omitidos;328 seguridad;274 integración PostgreSQL17.11 (24 AP-013);5 Chromium Next y15 OIDC/Graph/HTTP producto, ejecutados en serie. Audit0 vulnerabilidades/license418/generate sin drift/install congelado/SBOM exit0. Lock solo añade enlace workspace existente web→engine.
+- Revisión corrigió revocación de sesiones y carrera con baja Graph del actor; barreras PostgreSQL observadas y rollback tardío de outbox verificados. Migración0007 amplía solo catálogo seguro de audit, sin cambiar tablas/permisos/historial. Entorno .env ignorado reutiliza PostgreSQL sintético puerto55433, contenedores/volúmenes previos preservados.
+- Calendario y fechas de plan con tareas exigen preview futuro AP-017/AP-021; no cambios silenciosos de derivados. Transferencia añade otro owner sin modificar el rol propio ni permitir retirada de iguales. P-15/P-28 siguen pendientes, sin gates corporativos aprobados. Siguiente AP-014 y AP-015a, revisar sus fuentes y dependencias.
 
 ## Evidencia local AP-010 (2026-12-02)
 

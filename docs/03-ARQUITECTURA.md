@@ -83,6 +83,8 @@ REST JSON versionado bajo `/api/v1` con esquemas Zod `.strict()` y OpenAPI revis
 | `GET\|PATCH /projects/:id/integrations`, `POST /projects/:id/jira/{link,sync}` | Conectores Teams/Jira autorizados |
 | `GET /admin/audit`, `GET /admin/jobs`, `POST /admin/users/:id/revoke-sessions` | Auditoría de seguridad append-only, DLQ y revocación de sesiones |
 
+Contrato AP-013 implementado: `DELETE /projects/:id/members/:userId` exige revisión y elección explícita para responsables (`P-27`); `POST /projects/:id/ownership` transfiere propiedad a otra persona sin modificar el rol propio (`EP-12`, varios owners). [Detalle HTTP y evidencia](f0/AP-013-entrega.md). Cambios de calendario o fechas con impacto de plan permanecen protegidos por el futuro preview/commit, no se recalculan aquí.
+
 ## 6. Integraciones, outbox, import/export y operación (`ADR-006..010`)
 - **Teams Workflows (`ADR-006`):** modo restringido al tenant prioritario (OAuth Entra, sin firma SAS); `Anyone` prohibido sin aceptación expresa IT+Seguridad; PoC Service Principal previa a `AP-046` (`P-22`); cuenta de servicio con co-owners; protección SSRF y Adaptive Card mínima.
 - **Jira Cloud (`ADR-007`):** solo lectura vía OAuth 3LO (`read:jira-work`/`read:issue:jira` + rotación atómica de refresh token); `linkOnly` por defecto, `metadata` solo con audiencia compatible declarada (`D-17`, `P-21`); polling 15 min + purga ante pérdida de acceso.

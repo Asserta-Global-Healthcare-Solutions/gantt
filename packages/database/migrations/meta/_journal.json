@@ -50,6 +50,13 @@
       "when": 1796282362740,
       "tag": "0006_audit_payload_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796284490462,
+      "tag": "0007_project_audit_fields",
+      "breakpoints": true
     }
   ]
 }

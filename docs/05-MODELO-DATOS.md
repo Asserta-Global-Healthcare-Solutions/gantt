@@ -62,3 +62,6 @@ Capabilities cerradas: `platform.admin`, `project.create`, `project.read`, `port
 | Historial funcional (`RF-33`) | solo con `project.read` | solo con `project.read` | propio (costes según `financial.read`) | propio (sin costes) | propio (sin costes) |
 | Auditoría de seguridad (`audit.read`) | con `audit.read` y alcance | con `audit.read` y alcance | no (usa `RF-33`) | no | no |
 | Preferencias propias (`RF-34`) | solo propias | solo propias | solo propias | solo propias | solo propias |
+
+
+Estado AP-013 (2026-12-03): P-27 resuelta por instrucción expresa del usuario: al retirar un responsable se elige sustituto activo con acceso vigente o «sin responsable» explícito. Responsables, revisiones, sesiones, membresía, audit_event y outbox se actualizan atómicamente. No altera esfuerzo ni fechas de tareas. Archivo con archivedAt conserva status; restaurar status=archivado legado exige destino explícito. [Evidencia](f0/AP-013-entrega.md).

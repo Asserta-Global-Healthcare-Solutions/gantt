@@ -1,3 +1,4 @@
+import { sid } from '../../packages/database/src/seeds/synthetic.ts';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 const origin = 'http://localhost:3102';
@@ -144,4 +145,111 @@ test('ST-03: ocho horas absolutas aunque haya actividad continua', async ({ page
   }
   await control(request, { advance: 900000 });
   expect((await page.request.get('/api/v1/me')).status()).toBe(401);
+});
+
+// Product handlers + real repositories behind synthetic OIDC/Graph, not a production bypass.
+test('AP-013: authenticated project lifecycle, membership and revision conflicts over HTTP', async ({
+  page,
+}) => {
+  await login(page);
+  const me = (await (await page.request.get('/api/v1/me')).json()) as { csrfToken: string };
+  const headers = { origin, 'x-asserta-csrf': me.csrfToken };
+  const body = {
+    code: 'HTTP-' + Date.now(),
+    name: 'Proyecto sintetico HTTP',
+    visibility: 'restricted',
+    startDate: '2026-11-30',
+    calendarVersionId: sid('calver', 1),
+  };
+  const created = await page.request.post('/api/v1/projects', { headers, data: body });
+  expect(created.status()).toBe(201);
+  const project = (await created.json()) as { id: string; revision: number };
+  const path = '/api/v1/projects/' + project.id;
+  expect((await page.request.get(path)).status()).toBe(200);
+  expect(
+    (
+      await page.request.patch(path, {
+        headers,
+        data: { expectedRevision: 1, name: 'Proyecto editado' },
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await page.request.patch(path, {
+        headers,
+        data: { expectedRevision: 1, name: 'Revision obsoleta' },
+      })
+    ).status(),
+  ).toBe(409);
+  const member = '00000002-0000-4000-8000-000000000007';
+  expect(
+    (
+      await page.request.put(path + '/members', {
+        headers,
+        data: { expectedRevision: 2, userId: member, role: 'member' },
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await page.request.delete(path + '/members/' + member, {
+        headers,
+        data: { expectedRevision: 3 },
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await page.request.post(path + '/archive', { headers, data: { expectedRevision: 4 } })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await page.request.patch(path, { headers, data: { expectedRevision: 5, name: 'Prohibido' } })
+    ).status(),
+  ).toBe(403);
+  expect(
+    (
+      await page.request.post(path + '/restore', { headers, data: { expectedRevision: 5 } })
+    ).status(),
+  ).toBe(200);
+});
+test('AP-013: HTTP rejects forged actor, owner role and missing CSRF; unknown project404', async ({
+  page,
+}) => {
+  await login(page);
+  const me = (await (await page.request.get('/api/v1/me')).json()) as { csrfToken: string };
+  const headers = { origin, 'x-asserta-csrf': me.csrfToken };
+  const body = {
+    code: 'BAD-' + Date.now(),
+    name: 'Synthetic',
+    visibility: 'restricted',
+    startDate: '2026-11-30',
+    calendarVersionId: sid('calver', 1),
+  };
+  expect((await page.request.post('/api/v1/projects', { data: body })).status()).toBe(403);
+  expect(
+    (
+      await page.request.post('/api/v1/projects', {
+        headers,
+        data: { ...body, createdBy: '00000002-0000-4000-8000-000000000001' },
+      })
+    ).status(),
+  ).toBe(400);
+  expect(
+    (
+      await page.request.put('/api/v1/projects/00000007-0000-4000-8000-000000000001/members', {
+        headers,
+        data: {
+          expectedRevision: 1,
+          userId: '00000002-0000-4000-8000-000000000007',
+          role: 'owner',
+        },
+      })
+    ).status(),
+  ).toBe(400);
+  expect(
+    (await page.request.get('/api/v1/projects/ffffffff-ffff-4fff-8fff-ffffffffffff')).status(),
+  ).toBe(404);
 });

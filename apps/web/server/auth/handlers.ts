@@ -1,3 +1,4 @@
+import type { createProjectService } from '@asserta/database/projects';
 import type { createAdministrationService } from '@asserta/database/auth';
 import { randomUUID } from 'node:crypto';
 import { LoginFlowError, clearLoginCookie } from './login-flow.ts';
@@ -19,6 +20,7 @@ export interface AuthProfile {
   displayName: string;
 }
 export interface AuthRuntime {
+  projects?: (actorId: string, correlationId: string) => ReturnType<typeof createProjectService>;
   administration?: (
     actorId: string,
     correlationId: string,
