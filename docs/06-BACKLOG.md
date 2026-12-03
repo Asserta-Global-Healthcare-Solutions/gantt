@@ -118,3 +118,5 @@ Seguimiento AP-014.1 (2026-12-03): [entrega](f0/AP-014-entrega.md), [plan](f0/AP
 
 
 Seguimiento AP-018 (2026-12-03): [plan](f0/AP-018-plan.md), [entrega](f0/AP-018-entrega.md).24 validaciones previas, catálogo25 y checker posterior de horizonte; Kahn determinista y WBS iterativa.596 unitarias/72 fixtures futuros omitidos,2 isomorfía Node/Chromium. Sin cálculo de fechas/rollup/CPM; AP-019 conecta horizonte sobre sus posiciones. AP-014 sigue abierto hasta persistencia con AP-021.
+
+[PR #17](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/17) de AP-018 abierta para revisión humana; CI de implementación/corrección13d174b [verde](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47087479058). Fallo inicial de carga TypeScript nativa documentado y corregido sin relajar controles; prueba arquitectónica nativa y benchmark verificados.

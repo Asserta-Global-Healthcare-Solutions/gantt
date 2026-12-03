@@ -1,6 +1,6 @@
 # AP-018 — Validación DAG/WBS
 
-2026-12-03. RF-04/05/08/09/10; RNF-10/11. Rama feat/AP-018-dag-validation, worktree C:/repositorios/gantt/wt/ap018. Base main d8c820e: PR16 fusionada externamente, comprobada por API. [Plan revisado](AP-018-plan.md) bajo autorización permanente AGENTS.md. PR/CI remota pendientes de registrar. Revisión humana de merge pendiente; sin merge ni despliegue por el agente.
+2026-12-03. RF-04/05/08/09/10; RNF-10/11. Rama feat/AP-018-dag-validation, worktree C:/repositorios/gantt/wt/ap018. Base main d8c820e: PR16 fusionada externamente, comprobada por API. [Plan revisado](AP-018-plan.md) bajo autorización permanente AGENTS.md. [PR #17](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/17) abierta para revisión humana. CI de implementación/corrección 13d174b [47087479058](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47087479058) success en quality/database/supply-chain/e2e, incluido benchmark nativo. El commit posterior solo registra evidencia; no se atribuye a ese commit la CI anterior. Revisión humana de merge pendiente; sin merge ni despliegue por el agente.
 
 ## Cambio e invariantes
 

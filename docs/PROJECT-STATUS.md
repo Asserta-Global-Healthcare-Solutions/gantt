@@ -4,7 +4,7 @@ Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Estado real y siguiente trabajo
 
-- Continuidad actual: AP-018 validación DAG/WBS en verificación/publicación; AP-014.1 fusionada externamente, AP-014 sigue En curso hasta persistencia con motor. Siguiente AP-019 y AP-017; evidencia en la sección AP-018.
+- Continuidad actual: AP-018 validación DAG/WBS en revisión (PR17, CI de implementación13d174b verde); AP-014.1 fusionada externamente, AP-014 sigue En curso hasta persistencia con motor. Siguiente AP-019 y AP-017; evidencia en la sección AP-018.
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `d8c820e`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
@@ -47,7 +47,7 @@ Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Continuidad AP-018 (2026-12-03)
 
-- Rama feat/AP-018-dag-validation, worktree C:/repositorios/gantt/wt/ap018, base d8c820e. [Plan](f0/AP-018-plan.md), [entrega y revisión separada no independiente](f0/AP-018-entrega.md). PR/CI remota pendientes de registrar. Sin merge ni despliegue por el agente.
+- Rama feat/AP-018-dag-validation, worktree C:/repositorios/gantt/wt/ap018, base d8c820e. [Plan](f0/AP-018-plan.md), [entrega y revisión separada no independiente](f0/AP-018-entrega.md). [PR #17](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/17) abierta para revisión humana. CI de implementación/corrección 13d174b [47087479058](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47087479058) success en quality/database/supply-chain/e2e, incluido benchmark nativo. El commit posterior solo registra evidencia; no se atribuye a ese commit la CI anterior. Sin merge ni despliegue por el agente.
 - Motor puro:24 validaciones previas, catálogo25 códigos y checker de horizonte posterior para AP-019. WBS iterativa; Kahn con prioridad mínima global por ID, incluso tareas manuales/hechos. Todos los errores ordenados, sin orden parcial; precondiciones de esquema explícitas. No depende del dominio ni implementa scheduling paralelo.
 - Regresión596 pasadas/72 fixtures futuros omitidos;30 casos dorados de validación activados sin modificar fixtures.47 unitarias y4 propiedades nuevas, oráculos DFS/barrido/ancestros independientes, hasta1000 nodos y WBS10000. Isomorfía2/2; Node/Chromium idénticos en calendario y231 entradas de validación. Cobertura focalizada y resultados finales en entrega.
 - Sin dependencias, DB, endpoints o UI nuevos. Baseline frozen install/test514/typecheck0; lint/typecheck/build0. Fallos y correcciones reales registrados. Revisión separada del autor, no independiente.
