@@ -1,13 +1,14 @@
 // Runner de casos dorados del motor (AP-004). Lee docs/f0/fixtures/engine/*.json por ruta relativa
 // desde la raiz del repo (sin copias ni enlaces simbolicos) y ejecuta contra el paquete real.
 //
-// AP-016 cubre los casos `kind: "calendar"`. Los `schedule`, `distribution`, `cost` y `baseline`
+// AP-016 cubre calendario; AP-018 errores previos de schedule. Los demas casos
 // dependen de AP-018/019/020 y posteriores: se listan como OMITIDOS (it.skip), nunca como pasados.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as engine from '../../packages/scheduling-engine/src/index.ts';
 import { diffExpected, evaluateCalendarCase } from '../support/calendar-cases.ts';
+import { isPrecalculationError, evaluateValidationCase } from '../support/validation-cases.ts';
 import type { GoldenFile } from '../support/calendar-cases.ts';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -48,6 +49,12 @@ for (const { file, data } of groups) {
         it(`${kase.id} ${kase.title}`, () => {
           const actual = evaluateCalendarCase(engine, data.defaults, kase);
           expect(diffExpected(kase.expected, actual)).toEqual([]);
+        });
+      } else if (isPrecalculationError(data, kase)) {
+        it(`${kase.id} ${kase.title} [validacion previa AP-018]`, () => {
+          expect(
+            diffExpected(kase.expected, evaluateValidationCase(engine, data.defaults, kase)),
+          ).toEqual([]);
         });
       } else {
         it.skip(`${kase.id} ${kase.title} [OMITIDO: depende de ${PENDING_TICKET[data.kind] ?? '?'}]`, () => {});

@@ -1,4 +1,4 @@
-// PR-12 (parcial, calendario): los mismos casos dorados de calendario y un corpus pseudoaleatorio
+// PR-12 (parcial: calendario y validacion): los mismos casos dorados de calendario y un corpus pseudoaleatorio
 // determinista (semilla fija) se ejecutan en Node y en Chromium headless, y los resultados se
 // comparan byte a byte como JSON canonico (AP-004 §11, ADR-003, AT-23).
 //
@@ -14,12 +14,20 @@ import * as engine from '../../packages/scheduling-engine/src/index.ts';
 import { buildCorpus, canonicalJson, runCalendarSuite } from '../support/calendar-cases.ts';
 import type { GoldenFile, IsomorphismInput } from '../support/calendar-cases.ts';
 
+import {
+  isPrecalculationError,
+  validationInput,
+  validationCorpus,
+  validationProjection,
+} from '../support/validation-cases.ts';
+
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const ORIGIN = 'http://engine.test';
 const MOUNTS: Record<string, string> = {
   '/engine/': join(ROOT, 'packages', 'scheduling-engine', 'src'),
   '/support/': join(ROOT, 'tests', 'support'),
 };
+
 const SEED = 20261130;
 
 const INDEX_HTML = `<!doctype html><meta charset="utf-8"><title>PR-12</title>
@@ -28,6 +36,8 @@ import * as engine from '/engine/index.ts';
 import { runCalendarSuite } from '/support/calendar-cases.ts';
 window.__run = (input) => runCalendarSuite(engine, input);
 window.__ready = true;
+import { validationProjection } from '/support/validation-cases.ts';
+window.__validate = inputs => validationProjection(engine,inputs);
 </script>`;
 
 async function serve(route: Route): Promise<void> {
@@ -103,4 +113,30 @@ test('PR-12 (calendario): Node y Chromium dan resultados identicos byte a byte',
     type: 'evidencia',
     description: `${nodeJson.length} bytes canonicos identicos; ${input.corpus.calendars.length} calendarios, ${queries} consultas B/Bend/dateOf, ${input.corpus.today.length} consultas todayIn; Node ${process.version}; ${await page.evaluate(() => navigator.userAgent)}`,
   });
+});
+
+test('PR-12 (validacion AP-018): errores y orden identicos Node/Chromium', async ({ page }) => {
+  const dir = join(ROOT, 'docs', 'f0', 'fixtures', 'engine');
+  const golden = readdirSync(dir)
+    .filter((f) => f.endsWith('.json') && f !== 'schema.json')
+    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as GoldenFile);
+  const cases = golden.flatMap((file) =>
+    file.cases
+      .filter((kase) => isPrecalculationError(file, kase))
+      .map((kase) => validationInput(file.defaults, kase.input)),
+  );
+  const inputs = [...cases, ...validationCorpus()];
+  const expected = validationProjection(engine, inputs);
+  await page.route(`${ORIGIN}/**`, serve);
+  await page.goto(`${ORIGIN}/`);
+  await page.waitForFunction(
+    () => (globalThis as unknown as { __ready?: boolean }).__ready === true,
+  );
+  const actual = await page.evaluate(
+    (data) =>
+      (globalThis as unknown as { __validate: (data: unknown) => unknown }).__validate(data),
+    inputs,
+  );
+  expect(cases).toHaveLength(30);
+  expect(canonicalJson(actual)).toBe(canonicalJson(expected));
 });
