@@ -12,3 +12,5 @@ export type {
 } from '@asserta/contracts';
 
 export { projectOperationDecision } from './projects.ts';
+
+export { taskFieldsDecision } from './tasks.ts';

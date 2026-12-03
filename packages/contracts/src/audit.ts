@@ -3,6 +3,8 @@ export const AUDIT_FIELD_KINDS = Object.freeze({
   name: 'metadata',
   code: 'metadata',
   archivedAt: 'metadata',
+  sortKey: 'metadata',
+  collaboratorIds: 'metadata',
   description: 'metadata',
   'comment.body': 'metadata',
   reason: 'metadata',

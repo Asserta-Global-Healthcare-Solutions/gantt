@@ -44,7 +44,7 @@ La aplicación es interna single-tenant sobre Microsoft Entra ID. Requiere evita
 | `P-32`, `P-33`, `P-37` (8 h/30 min/15 min, Graph `User.Read.All`, política caída Graph) | Seguridad + IT | Parámetros y consentimiento Graph | `AP-009` |
 | `P-13` (`portfolio.read` sobre proyectos restringidos) | Dirección + Seguridad | Visibilidad agregada cartera | `AP-011b`, `AP-034` |
 | `P-15` (aprobadores y plazos break-glass) | Seguridad | Flujo de acceso excepcional | `AP-011b` |
-| `P-27` / `P-28` (baja de responsable / permisos de colaborador) | Producto | Reglas finas de edición | `AP-011a`, `AP-013`, `AP-014` |
+| ~~`P-27` / `P-28`~~ | Instrucciones expresas del usuario 2026-12-03, sin firma atribuida a Producto | P-27 sustituto o sin responsable explícito/auditado; P-28 miembros responsables/colaboradores solo estado/progreso, sin fechas/dependencias/estimado; horas propias según RF-20 | P-27 verificada AP-013; P-28 base AP-014.1, cierre de AP-014 pendiente del motor |
 
 ## 5. Pruebas obligatorias
 `ST-01..ST-09`, `ST-11`, `ST-23`, `AT-01`, `AT-15`, `AT-21`, `AT-24` (matriz positiva y negativa de IDOR, tenant ajeno, autoasignación en servicio y BD, break-glass, revocación tardía de SSE/jobs/descargas y aislamiento de preferencias).

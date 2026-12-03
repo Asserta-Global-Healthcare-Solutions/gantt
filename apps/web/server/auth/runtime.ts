@@ -1,3 +1,5 @@
+import { createTasks } from '../tasks/service.ts';
+import { createTaskHandlers } from '../tasks/handlers.ts';
 import { createProjectHandlers } from '../projects/handlers.ts';
 import { createProjects } from '../projects/service.ts';
 import { orgAdministratorIds } from '@asserta/authorization';
@@ -85,6 +87,8 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
           clock,
         );
       return {
+        tasks: (actorId, correlationId) =>
+          createTasks(db, { orgId: organization.id, actorId, correlationId }, clock),
         projects: (actorId, correlationId) =>
           createProjects(db, { orgId: organization.id, actorId, correlationId }, clock),
         administration: (actorId, correlationId) =>
@@ -136,3 +140,5 @@ export const authHandlers = createAuthHandlers(resolveRuntime);
 export const administrationHandlers = createAdministrationHandlers(resolveRuntime);
 
 export const projectHandlers = createProjectHandlers(resolveRuntime);
+
+export const taskHandlers = createTaskHandlers(resolveRuntime);

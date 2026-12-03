@@ -221,9 +221,15 @@ importers:
       '@asserta/authorization':
         specifier: workspace:*
         version: link:../../packages/authorization
+      '@asserta/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@asserta/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@asserta/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@asserta/scheduling-engine':
         specifier: workspace:*
         version: link:../../packages/scheduling-engine
@@ -298,7 +304,14 @@ importers:
         specifier: 0.31.11
         version: 0.31.11
 
-  packages/domain: {}
+  packages/domain:
+    dependencies:
+      '@asserta/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@asserta/scheduling-engine':
+        specifier: workspace:*
+        version: link:../scheduling-engine
 
   packages/gantt-adapter: {}
 

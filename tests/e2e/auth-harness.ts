@@ -1,3 +1,5 @@
+import { createTasks } from '../../apps/web/server/tasks/service.ts';
+import { createTaskHandlers } from '../../apps/web/server/tasks/handlers.ts';
 import { createProjects } from '../../apps/web/server/projects/service.ts';
 import { createProjectHandlers } from '../../apps/web/server/projects/handlers.ts';
 // SOLO pruebas: servidor OIDC/Graph sintetico + handlers de producto + PostgreSQL 17 temporal.
@@ -261,6 +263,7 @@ const check = (id: string, created: number, force: boolean, correlationId: strin
     },
   ).check(id, created, force);
 const runtime: AuthRuntime = {
+  tasks: (actorId, correlationId) => createTasks(db, { orgId, actorId, correlationId }, () => now),
   projects: (actorId, correlationId) =>
     createProjects(db, { orgId, actorId, correlationId }, () => now),
   appOrigin,
@@ -283,6 +286,7 @@ const runtime: AuthRuntime = {
 };
 const handlers = createAuthHandlers(async () => runtime);
 const projects = createProjectHandlers(async () => runtime);
+const tasks = createTaskHandlers(async () => runtime);
 const application = createServer(async (req, res) => {
   try {
     const path = new URL(req.url ?? '/', appOrigin).pathname;
@@ -347,7 +351,14 @@ const application = createServer(async (req, res) => {
     else if (path === '/api/v1/me') response = await handlers.me(request);
     else if (path === '/api/v1/projects')
       response = await projects.handle(request, req.method === 'POST' ? 'create' : 'list');
-    else if (path.startsWith('/api/v1/projects/')) {
+    else if (/^\/api\/v1\/projects\/[^/]+\/tasks(?:\/[^/]+(?:\/move)?)?$/.test(path)) {
+      const parts = path.split('/').slice(4),
+        projectId = parts[0],
+        taskId = parts[2];
+      const operation =
+        parts[3] === 'move' ? 'move' : taskId ? (req.method === 'PATCH' ? 'patch' : 'get') : 'list';
+      response = await tasks.handle(request, operation, projectId, taskId);
+    } else if (path.startsWith('/api/v1/projects/')) {
       const parts = path.split('/').slice(4),
         id = parts[0],
         tail = parts[1];
