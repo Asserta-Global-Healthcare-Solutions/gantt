@@ -1,6 +1,6 @@
 # AP-013 — Proyectos, visibilidad y membresías
 
-2026-12-03. RF-03/RF-13/RF-14; RNF-01/RNF-06/RNF-11; ST-01/04/06/11/13 en la superficie de proyectos. Rama feat/AP-013-projects-memberships, worktree C:/repositorios/gantt/wt/ap013. Base main ac75a82: PR #14 fusionada por BilalGates (API GitHub verificada). Plan revisado bajo autorización permanente de AGENTS.md. PR/CI remota y revisión humana pendientes de registrar. Sin merge ni despliegue por el agente.
+2026-12-03. RF-03/RF-13/RF-14; RNF-01/RNF-06/RNF-11; ST-01/04/06/11/13 en la superficie de proyectos. Rama feat/AP-013-projects-memberships, worktree C:/repositorios/gantt/wt/ap013. Base main ac75a82: PR #14 fusionada por BilalGates (API GitHub verificada). Plan revisado bajo autorización permanente de AGENTS.md. [PR #15 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/15); CI de implementación d24ab0f [47066209693](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47066209693) success en quality/supply-chain/database/e2e; revisión humana pendiente. El commit posterior registra solo esta evidencia documental. Sin merge ni despliegue por el agente.
 
 Archivos principales: [contratos](../../packages/contracts/src/projects.ts), [política](../../packages/authorization/src/projects.ts), [servicio DB](../../packages/database/src/queries/projects.ts), [handlers](../../apps/web/server/projects/handlers.ts), [composición](../../apps/web/server/projects/service.ts), rutas bajo apps/web/app/api/v1/projects y [pruebas PostgreSQL](../../tests/integration/projects.test.ts).
 
@@ -64,3 +64,5 @@ Bloqueo de organización deliberadamente conservador: serializa mutadores de la 
 No implementa creación/edición general WBS AP-014, preview AP-017/AP-021, grants/equipos con segundo aprobador o break-glass AP-011b, ni todo ST-04/ST-06 de esas superficies. P-15/P-28 y demás decisiones pendientes no se aprueban por este ticket. Sin declaración ENS, tenant ni datos corporativos reales.
 
 Rollback de código preserva datos, auditoría e historial. La función0007 amplía campos seguros y puede conservarse al volver al código anterior; no se proponen down destructivo, borrado de historia o reactivación de sesiones revocadas. Siguiente AP-014 y AP-015a, leyendo sus dependencias y decisiones pendientes antes de implementar.
+
+CI remota de implementación verificada por API: quality, supply-chain (incluido secret scan), database y e2e success en el commit d24ab0f. No implica aprobación humana ni cumplimiento ENS.
