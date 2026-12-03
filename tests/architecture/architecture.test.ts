@@ -48,6 +48,19 @@ describe('A1 - motor puro (ADR-003)', () => {
   });
 });
 
+describe('A1c - native Node TypeScript entry', () => {
+  it('public engine entry loads without transpilation (performance/runtime compatibility)', () => {
+    const result = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', "await import('./packages/scheduling-engine/src/index.ts');"],
+      { cwd: ROOT, encoding: 'utf8' },
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+  });
+});
+
 describe('A1b - Intl solo en todayIn (contrato §1.2)', () => {
   it('ningun fichero del motor usa Intl salvo calendar/today.ts', () => {
     const files = walk(join(ROOT, 'packages', 'scheduling-engine', 'src')).filter(

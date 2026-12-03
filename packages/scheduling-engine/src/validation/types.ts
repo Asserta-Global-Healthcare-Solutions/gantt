@@ -77,8 +77,10 @@ export type ProjectValidationResult =
 /** Schema precondition, not an extra semantic ValidationError code. Never includes input values. */
 export class ProjectInputError extends Error {
   readonly code = 'INVALID_PROJECT_INPUT';
-  constructor(readonly field: string) {
+  readonly field: string;
+  constructor(field: string) {
     super(`Invalid project input: ${field}`);
     this.name = 'ProjectInputError';
+    this.field = field;
   }
 }
