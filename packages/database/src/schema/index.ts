@@ -8,3 +8,4 @@ export * from './audit-outbox.ts';
 export * from './preferences.ts';
 export * from './auth-login-attempt.ts';
 export * from './auth-directory-state.ts';
+export * from './economic-history.ts';

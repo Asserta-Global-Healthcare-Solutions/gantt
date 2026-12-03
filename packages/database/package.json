@@ -6,7 +6,8 @@
   "description": "Esquema Drizzle, migraciones y semillas (AP-008)",
   "exports": {
     ".": "./src/index.ts",
-    "./auth": "./src/auth.ts"
+    "./auth": "./src/auth.ts",
+    "./audit": "./src/audit.ts"
   },
   "dependencies": {
     "@asserta/contracts": "workspace:*",

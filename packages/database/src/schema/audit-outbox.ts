@@ -43,6 +43,7 @@ export const auditEvent = pgTable(
   (t) => [
     index('audit_event_target_idx').on(t.projectId, t.targetType, t.targetId, t.occurredAt),
     index('audit_event_org_time_idx').on(t.orgId, t.occurredAt),
+    check('audit_event_diff_safe', sql`public.asserta_valid_audit_diff("diff")`),
     check('audit_event_outcome', oneOf('outcome', AUDIT_OUTCOMES)),
     check('audit_event_actor_type', oneOf('actor_type', ACTOR_TYPES)),
     check(
@@ -79,6 +80,7 @@ export const outboxEvent = pgTable(
     index('outbox_event_pending_idx')
       .on(t.availableAt)
       .where(sql`"status" = 'pending'`),
+    check('outbox_event_payload_safe', sql`public.asserta_valid_outbox_payload("payload")`),
     check('outbox_event_status', oneOf('status', OUTBOX_STATUSES)),
     check('outbox_event_attempts', sql`"attempts" >= 0`),
   ],
