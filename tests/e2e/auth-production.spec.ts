@@ -36,6 +36,8 @@ test('AP-013: production project routes cannot authenticate spoofed identity wit
     '/api/v1/projects',
     '/api/v1/projects/11111111-1111-4111-8111-111111111111',
     '/api/v1/projects/11111111-1111-4111-8111-111111111111/members',
+    '/api/v1/projects/11111111-1111-4111-8111-111111111111/tasks',
+    '/api/v1/projects/11111111-1111-4111-8111-111111111111/tasks/22222222-2222-4222-8222-222222222222',
   ]) {
     const response = await request.get(path, {
       headers: { 'x-user-id': '11111111-1111-4111-8111-111111111111', 'x-role': 'owner' },

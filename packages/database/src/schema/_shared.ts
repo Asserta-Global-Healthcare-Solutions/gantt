@@ -22,10 +22,7 @@ export const MEMBER_ORIGINS = [
 ] as const;
 export const APPROVAL_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export const REQUEST_STATUSES = ['pending', 'approved', 'denied', 'cancelled', 'expired'] as const;
-export const TASK_KINDS = ['group', 'task', 'milestone'] as const;
-export const TASK_STATUSES = ['pendiente', 'en_curso', 'bloqueada', 'completada'] as const;
-export const TASK_PRIORITIES = ['baja', 'normal', 'alta', 'urgente'] as const;
-export const SCHEDULE_MODES = ['auto', 'manual'] as const;
+export { TASK_KINDS, TASK_STATUSES, TASK_PRIORITIES, SCHEDULE_MODES } from '@asserta/contracts';
 export const DEPENDENCY_TYPES = ['FS', 'SS', 'FF', 'SF'] as const;
 export const CONFLICT_KINDS = ['MANUAL', 'FACT'] as const;
 export const AUDIT_OUTCOMES = ['ALLOW', 'DENY', 'ERROR'] as const;

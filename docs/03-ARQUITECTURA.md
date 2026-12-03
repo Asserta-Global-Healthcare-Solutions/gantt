@@ -85,6 +85,8 @@ REST JSON versionado bajo `/api/v1` con esquemas Zod `.strict()` y OpenAPI revis
 
 Contrato AP-013 implementado: `DELETE /projects/:id/members/:userId` exige revisión y elección explícita para responsables (`P-27`); `POST /projects/:id/ownership` transfiere propiedad a otra persona sin modificar el rol propio (`EP-12`, varios owners). [Detalle HTTP y evidencia](f0/AP-013-entrega.md). Cambios de calendario o fechas con impacto de plan permanecen protegidos por el futuro preview/commit, no se recalculan aquí.
 
+Contrato AP-014.1 implementado: `GET /projects/:id/tasks`, `GET|PATCH /projects/:id/tasks/:taskId` y `POST /projects/:id/tasks/:taskId/move`; revisión de proyecto explícita, campos cerrados y persistencia solo sin impacto. Operaciones WBS puras alimentan la validación/motor posterior. [Contrato y guardas](f0/AP-014-entrega.md). No se declara completo AP-014 ni se añade motor paralelo/borrador persistente.
+
 ## 6. Integraciones, outbox, import/export y operación (`ADR-006..010`)
 - **Teams Workflows (`ADR-006`):** modo restringido al tenant prioritario (OAuth Entra, sin firma SAS); `Anyone` prohibido sin aceptación expresa IT+Seguridad; PoC Service Principal previa a `AP-046` (`P-22`); cuenta de servicio con co-owners; protección SSRF y Adaptive Card mínima.
 - **Jira Cloud (`ADR-007`):** solo lectura vía OAuth 3LO (`read:jira-work`/`read:issue:jira` + rotación atómica de refresh token); `linkOnly` por defecto, `metadata` solo con audiencia compatible declarada (`D-17`, `P-21`); polling 15 min + purga ante pérdida de acceso.

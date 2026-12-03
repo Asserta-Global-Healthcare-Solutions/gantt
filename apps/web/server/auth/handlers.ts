@@ -1,3 +1,4 @@
+import type { createTaskService } from '@asserta/database/tasks';
 import type { createProjectService } from '@asserta/database/projects';
 import type { createAdministrationService } from '@asserta/database/auth';
 import { randomUUID } from 'node:crypto';
@@ -20,6 +21,7 @@ export interface AuthProfile {
   displayName: string;
 }
 export interface AuthRuntime {
+  tasks?: (actorId: string, correlationId: string) => ReturnType<typeof createTaskService>;
   projects?: (actorId: string, correlationId: string) => ReturnType<typeof createProjectService>;
   administration?: (
     actorId: string,

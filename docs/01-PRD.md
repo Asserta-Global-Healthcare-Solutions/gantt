@@ -20,7 +20,7 @@ Indicadores propuestos para piloto (medir base antes de fijar objetivos definiti
 | Administrador IT (`platform.admin`) | Identidades, equipos, calendarios, conectores, operación | **No adquiere acceso a contenido o costes de proyectos**; prohibida autoasignación (`ADR-004`) |
 | Dirección | Cartera, riesgos, costes aprobados | Acceso a cartera (`portfolio.read`) y campos económicos (`financial.read`) solo por concesión explícita con alcance (`P-13`) |
 | Jefe de proyecto | Planificar, asignar, aprobar baselines y gestionar miembros | Solo proyectos autorizados; no eleva privilegios globales ni concede capabilities que no posee |
-| Miembro | Consultar plan, actualizar sus tareas, comentar y registrar horas | No altera dependencias, presupuesto ni permisos sin concesión; permisos de colaborador según `P-28` |
+| Miembro | Consultar plan, actualizar sus tareas, comentar y registrar horas | No altera dependencias, presupuesto ni permisos sin concesión; colaboradores miembros editan estado/progreso sin fechas, dependencias ni estimado (`P-28`, instrucción del usuario 2026-12-03) |
 | Lector | Consultar plan autorizado | Sin modificaciones; exportación solo con `project.export` |
 | Responsable de recursos | Capacidad y asignación transversal | No ve nombres ni contenido de proyectos restringidos sin acceso; datos mínimos de ocupación |
 

@@ -13,7 +13,7 @@ Ninguna de estas decisiones corporativas está aprobada. **El criterio único de
 | P-16 | ¿El piloto incluye CPM y líneas base (P1)? | No; se implementan en F2 pero no son criterio del piloto | Producto | AP-035 |
 | P-23 | Kanban o cambio de estado que registra hechos con impacto: confirmar con diálogo de impacto | Sí (CH-03) | Producto | AP-025 |
 | ~~P-27~~ | **Resuelta por instrucción expresa del usuario en sesión 2026-12-03:** al retirar membresía se permite elegir otro responsable o «sin responsable» | Elección explícita obligatoria y auditada en la misma transacción; sustituto activo con acceso vigente | Decisión funcional recibida en esta sesión; sin atribuir firma a Producto | AP-013 (implementar y verificar) |
-| P-28 | Qué puede editar un colaborador (estado, progreso, horas) | Estado y progreso sí; fechas y dependencias no | Producto | AP-011a, AP-014 |
+| ~~P-28~~ | **Resuelta por instrucción expresa del usuario en sesión 2026-12-03:** editar estado y progreso; sin fechas, dependencias ni esfuerzo estimado; horas propias según RF-20 | Requiere acceso vigente y rol miembro sobre su tarea responsable/colaboradora; lector sigue solo lectura; coherencia del motor y preview conservados | Instrucción recibida en esta sesión; sin firma atribuida a Producto | AP-014 (implementar y verificar) |
 
 ## 2. Finanzas y recursos
 

@@ -56,7 +56,7 @@ Capabilities cerradas: `platform.admin`, `project.create`, `project.read`, `port
 | Leer contenido de proyecto | **no por defecto** (requiere membresía/break-glass) | solo con `project.read` | propio | propio | propio |
 | Leer agregados de cartera | no por defecto | con `portfolio.read` (`P-13`) | proyectos propios | proyectos propios | proyectos propios |
 | Editar plan, baselines, plantilla, miembros | no (salvo membresía) | no (salvo membresía) | sí | no | no |
-| Editar estado/progreso | no | no | sí | tareas asignadas (`P-28`) | no |
+| Editar estado/progreso | no | no | sí | miembro responsable/colaborador (P-28 resuelta 2026-12-03; sin fechas/dependencias/estimado) | no |
 | Registrar horas / Aprobar horas | no | no / con `time.approve` | propias / con `time.approve` | propias / no | no / no |
 | Ver / editar costes | **no por defecto** | con `financial.read/write` | con `financial.read/write` | no | no |
 | Historial funcional (`RF-33`) | solo con `project.read` | solo con `project.read` | propio (costes según `financial.read`) | propio (sin costes) | propio (sin costes) |
@@ -65,3 +65,6 @@ Capabilities cerradas: `platform.admin`, `project.create`, `project.read`, `port
 
 
 Estado AP-013 (2026-12-03): P-27 resuelta por instrucción expresa del usuario: al retirar un responsable se elige sustituto activo con acceso vigente o «sin responsable» explícito. Responsables, revisiones, sesiones, membresía, audit_event y outbox se actualizan atómicamente. No altera esfuerzo ni fechas de tareas. Archivo con archivedAt conserva status; restaurar status=archivado legado exige destino explícito. [Evidencia](f0/AP-013-entrega.md).
+
+
+Estado AP-014.1 (2026-12-03): los enums de tareas tienen fuente única en contracts; no cambian valores ni columnas. La API no acepta computedStart/end, actor, permisos o sortKey. Una relación responsable/colaborador requiere acceso vigente y no implica esfuerzo ni project.read. Si cambia la edición efectiva de un miembro se revocan sus sesiones. Mutaciones sin impacto arrastran conflictos vigentes a la revisión nueva mediante INSERT SELECT, conservando históricos y precisión del reconocimiento. [Evidencia y límites](f0/AP-014-entrega.md).

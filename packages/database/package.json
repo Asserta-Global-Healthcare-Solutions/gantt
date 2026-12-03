@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./auth": "./src/auth.ts",
     "./audit": "./src/audit.ts",
-    "./projects": "./src/projects.ts"
+    "./projects": "./src/projects.ts",
+    "./tasks": "./src/tasks.ts"
   },
   "dependencies": {
     "@asserta/contracts": "workspace:*",

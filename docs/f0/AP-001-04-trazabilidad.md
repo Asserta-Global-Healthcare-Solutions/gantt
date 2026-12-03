@@ -94,3 +94,8 @@ RF-14/RNF-09/RNF-11 y ST-13 → [entrega AP-012](AP-012-entrega.md): diff sin va
 ## Evidencia de implementación AP-013 (2026-12-03)
 
 RF-03/RF-13/RF-14, RNF-01/RNF-06/RNF-11 → [entrega AP-013](AP-013-entrega.md): CRUD/archivo/restauración, roles sin escalada ni autoasignación, revisión409, P-27 explícito atómico y revocación de sesiones.274 PostgreSQL,407 unitarias,328 seguridad,20 E2E; ST-04/ST-06 solo parte project_member, no grants/team/break-glass futuros. P-27 resuelta por el usuario; P-15/P-28 conservadas pendientes.
+
+
+## Evidencia parcial AP-014.1 (2026-12-03)
+
+RF-04/RF-05/RF-13/RF-14, RNF-01/06/10/11 → [base AP-014.1](AP-014-entrega.md): WBS puro, orden, metadatos, P-28 y revisiones con conflictos preservados.514 unitarias (102 fixtures futuros omitidos),435 seguridad,292 PostgreSQL,22 E2E. RF-04/RF-05 no se declaran completos: persistencia con motor pendiente AP-018..021; AP-014 En curso. No se atribuye validación25/global/DAG o benchmark motor a estas pruebas de dominio.

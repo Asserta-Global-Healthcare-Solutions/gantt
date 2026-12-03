@@ -253,3 +253,70 @@ test('AP-013: HTTP rejects forged actor, owner role and missing CSRF; unknown pr
     (await page.request.get('/api/v1/projects/ffffffff-ffff-4fff-8fff-ffffffffffff')).status(),
   ).toBe(404);
 });
+
+test('AP-014.1: task metadata HTTP preserves facts/effort and gates group impact behind preview', async ({
+  page,
+}) => {
+  await login(page);
+  const me = (await (await page.request.get('/api/v1/me')).json()) as { csrfToken: string },
+    headers = { origin, 'x-asserta-csrf': me.csrfToken };
+  const project = sid('project', 1),
+    task = sid('task', 3),
+    path = '/api/v1/projects/' + project + '/tasks/' + task;
+  const before = (await (await page.request.get(path)).json()) as {
+    revision: number;
+    task: { computedStart: string; computedEndExclusive: string; estimatedEffortMinutes: number };
+  };
+  const updated = await page.request.patch(path, {
+    headers,
+    data: { expectedRevision: before.revision, name: 'Task metadata HTTP' },
+  });
+  expect(updated.status()).toBe(200);
+  const result = (await updated.json()) as { revision: number };
+  const after = (await (await page.request.get(path)).json()) as typeof before;
+  expect(after.task.computedStart).toBe(before.task.computedStart);
+  expect(after.task.computedEndExclusive).toBe(before.task.computedEndExclusive);
+  expect(after.task.estimatedEffortMinutes).toBe(before.task.estimatedEffortMinutes);
+  expect(
+    (
+      await page.request.patch(path, {
+        headers,
+        data: { expectedRevision: before.revision, name: 'Stale' },
+      })
+    ).status(),
+  ).toBe(409);
+  const impact = await page.request.patch(path, {
+    headers,
+    data: { expectedRevision: result.revision, progress: 55 },
+  });
+  expect(impact.status()).toBe(422);
+  expect(await impact.json()).toMatchObject({ code: 'PLAN_PREVIEW_REQUIRED' });
+  expect(
+    (
+      await page.request.patch(path, {
+        headers,
+        data: { expectedRevision: result.revision, computedStart: '2026-01-01' },
+      })
+    ).status(),
+  ).toBe(400);
+});
+test('AP-014.1: same-parent reorder over HTTP keeps IDs and WBS links', async ({ page }) => {
+  await login(page);
+  const me = (await (await page.request.get('/api/v1/me')).json()) as { csrfToken: string },
+    headers = { origin, 'x-asserta-csrf': me.csrfToken };
+  const path = '/api/v1/projects/' + sid('project', 1) + '/tasks',
+    before = (await (await page.request.get(path)).json()) as {
+      revision: number;
+      tasks: { id: string; parentId: string | null }[];
+    };
+  const moved = await page.request.post(path + '/' + sid('task', 5) + '/move', {
+    headers,
+    data: { expectedRevision: before.revision, parentId: null, beforeId: sid('task', 1) },
+  });
+  expect(moved.status()).toBe(200);
+  const after = (await (await page.request.get(path)).json()) as typeof before;
+  expect(after.tasks[0]?.id).toBe(sid('task', 5));
+  expect((await (await page.request.get(path)).json()).conflicts).toHaveLength(1);
+  expect(after.tasks.map((t) => t.id).sort()).toEqual(before.tasks.map((t) => t.id).sort());
+  expect(after.tasks.find((t) => t.id === sid('task', 3))?.parentId).toBe(sid('task', 1));
+});

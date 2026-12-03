@@ -60,3 +60,6 @@ Cada fila define la obligación y el criterio mínimo de aceptación. **P0** = p
 | RNF-12 | Cadena suministro | Lockfile congelado, versiones fijadas, regla madurez ≥ 14 días salvo CVE, SBOM CycloneDX, SCA, auditoría de licencias directas y transitivas (incl. tratamiento LGPL `@img/sharp`), secret scanning y GitHub Actions por SHA (`AP-007`) |
 | RNF-13 | Operación ENS | Hipótesis categoría MEDIA (`P-05`), matriz RD 311/2022 Anexo II + OWASP ASVS 5.0.0 L2 (`AP-005 03`), evidencias de acceso, auditoría, cambios, restauración e incidentes; **sin declarar cumplimiento ni certificación** |
 | RNF-14 | Integraciones | Timeout, retry exponencial con jitter y `Retry-After`, dedupe, límites, DLQ y desconexión limpia; fallo externo nunca bloquea el plan (`AT-13`, `AT-14`) |
+
+
+Estado de implementación AP-014 (2026-12-03): [base AP-014.1](f0/AP-014-entrega.md) entrega contratos/WBS puro y metadatos/orden sin impacto, con P-28 resuelta por instrucción expresa del usuario. RF-04/RF-05 conservan todos sus criterios y AP-014 sigue abierto: persistencia con fechas/hechos/rollup exige AP-018..021. No hay borrador persistente ni fechas calculadas ficticias.

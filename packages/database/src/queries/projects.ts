@@ -1,3 +1,4 @@
+import { carryProjectConflicts } from './revision-conflicts.ts';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type {
   AuthorizationSnapshot,
@@ -219,6 +220,7 @@ export function createProjectService(
         .returning()
     )[0];
     if (!next) fail(409, 'REVISION_CONFLICT');
+    await carryProjectConflicts(tx, row.id, row.revision, next.revision);
     return next;
   }
   const read = <T>(fn: (tx: Tx, s: AuthorizationSnapshot) => Promise<T>) =>
@@ -354,6 +356,7 @@ export function createProjectService(
               before: row[field as keyof ProjectRow],
               after: next[field as keyof ProjectRow],
             }));
+          await carryProjectConflicts(tx, id, row.revision, updated.revision);
           await event(tx, updated, 'project.updated', diff);
           return view(updated);
         }),
@@ -381,6 +384,7 @@ export function createProjectService(
               .where(eq(project.id, id))
               .returning()
           )[0]!;
+          await carryProjectConflicts(tx, id, row.revision, updated.revision);
           await event(tx, updated, archived ? 'project.archived' : 'project.restored', [
             { field: 'archivedAt' },
             { field: 'status', before: row.status, after: updated.status },
