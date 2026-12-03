@@ -1,6 +1,6 @@
 # AP-012 — Entrega técnica y revisión
 
-2026-12-03. RF-14, RNF-09/RNF-11; ST-13; ADR-008/010. Rama feat/AP-012-audit-outbox, worktree ap012. Plan revisado bajo autorización permanente de AGENTS.md. Revisión humana y CI remota pendientes; sin merge a main ni despliegue.
+2026-12-03. RF-14, RNF-09/RNF-11; ST-13; ADR-008/010. Rama feat/AP-012-audit-outbox, worktree ap012. Plan revisado bajo autorización permanente de AGENTS.md. [PR #14 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14). Revisión humana y CI remota pendientes; sin merge a main ni despliegue.
 
 ## Cambio e invariantes
 
