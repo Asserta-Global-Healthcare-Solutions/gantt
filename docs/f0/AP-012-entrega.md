@@ -1,6 +1,6 @@
 # AP-012 — Entrega técnica y revisión
 
-2026-12-03. RF-14, RNF-09/RNF-11; ST-13; ADR-008/010. Rama feat/AP-012-audit-outbox, worktree ap012. Plan revisado bajo autorización permanente de AGENTS.md. [PR #14 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14). Revisión humana y CI remota pendientes; sin merge a main ni despliegue.
+2026-12-03. RF-14, RNF-09/RNF-11; ST-13; ADR-008/010. Rama feat/AP-012-audit-outbox, worktree ap012. Plan revisado bajo autorización permanente de AGENTS.md. [PR #14 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14). CI de implementación c4be60b [47059289459](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47059289459) success en los cuatro jobs; revisión humana pendiente; sin merge a main ni despliegue.
 
 ## Cambio e invariantes
 
@@ -36,7 +36,7 @@ Intentos iniciales fallidos conservados en la evidencia de sesión: integración
 
 Revisión separada del autor, **no independiente**: control de permisos, datos económicos, dependencia database→contracts, transacciones, errores, migraciones y diff. Correcciones verificadas: auditor dedicado no requiere project.read; fallo outbox ocurre al INSERT y no antes; correspondencia económica obligatoria; cruce de tarea rechazado. No se afirma carrera de revocación con barrera ni revisión independiente.
 
-El escritor es una primitiva interna, no autoriza mutaciones: cada servicio debe revalidar y bloquear recursos en su propia transacción. Job conserva identidad pero su reautorización al ejecutar corresponde a AP-031. No expone nuevos endpoints o UI; sin capturas. No completa observabilidad AP-050 ni toda ST-01..23. Secret scan remoto pendiente; binario gitleaks local no disponible. Revisión humana pendiente.
+El escritor es una primitiva interna, no autoriza mutaciones: cada servicio debe revalidar y bloquear recursos en su propia transacción. Job conserva identidad pero su reautorización al ejecutar corresponde a AP-031. No expone nuevos endpoints o UI; sin capturas. No completa observabilidad AP-050 ni toda ST-01..23. Secret scan remoto verificado por supply-chain en la CI citada; binario gitleaks local no disponible. Revisión humana pendiente.
 
 Rollback de código preserva tablas/historial y constraints; no se propone down destructivo ni DELETE de evidencia. Cualquier ajuste de datos históricos requiere procedimiento separado aprobado. P-34 hashchain/P-35 conservación y P-15 break-glass permanecen pendientes; sin ratificación de Finanzas/DPD/Seguridad ni declaración ENS. Siguiente trabajo AP-013 y partes no bloqueadas de AP-011b, tras recuperar esta evidencia.
 
