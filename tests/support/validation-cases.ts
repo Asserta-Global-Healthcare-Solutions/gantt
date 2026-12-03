@@ -5,13 +5,16 @@ export function validationInput(
   defaults: Record<string, unknown> | undefined,
   input: Record<string, unknown>,
 ): Engine.ProjectInput {
-  return {
+  const merged = {
     tasks: [],
     dependencies: [],
     engineVersion: '1.1.1',
     ...defaults,
     ...input,
-  } as unknown as Engine.ProjectInput;
+  } as Record<string, unknown>;
+  // Golden JSON uses null to explicitly remove inherited today. Engine optional is undefined.
+  if (merged.today === null) delete merged.today;
+  return merged as unknown as Engine.ProjectInput;
 }
 export function isPrecalculationError(file: GoldenFile, kase: GoldenCase): boolean {
   return (

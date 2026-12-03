@@ -9,6 +9,12 @@ import { describe, expect, it } from 'vitest';
 import * as engine from '../../packages/scheduling-engine/src/index.ts';
 import { diffExpected, evaluateCalendarCase } from '../support/calendar-cases.ts';
 import { isPrecalculationError, evaluateValidationCase } from '../support/validation-cases.ts';
+import {
+  isForwardCase,
+  fullForwardCase,
+  forwardExpected,
+  evaluateForwardCase,
+} from '../support/forward-cases.ts';
 import type { GoldenFile } from '../support/calendar-cases.ts';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -56,9 +62,26 @@ for (const { file, data } of groups) {
             diffExpected(kase.expected, evaluateValidationCase(engine, data.defaults, kase)),
           ).toEqual([]);
         });
+      } else if (fullForwardCase(data, kase)) {
+        it(`${kase.id} ${kase.title} [forward AP-019]`, () => {
+          expect(
+            diffExpected(kase.expected, evaluateForwardCase(engine, data.defaults, kase)),
+          ).toEqual([]);
+        });
       } else {
         it.skip(`${kase.id} ${kase.title} [OMITIDO: depende de ${PENDING_TICKET[data.kind] ?? '?'}]`, () => {});
       }
     }
   });
 }
+
+// Partial projections never count as completing golden cases with later-phase assertions.
+for (const { file, data } of groups)
+  for (const kase of data.cases)
+    if (isForwardCase(data, kase) && !fullForwardCase(data, kase)) {
+      it(`AP-019 projection only: ${file}/${kase.id} (CPM assertions remain skipped)`, () => {
+        expect(
+          diffExpected(forwardExpected(kase), evaluateForwardCase(engine, data.defaults, kase)),
+        ).toEqual([]);
+      });
+    }

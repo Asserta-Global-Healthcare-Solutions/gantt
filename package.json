@@ -21,7 +21,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:security": "vitest run apps/web/server/auth packages/authorization/src packages/contracts/src/audit.test.ts apps/web/server/projects apps/web/server/tasks packages/domain/src",
     "test:auth:e2e": "playwright test --config tests/e2e/auth.playwright.config.ts",
-    "test:performance": "node tests/performance/calendar.bench.ts",
+    "test:performance": "node tests/performance/calendar.bench.ts && node tests/performance/forward.bench.ts",
     "db:up": "docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d --wait",
     "db:down": "docker compose --env-file .env -f infrastructure/docker/docker-compose.yml down",
     "db:generate": "pnpm --filter @asserta/database exec drizzle-kit generate",
