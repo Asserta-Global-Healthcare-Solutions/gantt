@@ -40,3 +40,6 @@ Para arista `A → B` con lag laboral `L` y duración `d_B`:
 - **90 casos dorados de `1.1.0` (sin cambios) + 15 de `1.1.1`** en `docs/f0/fixtures/engine/{base,c3,cal,cal-plan,cost,cpm,dep,dist,val,wbs,v111}.json` con esquema `schema.json` (117/117 tests pasando en `poc/engine-oracle/`). `1.1.1` aclara estados, fechas reales mostradas, hitos y progreso ([AP-004 §4.1, §9 y §16](f0/AP-004-contrato-motor.md)).
 - **13 propiedades obligatorias (`PR-01..PR-12`, con `PR-07` dividida en `PR-07a/b`):** verificadas con `fast-check` en `AP-016..027` y `PR-12` (isomorfía byte a byte Node vs Chromium headless, `AT-23`).
 - **Snapshot:** incluye `projectFinishIdx`, `tasks`, `conflicts`, `warnings`, `newConflicts?`, `engineVersion` e `inputHash` (SHA-256 de JSON canónico).
+
+
+Implementación AP-018 (2026-12-03): validateProjectInput valida24 reglas previas y obtiene orden Kahn sin resultados parciales. Catálogo25 y validatePlanHorizon separados: HORIZON_EXCEEDED se evaluará sobre posiciones del scheduling AP-019. [Evidencia y límites](f0/AP-018-entrega.md).30 casos dorados de error activados,72 fixtures de fases posteriores siguen omitidos; no se declara completo schedule/rollup/CPM/hash.

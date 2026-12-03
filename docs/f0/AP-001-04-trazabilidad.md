@@ -99,3 +99,6 @@ RF-03/RF-13/RF-14, RNF-01/RNF-06/RNF-11 → [entrega AP-013](AP-013-entrega.md):
 ## Evidencia parcial AP-014.1 (2026-12-03)
 
 RF-04/RF-05/RF-13/RF-14, RNF-01/06/10/11 → [base AP-014.1](AP-014-entrega.md): WBS puro, orden, metadatos, P-28 y revisiones con conflictos preservados.514 unitarias (102 fixtures futuros omitidos),435 seguridad,292 PostgreSQL,22 E2E. RF-04/RF-05 no se declaran completos: persistencia con motor pendiente AP-018..021; AP-014 En curso. No se atribuye validación25/global/DAG o benchmark motor a estas pruebas de dominio.
+
+
+AP-018 (2026-12-03), RF-04/05/08/09/10 y RNF-10/11: [validación pura DAG/WBS y evidencia](AP-018-entrega.md).24 reglas previas, catálogo25 y checker posterior de horizonte;30 golden de error activos, propiedades con oráculos independientes y2 pruebas Node/Chromium. El cálculo de fechas, conflictos, rollup/CPM/hash y la persistencia AP-014 siguen en sus tickets; sin cerrar RF completos por esta base.
