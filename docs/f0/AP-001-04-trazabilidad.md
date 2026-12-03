@@ -89,3 +89,8 @@ La matriz conecta cada hallazgo de la auditoría inicial (H) con su decisión (D
 ## Evidencia de implementación AP-012 (2026-12-03)
 
 RF-14/RNF-09/RNF-11 y ST-13 → [entrega AP-012](AP-012-entrega.md): diff sin valores privados, identidad de servidor, economic_history separado por financial.read, outbox atómico y rollback real. 250 pruebas de integración PostgreSQL, 281 seguridad, 360 unitarias; no sustituye AP-031/AP-050/AP-056 ni decisiones P-34/P-35.
+
+
+## Evidencia de implementación AP-013 (2026-12-03)
+
+RF-03/RF-13/RF-14, RNF-01/RNF-06/RNF-11 → [entrega AP-013](AP-013-entrega.md): CRUD/archivo/restauración, roles sin escalada ni autoasignación, revisión409, P-27 explícito atómico y revocación de sesiones.274 PostgreSQL,407 unitarias,328 seguridad,20 E2E; ST-04/ST-06 solo parte project_member, no grants/team/break-glass futuros. P-27 resuelta por el usuario; P-15/P-28 conservadas pendientes.

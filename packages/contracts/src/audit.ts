@@ -1,6 +1,8 @@
 /** RF-14 / ADR-008: closed audit vocabulary, without economic or free-text values. */
 export const AUDIT_FIELD_KINDS = Object.freeze({
   name: 'metadata',
+  code: 'metadata',
+  archivedAt: 'metadata',
   description: 'metadata',
   'comment.body': 'metadata',
   reason: 'metadata',

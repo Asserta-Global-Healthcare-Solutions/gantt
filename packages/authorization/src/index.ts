@@ -10,3 +10,5 @@ export type {
   ProjectAuthorizationAction,
   ProjectAuthorizationDecision,
 } from '@asserta/contracts';
+
+export { projectOperationDecision } from './projects.ts';

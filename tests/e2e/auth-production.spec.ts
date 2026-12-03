@@ -28,3 +28,19 @@ test('produccion sin configuracion valida no admite identidad de cabecera/query 
 test('logout solo acepta POST bajo /api/v1', async ({ request }) => {
   expect((await request.get('/api/v1/auth/logout')).status()).toBe(405);
 });
+
+test('AP-013: production project routes cannot authenticate spoofed identity without configuration', async ({
+  request,
+}) => {
+  for (const path of [
+    '/api/v1/projects',
+    '/api/v1/projects/11111111-1111-4111-8111-111111111111',
+    '/api/v1/projects/11111111-1111-4111-8111-111111111111/members',
+  ]) {
+    const response = await request.get(path, {
+      headers: { 'x-user-id': '11111111-1111-4111-8111-111111111111', 'x-role': 'owner' },
+    });
+    expect(response.status()).toBe(503);
+    expect(response.headers()['cache-control']).toBe('no-store');
+  }
+});

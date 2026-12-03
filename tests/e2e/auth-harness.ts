@@ -1,3 +1,5 @@
+import { createProjects } from '../../apps/web/server/projects/service.ts';
+import { createProjectHandlers } from '../../apps/web/server/projects/handlers.ts';
 // SOLO pruebas: servidor OIDC/Graph sintetico + handlers de producto + PostgreSQL 17 temporal.
 // Ningun modulo de apps/packages importa este fichero ni existe bandera runtime para activarlo.
 import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
@@ -57,6 +59,10 @@ const db = createDb(pool);
 const tenant = sid('org', 900),
   orgId = sid('org', 1),
   userId = sid('user', 3);
+await owner.query(
+  "INSERT INTO access_grant(id,principal_type,principal_id,capability,scope_type,scope_id,granted_by,reason,valid_from) VALUES($1,'user',$2,'project.create','org',$3,$4,'Fixture sintetica AP-013',$5)",
+  [randomUUID(), userId, orgId, sid('user', 1), new Date(Date.UTC(2026, 11, 1) - 1)],
+);
 const profile = (await pool.query('SELECT oid FROM "user" WHERE id=$1', [userId])).rows[0];
 const objectId = String(profile?.oid);
 const clientId = '11111111-1111-4111-8111-111111111111';
@@ -255,6 +261,8 @@ const check = (id: string, created: number, force: boolean, correlationId: strin
     },
   ).check(id, created, force);
 const runtime: AuthRuntime = {
+  projects: (actorId, correlationId) =>
+    createProjects(db, { orgId, actorId, correlationId }, () => now),
   appOrigin,
   absoluteMs: 28800000,
   clock: () => now,
@@ -274,6 +282,7 @@ const runtime: AuthRuntime = {
   operationalError: () => {},
 };
 const handlers = createAuthHandlers(async () => runtime);
+const projects = createProjectHandlers(async () => runtime);
 const application = createServer(async (req, res) => {
   try {
     const path = new URL(req.url ?? '/', appOrigin).pathname;
@@ -329,13 +338,37 @@ const application = createServer(async (req, res) => {
     const request = new Request(new URL(req.url ?? '/', appOrigin), {
       method: req.method ?? 'GET',
       headers,
+      ...(!['GET', 'HEAD'].includes(req.method ?? 'GET') ? { body: await textBody(req) } : {}),
     });
     let response: Response;
     if (path === '/api/v1/auth/login') response = await handlers.login(request);
     else if (path === '/api/v1/auth/callback') response = await handlers.callback(request);
     else if (path === '/api/v1/auth/logout') response = await handlers.logout(request);
     else if (path === '/api/v1/me') response = await handlers.me(request);
-    else {
+    else if (path === '/api/v1/projects')
+      response = await projects.handle(request, req.method === 'POST' ? 'create' : 'list');
+    else if (path.startsWith('/api/v1/projects/')) {
+      const parts = path.split('/').slice(4),
+        id = parts[0],
+        tail = parts[1];
+      const operation =
+        tail === 'archive'
+          ? 'archive'
+          : tail === 'restore'
+            ? 'restore'
+            : tail === 'ownership'
+              ? 'transferOwnership'
+              : tail === 'members'
+                ? parts[2]
+                  ? 'removeMember'
+                  : req.method === 'PUT'
+                    ? 'changeMember'
+                    : 'members'
+                : req.method === 'PATCH'
+                  ? 'patch'
+                  : 'get';
+      response = await projects.handle(request, operation, id, parts[2]);
+    } else {
       res
         .writeHead(200, { 'content-type': 'text/html;charset=utf-8' })
         .end(

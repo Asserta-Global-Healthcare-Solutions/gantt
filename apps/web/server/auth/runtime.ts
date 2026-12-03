@@ -1,3 +1,5 @@
+import { createProjectHandlers } from '../projects/handlers.ts';
+import { createProjects } from '../projects/service.ts';
 import { orgAdministratorIds } from '@asserta/authorization';
 import { createAdministrationHandlers } from './administration-handlers.ts';
 import pino from 'pino';
@@ -83,6 +85,8 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
           clock,
         );
       return {
+        projects: (actorId, correlationId) =>
+          createProjects(db, { orgId: organization.id, actorId, correlationId }, clock),
         administration: (actorId, correlationId) =>
           createAdministrationService(
             db,
@@ -130,3 +134,5 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
 }
 export const authHandlers = createAuthHandlers(resolveRuntime);
 export const administrationHandlers = createAdministrationHandlers(resolveRuntime);
+
+export const projectHandlers = createProjectHandlers(resolveRuntime);

@@ -12,7 +12,7 @@ Ninguna de estas decisiones corporativas está aprobada. **El criterio único de
 | P-04 | Calendarios laborales por equipo y sede: festivos nacionales, autonómicos y locales; jornada intensiva | Un calendario por sede, con versiones | Operaciones / RRHH | AP-004 (fixtures reales sintetizados), AP-017 |
 | P-16 | ¿El piloto incluye CPM y líneas base (P1)? | No; se implementan en F2 pero no son criterio del piloto | Producto | AP-035 |
 | P-23 | Kanban o cambio de estado que registra hechos con impacto: confirmar con diálogo de impacto | Sí (CH-03) | Producto | AP-025 |
-| P-27 | Revocar la membresía de un responsable: reasignar o dejar sin responsable | Reasignación obligatoria o «sin responsable» explícito y auditado | Producto | AP-013 |
+| ~~P-27~~ | **Resuelta por instrucción expresa del usuario en sesión 2026-12-03:** al retirar membresía se permite elegir otro responsable o «sin responsable» | Elección explícita obligatoria y auditada en la misma transacción; sustituto activo con acceso vigente | Decisión funcional recibida en esta sesión; sin atribuir firma a Producto | AP-013 (implementar y verificar) |
 | P-28 | Qué puede editar un colaborador (estado, progreso, horas) | Estado y progreso sí; fechas y dependencias no | Producto | AP-011a, AP-014 |
 
 ## 2. Finanzas y recursos

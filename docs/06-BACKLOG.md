@@ -109,3 +109,6 @@ Entrega técnica 2026-12-01: [AP-008](f0/AP-008-entrega.md) y [AP-016](f0/AP-016
 
 
 Seguimiento AP-012 (2026-12-03): [entrega técnica](f0/AP-012-entrega.md) y [plan revisado](f0/AP-012-plan.md); 250 pruebas PostgreSQL de integración, historial económico y auditoría/outbox verificados. En revisión; no cierre corporativo de P-34/P-35 ni merge por agente.
+
+
+Seguimiento AP-013 (2026-12-03): [entrega técnica](f0/AP-013-entrega.md) y [plan](f0/AP-013-plan.md). P-27 resuelta por instrucción expresa del usuario y verificada con PostgreSQL;274 integración,407 unitarias,328 seguridad,20 Chromium. En revisión; sin merge por agente. Preview y cambios de fechas/calendario con impacto se completan en AP-017/AP-021.
