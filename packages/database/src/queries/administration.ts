@@ -2,9 +2,7 @@ import { and, eq, isNull, ne, sql } from 'drizzle-orm';
 import type { Database } from '../client.ts';
 import {
   accessGrant,
-  auditEvent,
   organization,
-  outboxEvent,
   project,
   projectMember,
   session,
@@ -12,6 +10,7 @@ import {
   teamMember,
   user,
 } from '../schema/index.ts';
+import { appendMutationEvidence, recordFailedEvidence } from './mutation-evidence.ts';
 import { loadAuthorizationSnapshot } from './authorization-snapshot.ts';
 export type AdministrationPolicy = (
   snapshot: Awaited<ReturnType<typeof loadAuthorizationSnapshot>>,
@@ -56,25 +55,15 @@ export function createAdministrationService(
         .where(and(eq(user.id, actorId), eq(user.orgId, orgId)))
     )[0];
     if (!actor?.active) throw new AdministrationError('FORBIDDEN');
-    await tx.insert(auditEvent).values({
-      orgId,
-      actorType: 'user',
-      actorId,
-      actorTid: actor.tid,
-      actorOid: actor.oid,
-      action,
-      targetType,
-      targetId,
-      outcome: 'ALLOW',
-      correlationId,
-    });
-    await tx.insert(outboxEvent).values({
-      orgId,
-      eventType: action,
-      aggregateType: targetType,
-      aggregateId: targetId,
-      correlationId,
-    });
+    await appendMutationEvidence(
+      tx,
+      { orgId, actor: { type: 'user', userId: actorId }, correlationId },
+      {
+        action,
+        targetType,
+        targetId,
+      },
+    );
   }
   async function revoke(tx: Transaction, userId: string, now: number) {
     await tx
@@ -120,21 +109,23 @@ export function createAdministrationService(
             .from(user)
             .where(and(eq(user.id, actorId), eq(user.orgId, orgId)))
         )[0];
-        await db.insert(auditEvent).values({
-          orgId,
-          actorType: actor ? 'user' : 'system',
-          actorId: actor?.id ?? null,
-          actorTid: actor?.tid ?? null,
-          actorOid: actor?.oid ?? null,
-          action:
-            error instanceof AdministrationError
-              ? 'admin.operation.denied'
-              : 'admin.operation.failed',
-          targetType: 'organization',
-          targetId: orgId,
-          outcome: error instanceof AdministrationError ? 'DENY' : 'ERROR',
-          correlationId,
-        });
+        await recordFailedEvidence(
+          db,
+          {
+            orgId,
+            actor: actor ? { type: 'user', userId: actor.id } : { type: 'system' },
+            correlationId,
+          },
+          {
+            action:
+              error instanceof AdministrationError
+                ? 'admin.operation.denied'
+                : 'admin.operation.failed',
+            targetType: 'organization',
+            targetId: orgId,
+          },
+          error instanceof AdministrationError ? 'DENY' : 'ERROR',
+        );
         throw error;
       });
   }

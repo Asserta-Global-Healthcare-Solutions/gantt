@@ -1,21 +1,29 @@
 # Estado del proyecto — punto de recuperación
 
-Actualizado: 2026-12-02. Fuente de recuperación; comprobar siempre Git antes de continuar.
+Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de continuar.
 
 ## Estado real y siguiente trabajo
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
-- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `d798b82`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
+- El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `f929730`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
 - Continuación AP-009.2/.3 en `feat/AP-009-oidc-sessions`, worktree `C:/repositorios/gantt/wt/ap009`: OIDC/Graph, rutas `/api/v1`, simuladores aislados y pruebas completas sintéticas. [Entrega y revisión](f0/AP-009-entrega.md), [plan](f0/AP-009-plan.md). [PR #8 fusionada](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/8) hacia main; la #7 ya está cerrada. PR #8 fusionada por el humano en 0ae6d67; CI de implementación 46679540093 success.
 - El checkout raíz fue cambiado externamente a main: conservarlo limpio. Escribir código solo en el worktree del ticket. `integration/f1` conserva las bases verificadas; no hacer merges amplios de ramas ya incorporadas por el humano.
 - AP-010 entregado técnicamente en feat/AP-010-user-administration (worktree ap010), [PR #12 fusionada por el humano](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/12) (base #11 también fusionada); CI main [46832330594](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46832330594) success. [Plan](f0/AP-010-plan.md), [entrega](f0/AP-010-entrega.md). Siguiente AP-011a/b, AP-012, AP-013, AP-014, AP-015a/b. Leer requisitos/modelo/ADR antes de cada ticket, plan crítico sin espera de aprobación ordinaria.
 
 ## Continuidad AP-011a (2026-12-02)
 
-- Implementado en worktree ap011a, rama feat/AP-011a-central-authorization. [Plan](f0/AP-011a-plan.md), [entrega](f0/AP-011a-entrega.md). [PR #13 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/13), base main con #11/#12 fusionadas por BilalGates; CI de #13 pendiente.
+- Implementado en worktree ap011a, rama feat/AP-011a-central-authorization. [Plan](f0/AP-011a-plan.md), [entrega](f0/AP-011a-entrega.md). [PR #13 fusionada por BilalGates](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/13), base main con #11/#12 fusionadas por BilalGates; Merge humano f929730 confirmado por API el 2026-12-03; sin merge a main por el agente.
 - 247 unitarias/102 fixtures futuros omitidos; security168; integración152 PostgreSQL17.11; E2E Next4 y auth13; lint/typecheck/build/generate sin drift/install congelado/audit0/license418/SBOM: exit0.
 - Auditor independiente /root/audit detectó y verificó por inspección correcciones P1 de instantánea SQL única y microsegundos PostgreSQL; regresiones reales del coordinador pasadas. No se afirma carrera con barrera. Retirado evaluador duplicado de AP-010; A3 respetado con callback server-side y contratos compartidos.
 - AP-011b break-glass: laguna normativa elevada ([cuestión](f0/AP-011b-cuestion-break-glass.md)): modelo exige tres identidades distintas, flujo no identifica concedente. Sin relajar CHECK ni simular aprobación; pendiente P-15. Seguir AP-012 independiente y partes no bloqueadas de AP-011b.
+
+## Continuidad AP-012 (2026-12-03)
+
+- Completado técnicamente en feat/AP-012-audit-outbox, worktree C:/repositorios/gantt/wt/ap012. [Plan](f0/AP-012-plan.md), [entrega y revisión separada no independiente](f0/AP-012-entrega.md). [PR #14 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14); CI de implementación c4be60b [47059289459](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47059289459) success en quality/supply-chain/database/e2e; revisión humana pendiente. El commit posterior solo registra esta evidencia documental.
+- Contrato audit/outbox cerrado, migraciones 0005/0006, historial económico exacto append-only, escritor transaccional usado en administración y lectores server-side con permisos separados. Sin nuevas dependencias, UI ni worker.
+- Lint/typecheck/build exit 0; 360 unitarias/102 fixtures futuros omitidos; 281 seguridad; 250 integración PostgreSQL 17.11; 4 Chromium Next y 13 OIDC/Graph. Audit 0 vulnerabilidades/license 418/install congelado/generate sin drift/SBOM: exit 0. Fallos iniciales y correcciones en entrega.
+- Docker inicialmente detenido y .env ausente; Docker Desktop iniciado y creado contenedor aislado asserta-ap012-verify puerto 55433. Credenciales solo en .env ignorado del worktree. Contenedor anterior 5432 preservado. Tests crean/borran solo sus bases sintéticas aleatorias.
+- Revisión separada del autor, no independiente. P-34/P-35 sin ratificar: no hashchain ni retención/purga automática. AP-011b break-glass sigue bloqueado por cuestión normativa/P-15. Siguiente AP-013 y partes no bloqueadas AP-011b; leer requisitos/ADR y preparar plan.
 
 ## Evidencia local AP-010 (2026-12-02)
 

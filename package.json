@@ -19,7 +19,7 @@
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "test:isomorphism": "playwright test --config tests/isomorphism/playwright.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:security": "vitest run apps/web/server/auth packages/authorization/src",
+    "test:security": "vitest run apps/web/server/auth packages/authorization/src packages/contracts/src/audit.test.ts",
     "test:auth:e2e": "playwright test --config tests/e2e/auth.playwright.config.ts",
     "test:performance": "node tests/performance/calendar.bench.ts",
     "db:up": "docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d --wait",

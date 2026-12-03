@@ -106,3 +106,6 @@ Entrega técnica 2026-12-01: [AP-008](f0/AP-008-entrega.md) y [AP-016](f0/AP-016
 ## Definition of Ready y Definition of Done
 - **DoR:** requisito v1.1, criterios verificables, dependencias y ADR aplicables aprobados (o bloqueos no críticos registrados), mocks C · Asserta / contrato, datos sintéticos, riesgos y plan de pruebas. Dividir tickets `L` en subtareas revisables.
 - **DoD:** diff mínimo, tests positivos/negativos, lint/typecheck/CI verde, migración compatible, autorización y auditoría server-side, trazabilidad actualizada, revisión independiente y aprobación humana.
+
+
+Seguimiento AP-012 (2026-12-03): [entrega técnica](f0/AP-012-entrega.md) y [plan revisado](f0/AP-012-plan.md); 250 pruebas PostgreSQL de integración, historial económico y auditoría/outbox verificados. En revisión; no cierre corporativo de P-34/P-35 ni merge por agente.

@@ -1,7 +1,7 @@
 # Asserta Projects — Especificación consolidada v1.1
 
 Fecha: 2026-11-27 (rev. 2026-11-30). Repositorio corporativo: `https://github.com/Asserta-Global-Healthcare-Solutions/gantt`.
-Estado: **F0 cerrada técnicamente por mandato ([acta](docs/f0/AP-006-acta-gate-f0.md)); AP-007 integrado en main por PR #5. AP-008 (PostgreSQL/Drizzle) y AP-016 (calendario civil) entregados técnicamente y publicados; CI de integración verde en 8ae1039, revisión humana pendiente.** Recuperación y evidencia real en [PROJECT-STATUS](docs/PROJECT-STATUS.md); informes [AP-008](docs/f0/AP-008-entrega.md) y [AP-016](docs/f0/AP-016-entrega.md). Sin despliegue; siguiente AP-009 con simulador aislado.
+Estado: **F1 en curso. AP-007..AP-011a y AP-016 integrados por revisión humana; AP-012 entregado técnicamente en su rama, [PR #14 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/14), CI de implementación verde y revisión humana pendiente.** Recuperación y evidencia real en [PROJECT-STATUS](docs/PROJECT-STATUS.md); [entrega AP-012](docs/f0/AP-012-entrega.md). Sin despliegue; siguiente AP-013 y partes no bloqueadas AP-011b. Decisiones corporativas pendientes conservadas.
 Historial: la línea base original v1.0 se conserva íntegra en el historial de Git (commit `0de3056`) junto con su fe de erratas y trazabilidad de cambios en `docs/f0/`. No contiene código de aplicación ni credenciales.
 
 ## Fuente de verdad y orden de lectura (v1.1)

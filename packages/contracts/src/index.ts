@@ -2,3 +2,5 @@
 export const PACKAGE_NAME = '@asserta/contracts' as const;
 
 export * from './authorization.ts';
+
+export * from './audit.ts';

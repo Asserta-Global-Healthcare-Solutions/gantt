@@ -36,6 +36,20 @@
       "when": 1796138124744,
       "tag": "0004_robust_arclight",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796198364022,
+      "tag": "0005_economic_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796282362740,
+      "tag": "0006_audit_payload_guards",
+      "breakpoints": true
     }
   ]
 }

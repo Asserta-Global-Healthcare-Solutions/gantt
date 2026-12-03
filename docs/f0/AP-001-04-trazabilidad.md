@@ -84,3 +84,8 @@ La matriz conecta cada hallazgo de la auditoría inicial (H) con su decisión (D
 | ADR-008 Datos, privacidad y ENS | [0008](../adr/0008-datos-privacidad-ens-y-auditoria.md): `DA-01..19`, hipótesis MEDIA y exclusión clínica (`P-05/06/35`), ASVS 5.0.0, `ST-01..23` | `AP-012`, `AP-057`, `AP-051` |
 | ADR-009 UX y exportación | [0009](../adr/0009-ux-preferencias-importacion-y-exportacion.md): C · Asserta + `AP-002b`, `RF-34`, import staging, PDF/PNG local (`P-19`) | `AP-015b`, `AP-042..045` |
 | ADR-010 Rendimiento y operación | [0010](../adr/0010-procesos-asincronos-notificaciones-infraestructura-y-continuidad.md): outbox + `pg-boss`, SSE/polling, `pino`, RPO ≤4 h / RTO ≤8 h (`P-07/08/36`) | `AP-029`, `AP-031`, `AP-050`, `AP-052`, `AP-053`, `AP-058` |
+
+
+## Evidencia de implementación AP-012 (2026-12-03)
+
+RF-14/RNF-09/RNF-11 y ST-13 → [entrega AP-012](AP-012-entrega.md): diff sin valores privados, identidad de servidor, economic_history separado por financial.read, outbox atómico y rollback real. 250 pruebas de integración PostgreSQL, 281 seguridad, 360 unitarias; no sustituye AP-031/AP-050/AP-056 ni decisiones P-34/P-35.
