@@ -39,7 +39,7 @@ Hallazgos corregidos y verificados: enlace secundario demasiado pequeño (mínim
 | `pnpm license:check` | exit0; 419 paquetes /13 licencias |
 | `pnpm audit --audit-level=low` | exit0;0 vulnerabilidades conocidas |
 | `pnpm install --frozen-lockfile` | exit0; sin drift |
-| `node scripts/check-ap002b.mjs` | exit0;10 pantallas, metadatos/identidades/capabilities/estados, propietario, duración8h/P-15, ERROR, excepción6h, lectura financiera sin escritura |
+| `node tests/prototype/check-ap002b.mjs` | exit0;10 pantallas, metadatos/identidades/capabilities/estados, propietario, duración8h/P-15, ERROR, excepción6h, lectura financiera sin escritura |
 | Shell Chromium/Firefox/WebKit y smoke Next final | En ejecución; completar con salida observada antes del commit de entrega |
 
 No hay migraciones; no procede prueba de migración nueva ni regenerar snapshots. No se repiten benchmarks del motor al no cambiarlo; la nueva lectura agregada no acredita SLO de carga. Sin Safari real, lector NVDA/VoiceOver, integración de tenant corporativo ni pruebas de producción. No se declara cumplimiento ENS.
