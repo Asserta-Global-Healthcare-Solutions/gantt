@@ -4,6 +4,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Estado real y siguiente trabajo
 
+- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; PR #19 fusionada externamente en065666e; CI8aff831 verde. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
 - Continuidad actual: AP-021 preview/commit y persistencia AP-014 verificados localmente en feat/AP-021-plan-preview-commit, worktree C:/repositorios/gantt/wt/ap021; [PR #21 abierta hacia main](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/21), implementación3eb484a. PR20 integrada externamente en origin/main0bd6b6a (fetch verificado); sin merge por agente. AP-017 conserva editor visual pendiente; cambio de calendario conectado en AP-021. Siguiente AP-015a shell y después AP-022/AP-024. Por instrucción expresa no esperar ni seguir CI.
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
@@ -63,7 +64,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Continuidad AP-020 (2026-12-04)
 
-- Rama feat/AP-020-group-rollup, worktree C:/repositorios/gantt/wt/ap020, base92ce661: PR18/AP-019 fusionada externamente, comprobada por API. [Plan](f0/AP-020-plan.md), [entrega y revisión separada no independiente](f0/AP-020-entrega.md). [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta con implementación3b30695; CI pendiente. Sin merge ni despliegue por el agente.
+- Rama feat/AP-020-group-rollup, worktree C:/repositorios/gantt/wt/ap020, base92ce661: PR18/AP-019 fusionada externamente, comprobada por API. [Plan](f0/AP-020-plan.md), [entrega y revisión separada no independiente](f0/AP-020-entrega.md). [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta con implementación3b30695; [CI8aff831 verde](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47288579775) en los cuatro jobs. Gate remoto rollup p95=15.465769ms,hash/checksum idénticos. Commit posterior solo registra evidencia; no se atribuye a él esa CI. Sin merge ni despliegue por el agente.
 - schedulePlan compone forward y rollup iterativo: fechas de hojas incluidos hitos, progreso directo sin mezclar esfuerzo/duración, BigInt/half-up exactos, vacíos null, avisos deadline de grupo. Sin CPM ficticio ni DB/UI/endpoints/dependencias nuevos.
 - 701 pruebas pasadas/45 fixtures futuros omitidos; WBS-01..07 y grupo1.1.1 activos sin modificar fixtures; propiedad200 casos con oráculo enumerativo,10000 niveles y límites numéricos. Cobertura focalizada100% ramas55/55. Isomorfía4/4 Node/Chromium,185 entradas rollup; lint/typecheck/build exit0. Fallos reales y correcciones en entrega.
 - Gate integrado AP-019 local:1000 filas (900 hojas+100 grupos),2000 vínculos,20 calentamientos/50 muestras, p50=22.6956/p95=33.4762ms,max107.1036,exit0. Dos mediciones previas p95=79.5277/68.0275ms fallaron, conservadas; variabilidad explícita, sin cambiar gate50ms ni input. Forward mantiene hash/checksum y p95=22.3266ms. CI pendiente; no se atribuye a API/CPM completo.
@@ -121,6 +122,9 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 tiene commits 7d66d0d/991f1b2 y merge de dependencia #11, arreglo E2E aplicado. No hay merge a main por el agente. No integrar main por el agente.
 
+## Recuperación tras merge externo AP-020
+
+2026-12-04: PR #19 confirmada por API como merged en `065666eb6f4b0246e5ef9d108d2a9f11889eb9bd`, sin merge por el agente. La publicación documental `66fb5c7` ocurrió después del merge y recreó normalmente la rama remota de trabajo; ese commit y este registro no se presentan integrados en main. Conservarlos para incorporar evidencia al siguiente ticket, sin borrar ni reescribir historial. AP-020 cerrado técnicamente y gate integrado AP-019 verificado local/CI; AP-014 sigue abierto. Siguiente AP-017 genérico sobre main actualizado, antes de AP-021.
 ## Continuidad AP-017.1 (2026-12-04)
 
 - Base origin/main065666e, PR19 integrada externamente; sin merge por agente. [Plan](f0/AP-017-plan.md), [entrega y revisión separada no independiente](f0/AP-017-entrega.md). Rama feat/AP-017-calendar-versions, worktree C:/repositorios/gantt/wt/ap017. [PR #20 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/20), implementación f092259.744 pruebas/45 omitidas,478 seguridad,302 integración más11 focalizadas,6 E2E; lint/typecheck/build0. No seguir CI por instrucción expresa del usuario.
