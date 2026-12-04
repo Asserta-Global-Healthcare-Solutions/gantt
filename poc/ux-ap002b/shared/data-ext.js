@@ -11,8 +11,11 @@ export const ROLES = {
     initials: 'LF',
     title: 'Jefa de proyecto',
     label: 'Jefa de proyecto (con financial.read)',
-    caps: { projectRead: true, projectWrite: true, financialRead: true, approveTime: true, adminView: true, auditView: true, isItAdmin: false },
+    caps: { projectRead: true, projectWrite: true, financialRead: true, approveTime: true, adminView: false, auditView: false, financialWrite:true, isItAdmin: false },
   },
+  direccion:{ id:'direccion',userId:'LF',name:'Lucía Ferrer',initials:'LF',title:'Dirección',label:'Dirección (grants explícitos)',caps:{ projectRead:true,projectWrite:false,financialRead:true,financialWrite:false,approveTime:false,adminView:false,auditView:false,isItAdmin:false } },
+  lector:{ id:'lector',userId:'NE',name:'Nerea Etxeberria',initials:'NE',title:'Lectora',label:'Lectora',caps:{ projectRead:true,projectWrite:false,financialRead:false,approveTime:false,adminView:false,auditView:false,isItAdmin:false } },
+  recursos:{ id:'recursos',userId:'MP',name:'Marc Puig',initials:'MP',title:'Responsable de recursos',label:'Responsable de recursos (sin contenido implícito)',caps:{ projectRead:false,projectWrite:false,financialRead:false,resourceRead:true,approveTime:false,adminView:false,auditView:false,isItAdmin:false } },
   miembro: {
     id: 'miembro',
     userId: 'JO',
@@ -81,7 +84,7 @@ export const PROJECTS = [
     client: 'Finanzas y Operaciones',
     team: 'Arquitectura',
     owner: 'JO',
-    status: 'en_riesgo',
+    status: 'activo',
     visibility: 'standard',
     restricted: false,
     progress: 48,
@@ -368,6 +371,10 @@ export const RESOURCE_ROWS = [
 ];
 
 // Hojas semanales de horas (Semana 48: 23–27 nov 2026)
+// Capacidad de cada fecha deriva de la instantánea del recurso; datos sintéticos, no política RRHH.
+for(const r of RESOURCE_ROWS) r.calendar={version:'synthetic-v1',weekdayMinutes:[480,480,480,480,480,0,0],exceptions:r.id==='MP'?[{date:'2026-11-25',minutes:360}]:[]};
+export function resourceCapacity(r,index){const day=HEATMAP_DAYS[index]?.iso;if(!day)return 0;const epoch=Math.floor(Date.parse(day+'T00:00:00Z')/86400000),weekday=((epoch+3)%7+7)%7;return (r.calendar.exceptions.find(e=>e.date===day)?.minutes??r.calendar.weekdayMinutes[weekday])/60;}
+
 export const TIMESHEET_LF = {
   week: 'S48 · 23 – 29 nov 2026',
   status: 'borrador',
@@ -496,17 +503,19 @@ export const SECURITY_AUDIT = [
   { id: 'aud-902', ts: '2026-11-25T08:14:52Z', corr: 'cor-9a80-66b3', actor: 'CN', oid: 'oid-9f1a-402c', action: 'project.read', project: 'AUDA', result: 'DENY', diff: 'platform.admin no concede project.read · acceso denegado por defecto' },
   { id: 'aud-901', ts: '2026-11-24T17:02:11Z', corr: 'cor-3c55-08f7', actor: 'CN', oid: 'oid-9f1a-402c', action: 'session.revoke_all', project: '—', result: 'ALLOW', diff: 'target: oid-5a11-77c0 · motivo: rotación de dispositivo · 2 sesiones invalidadas' },
   { id: 'aud-900', ts: '2026-11-24T14:33:40Z', corr: 'cor-8b22-41a0', actor: 'LF', oid: 'oid-1a01-99e2', action: 'breakglass.approve', project: 'AUDA', result: 'ALLOW', diff: 'solicitante: oid-2b71-88a4 (distinto de aprobadora) · caduca: 2026-11-26T14:33Z' },
-  { id: 'aud-899', ts: '2026-11-23T11:18:05Z', corr: 'cor-1e44-55d2', actor: 'CN', oid: 'oid-9f1a-402c', action: 'grant.self_assign', project: 'PPV2', result: 'DENY', diff: 'autoasignación bloqueada (ADR-003): actor == destinatario' },
+  { id: 'aud-899', ts: '2026-11-23T11:18:05Z', corr: 'cor-1e44-55d2', actor: 'CN', oid: 'oid-9f1a-402c', action: 'grant.self_assign', project: 'PPV2', result: 'DENY', diff: 'autoasignación bloqueada (ADR-004): actor == destinatario' },
   { id: 'aud-898', ts: '2026-11-22T18:00:02Z', corr: 'cor-5f09-12c8', actor: 'SISTEMA', oid: 'job-jira-sync', action: 'integration.jira.sync', project: 'PPV2', result: 'ALLOW', diff: 'modo: linkOnly · 14 claves verificadas · 0 escrituras en Jira' },
 ];
 
 // Grants administrativos con alcance
 export const ADMIN_GRANTS = [
-  { id: 'g1', user: 'LF', scopeType: 'project', scopeRef: 'PPV2', role: 'Propietaria + financial.read', grantedBy: 'CN', at: '2026-10-25' },
-  { id: 'g2', user: 'LF', scopeType: 'project', scopeRef: 'AUDA (restringido)', role: 'Propietaria', grantedBy: 'CN', at: '2026-11-14' },
-  { id: 'g3', user: 'MP', scopeType: 'team', scopeRef: 'Arquitectura', role: 'Gestor de recursos', grantedBy: 'CN', at: '2026-09-01' },
-  { id: 'g4', user: 'JO', scopeType: 'project', scopeRef: 'PPV2', role: 'Colaborador (sin financial.read)', grantedBy: 'LF', at: '2026-10-28' },
-  { id: 'g5', user: 'CN', scopeType: 'org', scopeRef: 'Organización Asserta', role: 'platform.admin + audit.read (sin project.read)', grantedBy: 'Comité IT', at: '2026-08-10' },
+  { id: 'g1', user: 'LF', scopeType: 'project', scopeRef: 'PPV2', role:'financial.read',includesRestricted:false,reason:'Seguimiento financiero sintético',expiresAt:'2026-12-31',approvedBy:'NE',origin:'standard',grantedBy:'MP', at: '2026-10-25' },
+  { id: 'g2', user: 'LF', scopeType: 'project', scopeRef: 'AUDA (restringido)', role:'project.read',includesRestricted:true,reason:'Acceso sintético',expiresAt:'2026-12-31',approvedBy:'NE',origin:'standard',grantedBy:'MP', at: '2026-11-14' },
+  { id: 'g3', user: 'MP', scopeType: 'team', scopeRef: 'Arquitectura', role:'resource.capacity.read',includesRestricted:false,reason:'Capacidad sintética',expiresAt:'2026-12-31',approvedBy:'NE',origin:'standard',grantedBy:'LF', at: '2026-09-01' },
+  { id: 'g4', user: 'JO', scopeType: 'project', scopeRef: 'PPV2', role:'project.read',includesRestricted:false,reason:'Acceso sintético',expiresAt:'2026-12-31',approvedBy:'MP',origin:'standard',grantedBy:'LF', at: '2026-10-28' },
+  { id: 'g5', user: 'CN', scopeType: 'org', scopeRef: 'Organización Asserta', role:'platform.admin',includesRestricted:false,reason:'Administración sintética',expiresAt:'2026-12-31',approvedBy:'MP',origin:'standard',grantedBy:'LF', at: '2026-08-10' },
+  {id:'g6',user:'LF',scopeType:'project',scopeRef:'PPV2',role:'financial.write',includesRestricted:false,reason:'Synthetic budget editing',expiresAt:'2026-12-31',approvedBy:'NE',origin:'standard',grantedBy:'MP',at:'2026-11-25'},
+  {id:'g7',user:'CN',scopeType:'org',scopeRef:'Organizacion Asserta',role:'audit.read',includesRestricted:false,reason:'Synthetic explicit audit access',expiresAt:'2026-12-31',approvedBy:'MP',origin:'standard',grantedBy:'LF',at:'2026-11-25'},
 ];
 
 // Los 7 recorridos interactivos guiados
@@ -603,6 +612,7 @@ export const SCREENS = [
   { id: '17', file: 'integraciones.html', name: 'Integraciones Teams y Jira', group: 'Gobierno IT', desc: 'Teams Workflows (tenant vs aviso Anyone, cola/DLQ) y Jira Cloud solo lectura (OAuth 3LO, linkOnly por defecto vs metadata).' },
 ];
 
+SCREENS.push({id:'18',file:'historial-proyecto.html',name:'Historial del proyecto',group:'Proyecto PPV2',desc:'RF-33; origen y permisos separados para valores economicos.'});
 export const fmtEur = (n) => {
   if (n == null || Number.isNaN(n)) return '—';
   return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);

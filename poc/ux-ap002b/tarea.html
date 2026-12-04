@@ -123,6 +123,7 @@ if (estado) {
     if (activeTab === 'detalle') {
       tabContent = el('div', { class: 'card' },
         el('div', { class: 'card-h' }, el('h2', {}, 'Ficha y programación'), statusBadge(m.status)),
+        m.status==='completada'?el('button',{class:'btn',type:'button',onclick:()=>{const reason=prompt('Motivo de reapertura (obligatorio, sin datos sensibles)');if(!reason?.trim())return;m.status='en_curso';m.progress=0;m.actualFinish=null;m.reopenReason=reason.trim();toast('Reapertura simulada: motivo registrado y fin real retirado');render();}},'Reabrir con motivo'):null,
         conflicts.length
           ? el('div', { class: 'banner is-danger', role: 'alert' }, icon('triangle-alert'), el('div', {},
               el('strong', {}, 'Conflicto de planificación reconocido'),
@@ -132,6 +133,7 @@ if (estado) {
         el('dl', { class: 'p-dl' },
           el('dt', {}, 'Responsable'), el('dd', {}, el('span', { class: 'p-person' }, avatar(DEMO.people, m.responsible, 'av-xs'), DEMO.people[m.responsible]?.name ?? 'Sin responsable')),
           el('dt', {}, 'Colaboradores'), el('dd', {}, m.collaborators.length ? el('div', { class: 'p-people' }, ...m.collaborators.map((c) => el('span', { class: 'p-person' }, avatar(DEMO.people, c, 'av-xs'), DEMO.people[c].name))) : el('span', { class: 'dim' }, 'Sin colaboradores')),
+          el('dt',{},'Prioridad'),el('dd',{},el('select',{'aria-label':'Prioridad',disabled:!role.caps.projectWrite,onchange:e=>{m.priority=e.target.value;toast('Prioridad actualizada (simulada)');}},...['baja','normal','alta','urgente'].map(priority=>el('option',{value:priority,selected:(m.priority??'normal')===priority},priority)))),
           el('dt', {}, 'Modo'), el('dd', {}, el('span', { class: 'badge' }, CLASS[t.class]), t.class === 'MANUAL' ? ' · Fecha fijada manualmente' : ' · Recálculo automático por motor'),
           el('dt', {}, 'Fechas plan'), el('dd', { class: 'num' }, `${fmtShort(t.start)} – ${fmtShort(t.finish)}`),
           el('dt', {}, 'Hechos reales'), el('dd', { class: 'num' }, inp?.actualStart ? `${fmtShort(inp.actualStart)} – ${inp.actualFinish ? fmtShort(inp.actualFinish) : 'en curso'}` : 'Sin inicio real registrado'),

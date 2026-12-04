@@ -439,3 +439,25 @@ test('AP-014.1: same-parent reorder over HTTP keeps IDs and WBS links', async ({
   expect(after.tasks.map((t) => t.id).sort()).toEqual(before.tasks.map((t) => t.id).sort());
   expect(after.tasks.find((t) => t.id === sid('task', 3))?.parentId).toBe(sid('task', 1));
 });
+
+test('AP-015a OIDC/Graph session reads authorized home; logout revokes subsequent reads', async ({
+  page,
+}) => {
+  await login(page);
+  const r = await page.request.get('/api/v1/me/home');
+  expect(r.status()).toBe(200);
+  expect(r.headers()['cache-control']).toBe('no-store');
+  const home = await r.json();
+  expect(home.user.id).toBe(sid('user', 3));
+  expect(home.projects.some((p: { code: string }) => p.code === 'AUDA')).toBe(false);
+  expect(JSON.stringify(home)).not.toContain('estimatedEffortMinutes');
+  const me = await (await page.request.get('/api/v1/me')).json();
+  expect(
+    (
+      await page.request.post('/api/v1/auth/logout', {
+        headers: { origin, 'x-asserta-csrf': me.csrfToken },
+      })
+    ).status(),
+  ).toBe(204);
+  expect((await page.request.get('/api/v1/me/home')).status()).toBe(401);
+});

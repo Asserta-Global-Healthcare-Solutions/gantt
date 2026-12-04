@@ -18,7 +18,7 @@
 </main>
 <script type="module">
 import { el, icon, avatar } from '../ux-ap002a/shared/util.js';
-import { PEOPLE_EXT, HEATMAP_DAYS, RESOURCE_ROWS } from './shared/data-ext.js';
+import { PEOPLE_EXT, HEATMAP_DAYS, RESOURCE_ROWS, resourceCapacity } from './shared/data-ext.js';
 import { mountShell, makeMasthead, readItem, extendedStateBlock } from './shared/shell.js';
 
 const { role, bindNavToggle, estado } = mountShell({ navKey: 'recursos' });
@@ -29,13 +29,13 @@ const { header, navBtn } = makeMasthead({
   kickerParts: [el('span', {}, '04 Recursos y capacidad')],
   title: 'Recursos y capacidad',
   dateline: [
-    el('span', {}, 'Capacidad base: 8 h/día (calendario L–V · Europe/Madrid)'),
+    el('span', {}, 'Capacidad por recurso y fecha: calendario versionado y excepciones (sintético)'),
     el('span', {}, 'La sobrecarga avisa sin reprogramar fechas automáticamente'),
     el('span', {}, 'Ausencias con código mínimo (sin motivos médicos)'),
   ],
   reads: [
     readItem('Recursos', String(RESOURCE_ROWS.length), '6 + 1 virtual'),
-    readItem('Sobrecargas', '5', 'días-persona', 'warn', 'Jornadas > 8 h/día en MP (9,5 h) y JO (10 h / 9 h).'),
+    readItem('Sobrecargas', '5', 'días-persona', 'warn', 'Jornadas que superan los minutos disponibles del calendario del recurso.'),
     readItem('Ausencias', '3', 'días', '', 'Códigos VAC / AUS sin información clínica.'),
   ],
 });
@@ -77,7 +77,7 @@ if (estado) {
     el('label', { class: 'field' }, icon('users'), selTeam),
     redactBtn,
     el('span', { class: 'sp' }),
-    el('span', { class: 'badge badge-warn' }, icon('triangle-alert'), 'Sobrecarga > 8 h/día (solo aviso)')
+    el('span', { class: 'badge badge-warn' }, icon('triangle-alert'), 'Sobrecarga > capacidad del recurso en esa fecha (solo aviso)')
   );
 
   function fmtItem(text) {
@@ -110,13 +110,13 @@ if (estado) {
               )
             ),
             ...r.days.map((d, idx) => {
-              const cls = d.abs ? 'abs' : d.h > r.capDay ? 'over' : d.h === r.capDay ? 'high' : d.h > 0 ? 'ok' : '';
+              const cls = d.abs ? 'abs' : d.h > resourceCapacity(r,idx) ? 'over' : d.h === resourceCapacity(r,idx) ? 'high' : d.h > 0 ? 'ok' : '';
               const label = d.abs ? d.abs : `${String(d.h).replace('.', ',')}h`;
               return el('td', {},
                 el('button', {
                   type: 'button',
                   class: `h-cell ${cls}`,
-                  'aria-label': `${p.name} el ${HEATMAP_DAYS[idx].iso}: ${d.abs ? `ausencia ${d.abs}` : `${d.h} horas de ${r.capDay}`}`,
+                  'aria-label': `${p.name} el ${HEATMAP_DAYS[idx].iso}: ${d.abs ? `ausencia ${d.abs}` : `${d.h} horas de ${resourceCapacity(r,idx)}`}`,
                   onclick: () => { selected = { person: r.id, dayIdx: idx }; render(); },
                 }, label)
               );
@@ -136,8 +136,8 @@ if (estado) {
           const p = PEOPLE_EXT[r.id];
           const w1 = r.days.slice(0, 5).reduce((s, d) => s + d.h, 0);
           const w2 = r.days.slice(5, 10).reduce((s, d) => s + d.h, 0);
-          const cap1 = r.days.slice(0, 5).filter((d) => !d.abs).length * r.capDay;
-          const cap2 = r.days.slice(5, 10).filter((d) => !d.abs).length * r.capDay;
+          const cap1 = r.days.slice(0,5).reduce((sum,d,i)=>sum+(d.abs?0:resourceCapacity(r,i)),0);
+          const cap2 = r.days.slice(5,10).reduce((sum,d,i)=>sum+(d.abs?0:resourceCapacity(r,i+5)),0);
           return el('tr', {},
             el('td', {}, el('span', { class: 'p-person' }, avatar(PEOPLE_EXT, r.id, 'av-xs'), p.name, r.virtual ? el('span', { class: 'badge' }, 'Virtual') : null)),
             el('td', {}, el('span', { class: `h-cell ${w1 > cap1 ? 'over' : w1 === cap1 ? 'high' : 'ok'}` }, `${w1} / ${cap1} h`)),
@@ -169,7 +169,7 @@ if (estado) {
               el('h2', { id: 'h-det' }, `Desglose: ${selPerson.name} · ${selDate.dow} ${selDate.lbl}`),
               selDay.abs
                 ? el('span', { class: 'badge' }, `Ausencia ${selDay.abs}`)
-                : el('span', { class: `badge ${selDay.h > selRow.capDay ? 'badge-warn' : 'badge-ok'}` }, `${selDay.h} h / ${selRow.capDay} h`)
+                : el('span', { class: `badge ${selDay.h > resourceCapacity(selRow,selected.dayIdx) ? 'badge-warn' : 'badge-ok'}` }, `${selDay.h} h / ${resourceCapacity(selRow,selected.dayIdx)} h`)
             ),
             selDay.items.length
               ? el('ul', { class: 'p-deps' }, ...selDay.items.map((it) => el('li', { style: 'grid-template-columns:1fr' }, el('span', {}, fmtItem(it)))))
@@ -181,9 +181,9 @@ if (estado) {
           el('section', { class: 'card', 'aria-labelledby': 'h-leg' },
             el('div', { class: 'card-h' }, el('h2', { id: 'h-leg' }, 'Leyenda y privacidad de ausencias')),
             el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' },
-              el('span', { class: 'h-cell ok' }, '1–7 h · Disponible'),
-              el('span', { class: 'h-cell high' }, '8 h · Completo'),
-              el('span', { class: 'h-cell over' }, '> 8 h · Sobrecarga'),
+              el('span', { class: 'h-cell ok' }, 'Menos de capacidad diaria · Disponible'),
+              el('span', { class: 'h-cell high' }, 'Capacidad diaria · Completo'),
+              el('span', { class: 'h-cell over' }, '> Capacidad diaria · Sobrecarga'),
               el('span', { class: 'h-cell abs' }, 'VAC / AUS · Ausencia')
             ),
             el('p', { class: 'dim', style: 'font-size:13px' }, 'Las ausencias se modelan exclusivamente con código mínimo (VAC vacaciones, AUS ausencia general). Prohibido registrar motivos médicos o bajas clínicas (R-08).')

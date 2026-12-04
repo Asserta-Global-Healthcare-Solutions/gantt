@@ -4,6 +4,7 @@ import { initTooltips } from '../../ux-ap002a/shared/tooltip.js';
 import { initTheme, stateFromQuery, el, icon, avatar } from '../../ux-ap002a/shared/util.js';
 import { ROLES, TOURS } from './data-ext.js';
 
+// P1-10: roles del prototipo son exclusivamente simulados; producto no usa este selector.
 const ROLE_KEY = 'ap002b-role';
 const THEME_KEY = 'ap002b-theme';
 const PREF_KEY = 'ap002b-prefs';

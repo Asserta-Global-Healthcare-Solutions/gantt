@@ -84,3 +84,14 @@ test('AP-013: production project routes cannot authenticate spoofed identity wit
     expect(response.headers()['cache-control']).toBe('no-store');
   }
 });
+
+test('AP-015a home fails closed without configuration and ignores spoofed identities', async ({
+  request,
+}) => {
+  const response = await request.get('/api/v1/me/home?userId=synthetic', {
+    headers: { 'x-user-id': 'synthetic', 'x-role': 'platform.admin' },
+  });
+  expect(response.status()).toBe(503);
+  expect(await response.json()).toMatchObject({ code: 'HOME_UNAVAILABLE' });
+  expect(response.headers()['cache-control']).toBe('no-store');
+});

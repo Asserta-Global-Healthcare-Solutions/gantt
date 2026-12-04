@@ -38,7 +38,7 @@ const { header, navBtn } = makeMasthead({
   title: 'Administración de plataforma',
   dateline: [
     el('span', {}, 'Identidad por tid + oid de Microsoft Entra ID (nunca por email)'),
-    el('span', {}, 'platform.admin NO concede project.read · autoasignación prohibida (ADR-003)'),
+    el('span', {}, 'platform.admin NO concede project.read · autoasignación prohibida (ADR-004)'),
   ],
   reads: [
     readItem('Usuarios', String(users.length)),
@@ -69,13 +69,11 @@ if (estado) {
       const scopeRef = e.currentTarget.querySelector('#gr-ref').value;
       const grantRole = e.currentTarget.querySelector('#gr-role').value;
       if (targetUser === role.userId) {
-        selfAssignErr = `Autoasignación bloqueada (ADR-003): el actor actual (${role.name}) no puede concederse grants a sí mismo. Intento registrado como DENY en auditoría.`;
+        selfAssignErr = `Autoasignación bloqueada (ADR-004): el actor actual (${role.name}) no puede concederse grants a sí mismo. Intento registrado como DENY en auditoría.`;
         render();
         return;
       }
-      grants.unshift({ id: `g-${Date.now()}`, user: targetUser, scopeType, scopeRef, role: grantRole, grantedBy: role.userId, at: '2026-11-25' });
-      render();
-      toast(`Grant con alcance ${scopeType}:${scopeRef} concedido a ${PEOPLE_EXT[targetUser]?.name}`);
+      toast('Concesion pendiente de flujo aprobado; no se ha creado un grant');
     } },
       el('div', { class: 'form-field' }, el('label', { for: 'gr-user' }, 'Usuario destinatario'),
         el('select', { id: 'gr-user' }, ...users.map((u) => el('option', { value: u.id }, `${PEOPLE_EXT[u.id]?.name} (${u.oid})${u.id === role.userId ? ' — tú (bloqueado)' : ''}`)))
@@ -84,16 +82,20 @@ if (estado) {
         el('select', { id: 'gr-scope' }, el('option', { value: 'project' }, 'project (proyecto específico)'), el('option', { value: 'team' }, 'team (equipo)'), el('option', { value: 'org' }, 'org (organización)'))
       ),
       el('div', { class: 'form-field' }, el('label', { for: 'gr-ref' }, 'Recurso destino'), el('input', { id: 'gr-ref', type: 'text', value: 'PPV2', required: true })),
-      el('div', { class: 'form-field' }, el('label', { for: 'gr-role' }, 'Capability / Rol'),
+      el('div', { class: 'form-field' }, el('label', { for: 'gr-role' }, 'Capability explícita (no rol de miembro)'),
         el('select', { id: 'gr-role' },
-          el('option', {}, 'Colaborador (project.read)'),
-          el('option', {}, 'Editor del plan (project.write)'),
-          el('option', {}, 'Control financiero (financial.read)'),
-          el('option', {}, 'Gestor de recursos (team.capacity.read)')
+          el('option', {}, 'project.read'),
+          el('option', {}, 'project.export'),
+          el('option', {}, 'financial.read'),
+          el('option', {}, 'resource.capacity.read')
         )
       ),
+      el('div',{class:'form-field'},el('label',{for:'gr-reason'},'Motivo (obligatorio)'),el('input',{id:'gr-reason',required:true})),
+      el('div',{class:'form-field'},el('label',{for:'gr-expiry'},'Caducidad'),el('input',{id:'gr-expiry',type:'date',required:true})),
+      el('div',{class:'form-field'},el('label',{for:'gr-approver'},'Aprobador distinto de actor y destinatario'),el('input',{id:'gr-approver',readonly:true,value:'Pendiente del flujo aprobado'})),
+      el('label',{},el('input',{type:'checkbox',id:'gr-restricted'}),' includesRestricted (no implícito)'),
       el('div', { class: 'form-field full', style: 'display:flex;justify-content:flex-end' },
-        el('button', { type: 'submit', class: 'btn btn-primary' }, icon('shield'), 'Conceder grant con alcance')
+        el('button', { type:'submit',class:'btn btn-primary',disabled:true,title:'Concesión pendiente del flujo aprobado AP-011b; no se simula aprobación' }, icon('shield'), 'Concesión pendiente de aprobación')
       )
     );
 
@@ -103,7 +105,7 @@ if (estado) {
           ? el('div', { class: 'banner is-info' }, icon('info'), el('div', {}, el('strong', {}, 'Vista de evaluación de Administración'), el('p', {}, 'En servidor esta vista exige platform.admin. Cambia el selector de rol en el pie izquierdo a «Admin IT» para operar como titular o a «Miembro» para comprobar el bloqueo 403.')))
           : null,
         el('div', { class: 'banner is-warn', role: 'note' }, icon('shield-alert'), el('div', {},
-          el('strong', {}, 'Principio de mínimo privilegio (ADR-003)'),
+          el('strong', {}, 'Principio de mínimo privilegio (ADR-004)'),
           el('p', {}, 'platform.admin gestiona usuarios, equipos, calendarios corporativos y grants, pero NO concede project.read ni financial.read. Está prohibida la autoasignación de grants.')
         )),
         el('section', { class: 'card', 'aria-labelledby': 'h-usr' },
@@ -131,11 +133,12 @@ if (estado) {
             selfAssignErr ? el('div', { class: 'banner is-danger', role: 'alert' }, icon('ban'), el('div', {}, el('strong', {}, 'Operación denegada'), el('p', {}, selfAssignErr))) : null,
             grantForm,
             el('div', { class: 'tbl-wrap' }, el('table', { class: 'dtable' },
-              el('thead', {}, el('tr', {}, ...['Usuario', 'Alcance', 'Rol / Capability', 'Concedido por'].map((h) => el('th', { scope: 'col' }, h)))),
+              el('thead', {}, el('tr', {}, ...['Usuario', 'Alcance', 'Capability', 'Origen / aprobador / caducidad / alcance restringido / motivo', 'Concedido por'].map((h) => el('th', { scope: 'col' }, h)))),
               el('tbody', {}, ...grants.map((g) => el('tr', {},
                 el('td', {}, PEOPLE_EXT[g.user]?.name ?? g.user),
                 el('td', { class: 'num' }, `${g.scopeType}:${g.scopeRef}`),
                 el('td', {}, g.role),
+                el('td', {}, `${g.origin} / ${g.approvedBy} / ${g.expiresAt} / ${g.includesRestricted} / ${g.reason}`),
                 el('td', { class: 'num' }, `${g.grantedBy} · ${g.at}`)
               )))
             ))

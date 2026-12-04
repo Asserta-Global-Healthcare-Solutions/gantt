@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Historial del proyecto — Asserta Projects</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../ux-ap002a/shared/base.css"><link rel="stylesheet" href="../ux-ap002a/c/c.css"><link rel="stylesheet" href="shared/ap002b.css"></head>
+<body><nav id="nav"></nav><main class="page-main"><div id="masthead-slot"></div><div class="page-scroll" id="content"></div></main>
+<script type="module">
+import { el } from '../ux-ap002a/shared/util.js';
+import { HISTORY_EXT } from './shared/data-ext.js';
+import { mountShell,makeMasthead,extendedStateBlock } from './shared/shell.js';
+const { role,bindNavToggle }=mountShell({navKey:'proyectos'});
+const { header,navBtn }=makeMasthead({kickerParts:[el('a',{href:'proyectos.html'},'02 Proyectos'),el('span',{},'/ PPV2 / Historial')],title:'Historial del proyecto',dateline:[el('span',{},'Prototipo sintético · RF-33 · /projects/:id/history')],reads:[]});
+document.querySelector('#masthead-slot').replaceWith(header);bindNavToggle(navBtn);
+const content=document.querySelector('#content');
+if(!role.caps.projectRead) content.replaceChildren(extendedStateBlock('sinpermiso'));
+else content.replaceChildren(el('section',{class:'card'},el('h2',{},'Cambios por revisión'),el('p',{},'Origen: auditoría funcional; valores económicos solo desde economic_history con financial.read. Sin tokens ni cuerpos de comentarios.'),el('ol',{},...Object.entries(HISTORY_EXT).flatMap(([task,events])=>events.filter(e=>!e.financial||role.caps.financialRead).map(e=>el('li',{},el('a',{href:`tarea.html?task=${task}#historial`},`${task} · ${e.action??e.field??'Cambio registrado'}`)))))));
+</script></body></html>

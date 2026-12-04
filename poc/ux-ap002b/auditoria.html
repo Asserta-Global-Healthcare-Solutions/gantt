@@ -68,9 +68,9 @@ if (estado) {
     ...uniq('project').map((p) => el('option', { value: p }, p))
   );
   const selRes = el('select', { 'aria-label': 'Resultado', onchange: (e) => { filter.result = e.target.value; render(); } },
-    el('option', { value: '' }, 'ALLOW + DENY'),
+    el('option', { value: '' }, 'ALLOW + DENY + ERROR'),
     el('option', { value: 'ALLOW' }, 'ALLOW'),
-    el('option', { value: 'DENY' }, 'DENY')
+    el('option', { value:'DENY' }, 'DENY'),el('option',{value:'ERROR'},'ERROR')
   );
   const inCorr = el('input', { type: 'search', placeholder: 'correlationId…', 'aria-label': 'Filtrar por correlationId', oninput: (e) => { filter.corr = e.target.value; render(); } });
 
@@ -98,7 +98,7 @@ if (estado) {
       el('div', { class: 'page-stack' },
         el('div', { class: 'banner is-info', role: 'note' }, icon('scroll-text'), el('div', {},
           el('strong', {}, 'Diferencia frente al historial funcional (RF-33)'),
-          el('p', {}, 'Este registro es estrictamente append-only para trazabilidad de seguridad (accesos ALLOW/DENY, revocación de sesiones, break-glass y commits). Nunca almacena tokens OAuth, secretos ni textos libres de comentarios.')
+          el('p', {}, 'Este registro es estrictamente append-only para trazabilidad de seguridad (accesos ALLOW/DENY/ERROR, revocación de sesiones, break-glass y commits). Nunca almacena tokens OAuth, secretos ni textos libres de comentarios.')
         )),
         rows.length === 0
           ? extendedStateBlock('vacio', { vacioTitle: 'Ningún evento coincide con el filtro', vacioCta: 'Limpiar filtros', vacioHref: 'auditoria.html' })
