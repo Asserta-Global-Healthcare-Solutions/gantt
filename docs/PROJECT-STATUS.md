@@ -1,10 +1,10 @@
 # Estado del proyecto — punto de recuperación
 
-Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de continuar.
+Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de continuar.
 
 ## Estado real y siguiente trabajo
 
-- Continuidad actual: base AP-019 forward verificada localmente, publicación en curso; AP-019 sigue En curso para gate del motor integrado tras AP-020. Siguiente AP-020 y AP-017; AP-014 sigue abierto hasta persistencia con AP-021.
+- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; PR #19 abierta; CI pendiente. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `93c1545`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
@@ -60,6 +60,14 @@ Actualizado: 2026-12-03. Fuente de recuperación; comprobar siempre Git antes de
 - 681 pruebas pasadas/53 fixtures futuros omitidos;19 golden completos activados y28 proyecciones rotuladas sin completar CPM.3/3 Node/Chromium,185 entradas forward. Cobertura focalizada98.25% ramas; lint/typecheck/build0. Fallos y correcciones reales en entrega. Sin dependencias/lockfile nuevos.
 - Rendimiento pipeline actual1000/2000: p95 inicial591.32ms rojo; perfil/optimización radix+bitsets y SHA/serialización llevan a40.2035ms con misma huella/checksum/dataset y gate50ms intacto. Artifact CI incluye ambos informes. No se atribuye a motor completo con rollup/CPM.
 - AP-019 permanece En curso: base habilita AP-020 y gate integrado se repite después, antes de AP-022. AP-014 sigue abierto hasta AP-021. AP-017 genérico disponible; P-04/P-15/P-34/P-35 y revisión de golden1.1.1 pendientes, sin gates corporativos aprobados.
+
+## Continuidad AP-020 (2026-12-04)
+
+- Rama feat/AP-020-group-rollup, worktree C:/repositorios/gantt/wt/ap020, base92ce661: PR18/AP-019 fusionada externamente, comprobada por API. [Plan](f0/AP-020-plan.md), [entrega y revisión separada no independiente](f0/AP-020-entrega.md). [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta con implementación3b30695; CI pendiente. Sin merge ni despliegue por el agente.
+- schedulePlan compone forward y rollup iterativo: fechas de hojas incluidos hitos, progreso directo sin mezclar esfuerzo/duración, BigInt/half-up exactos, vacíos null, avisos deadline de grupo. Sin CPM ficticio ni DB/UI/endpoints/dependencias nuevos.
+- 701 pruebas pasadas/45 fixtures futuros omitidos; WBS-01..07 y grupo1.1.1 activos sin modificar fixtures; propiedad200 casos con oráculo enumerativo,10000 niveles y límites numéricos. Cobertura focalizada100% ramas55/55. Isomorfía4/4 Node/Chromium,185 entradas rollup; lint/typecheck/build exit0. Fallos reales y correcciones en entrega.
+- Gate integrado AP-019 local:1000 filas (900 hojas+100 grupos),2000 vínculos,20 calentamientos/50 muestras, p50=22.6956/p95=33.4762ms,max107.1036,exit0. Dos mediciones previas p95=79.5277/68.0275ms fallaron, conservadas; variabilidad explícita, sin cambiar gate50ms ni input. Forward mantiene hash/checksum y p95=22.3266ms. CI pendiente; no se atribuye a API/CPM completo.
+- AP-020 técnico en revisión; AP-019 gate integrado verificado localmente, publicación/CI pendientes. AP-014 sigue abierto hasta AP-021; siguiente AP-017 genérico. P-04/P-15/P-34/P-35 y revisión golden1.1.1 siguen pendientes. Root main y archivo ajeno apps/web/AGENTS.md preservados; trabajo solo en worktree.
 
 ## Evidencia local AP-010 (2026-12-02)
 

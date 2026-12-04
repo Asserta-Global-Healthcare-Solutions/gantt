@@ -46,3 +46,5 @@ Implementación AP-018 (2026-12-03): validateProjectInput valida24 reglas previa
 
 
 Base AP-019 (2026-12-03): scheduleForward calcula hojas/hitos, conflictos/avisos y huella SHA256 canónica, fase forward sin rollup/CPM. [Evidencia](f0/AP-019-entrega.md):19 golden completos antes omitidos y28 proyecciones forward explícitas;53 casos futuros siguen omitidos. AP-020 añade grupos y se repite benchmark integrado antes de AP-022; AP-027 añade CPM. AP-019 no se cierra por medir únicamente esta fase.
+
+AP-020 (2026-12-04): schedulePlan compone forward con rollup iterativo de grupos y progreso exacto sobre hojas, fase rollup sin CPM. [Evidencia](f0/AP-020-entrega.md):701 pruebas/45 casos futuros omitidos,4 Node/Chromium,100% ramas focalizadas. Gate integrado AP-019 local p95=33.4762ms; variabilidad/fallos anteriores registrados, CI pendiente. API/persistencia AP-021 y CPM AP-027 conservan su alcance.

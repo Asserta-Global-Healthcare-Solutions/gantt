@@ -123,3 +123,5 @@ Seguimiento AP-018 (2026-12-03): [plan](f0/AP-018-plan.md), [entrega](f0/AP-018-
 
 
 Seguimiento AP-019 (2026-12-03): [base forward y evidencia](f0/AP-019-entrega.md), [plan](f0/AP-019-plan.md).681 pruebas/53 fixtures futuros omitidos,3 isomorfía,98.25% ramas focalizadas. Pipeline actual1000/2000 p95=40.2035ms tras correcciones medidas, sin cambiar gate50ms/dataset; se repite con rollup AP-020 antes de AP-022. AP-019 sigue En curso, sin retirar criterios ni declarar motor/CPM completo; AP-020 consume la base forward y no espera cierre del benchmark integrado.
+
+Seguimiento AP-020 (2026-12-04): [rollup y gate integrado](f0/AP-020-entrega.md), [plan](f0/AP-020-plan.md).701 pruebas/45 omitidas,4 isomorfía y100% ramas focalizadas. Gate AP-019 integrado1000 filas/2000 vínculos p95=33.4762ms,exit0; medidas fallidas/variabilidad registradas. AP-019/AP-020 técnicamente en revisión, CI pendiente. AP-014 permanece abierto; siguiente AP-017/AP-021.
