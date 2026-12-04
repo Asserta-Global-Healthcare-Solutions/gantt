@@ -1,5 +1,7 @@
 # AP-014.1 — Base WBS y metadatos de tareas
 
+Actualización2026-12-04: [AP-021](AP-021-entrega.md) conecta y verifica persistencia de creación/archivo/restauración/WBS/hechos/fechas/rollup mediante preview/commit autoritativo. AP-014 pasa a revisión técnica/humana; la entrega parcial y evidencia histórica siguientes describen el estado del2026-12-03. No se da por implementada la UX del Gantt ni aprobadas decisiones corporativas.
+
 2026-12-03. RF-04/RF-05/RF-13/RF-14; RNF-01/06/10/11. Rama feat/AP-014-task-domain, worktree C:/repositorios/gantt/wt/ap014. Base main56a87d8 (PR15 fusionada externamente por BilalGates, API verificada). Plan revisado bajo autorización permanente de AGENTS.md. [PR #16](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/16) abierta para revisión humana. CI de implementación 84ffb0b [47077945191](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47077945191) success en quality/supply-chain/database/e2e. El commit posterior solo registra esta evidencia; no se atribuye a ese commit la CI anterior. Sin merge ni despliegue por el agente.
 
 **AP-014 permanece abierto.** Se entrega su base de contratos/operaciones WBS, consulta, metadatos y reordenación sin impacto. La persistencia de creación/archivo, jerarquía, hechos, fechas y rollup se conecta tras AP-018..021. No se declaran completos RF-04/RF-05 ni los25 errores globales del motor; no se crean fechas ficticias para adelantar el cierre.

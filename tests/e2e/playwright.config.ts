@@ -5,6 +5,7 @@ const port = 3100;
 // AP-007: solo Chromium. Safari/Firefox (P-30) quedan aplazados a AP-015a y AP-052.
 export default defineConfig({
   testDir: '.',
+  outputDir: '../../test-results/next-e2e',
   testMatch: '**/*.spec.ts',
   testIgnore: '**/auth.spec.ts',
   fullyParallel: true,

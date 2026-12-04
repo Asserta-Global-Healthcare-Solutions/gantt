@@ -1,4 +1,6 @@
 import { createTasks } from '../tasks/service.ts';
+import { createPlans } from '../plan/service.ts';
+import { createPlanHandlers } from '../plan/handlers.ts';
 import { createCalendars } from '../calendars/service.ts';
 import { createCalendarHandlers } from '../calendars/handlers.ts';
 import { createTaskHandlers } from '../tasks/handlers.ts';
@@ -89,6 +91,20 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
           clock,
         );
       return {
+        plans: (actorId, correlationId) =>
+          createPlans(
+            db,
+            { orgId: organization.id, actorId, correlationId },
+            clock,
+            Buffer.from(config.AUTH_LOGIN_KEY_HEX, 'hex'),
+            () =>
+              logger.warn({
+                code: 'PREVIEW_MISMATCH',
+                metric: 'preview_mismatch',
+                value: 1,
+                correlationId,
+              }),
+          ),
         calendars: (actorId, correlationId) =>
           createCalendars(db, { orgId: organization.id, actorId, correlationId }, clock),
         tasks: (actorId, correlationId) =>
@@ -147,3 +163,4 @@ export const projectHandlers = createProjectHandlers(resolveRuntime);
 
 export const taskHandlers = createTaskHandlers(resolveRuntime);
 export const calendarHandlers = createCalendarHandlers(resolveRuntime);
+export const planHandlers = createPlanHandlers(resolveRuntime);
