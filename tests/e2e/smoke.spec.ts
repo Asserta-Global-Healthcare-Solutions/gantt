@@ -11,5 +11,5 @@ test('healthz responde ok sin cache y con cabeceras de seguridad', async ({ requ
 
 test('la portada renderiza', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Asserta Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo' })).toBeVisible();
 });

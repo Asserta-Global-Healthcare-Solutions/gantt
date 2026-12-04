@@ -1,3 +1,5 @@
+import { createHome } from '../../apps/web/server/home/service.ts';
+import { createHomeHandlers } from '../../apps/web/server/home/handlers.ts';
 import { createTasks } from '../../apps/web/server/tasks/service.ts';
 import { createPlans } from '../../apps/web/server/plan/service.ts';
 import { createPlanHandlers } from '../../apps/web/server/plan/handlers.ts';
@@ -265,6 +267,7 @@ const check = (id: string, created: number, force: boolean, correlationId: strin
     },
   ).check(id, created, force);
 const runtime: AuthRuntime = {
+  home: (actorId) => createHome(db, { orgId, actorId }, () => now),
   plans: (actorId, correlationId) =>
     createPlans(db, { orgId, actorId, correlationId }, () => now, planSigningKey),
   tasks: (actorId, correlationId) => createTasks(db, { orgId, actorId, correlationId }, () => now),
@@ -289,6 +292,7 @@ const runtime: AuthRuntime = {
   operationalError: () => {},
 };
 const handlers = createAuthHandlers(async () => runtime);
+const homeHandlers = createHomeHandlers(async () => runtime);
 const planSigningKey = randomBytes(32);
 const plans = createPlanHandlers(async () => runtime);
 const projects = createProjectHandlers(async () => runtime);
@@ -354,6 +358,7 @@ const application = createServer(async (req, res) => {
     if (path === '/api/v1/auth/login') response = await handlers.login(request);
     else if (path === '/api/v1/auth/callback') response = await handlers.callback(request);
     else if (path === '/api/v1/auth/logout') response = await handlers.logout(request);
+    else if (path === '/api/v1/me/home') response = await homeHandlers.get(request);
     else if (path === '/api/v1/me') response = await handlers.me(request);
     else if (path === '/api/v1/projects')
       response = await projects.handle(request, req.method === 'POST' ? 'create' : 'list');

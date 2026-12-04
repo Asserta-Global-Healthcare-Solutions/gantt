@@ -1,5 +1,4 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource-variable/jetbrains-mono';
-
-/* Tokens C - Asserta: AP-015a. Este fichero solo prueba la cadena de build en AP-007. */
+@import '@asserta/ui/asserta.css';

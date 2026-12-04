@@ -35,7 +35,7 @@ const { header, navBtn } = makeMasthead({
     el('span', {}, 'Proyectos restringidos marcados con candado'),
   ],
   reads: [
-    readItem('Activos', String(list.filter((p) => p.status !== 'archivado').length), '', '', 'Proyectos visibles para tu usuario en estado activo o en riesgo.'),
+    readItem('Activos', String(list.filter((p) => p.status !== 'archivado').length), '', '', 'Proyectos visibles para tu usuario en estado no archivado.'),
     readItem('En riesgo', String(list.filter((p) => p.health === 'red').length), '', 'danger', 'Proyectos con hito vencido o desviación crítica.'),
     readItem('Restringidos', String(list.filter((p) => p.restricted).length), '', '', 'Proyectos con lista de acceso explícita (P-13).'),
   ],
@@ -67,7 +67,7 @@ if (estado) {
   const selStatus = el('select', { 'aria-label': 'Estado', onchange: (e) => { state.status = e.target.value; render(); } },
     el('option', { value: '' }, 'Todos los estados'),
     el('option', { value: 'activo' }, 'Activo'),
-    el('option', { value: 'en_riesgo' }, 'En riesgo'),
+    el('option', { value:'borrador' }, 'Borrador'), el('option', { value:'en_pausa' }, 'En pausa'), el('option', { value:'completado' }, 'Completado'),
     el('option', { value: 'archivado' }, 'Archivado')
   );
   const selClient = el('select', { 'aria-label': 'Área / cliente', onchange: (e) => { state.client = e.target.value; render(); } },
@@ -111,7 +111,7 @@ if (estado) {
 
   function render() {
     const rows = filtered();
-    const statusLabel = { activo: 'Activo', en_riesgo: 'En riesgo', archivado: 'Archivado' };
+    const statusLabel = { activo:'Activo',borrador:'Borrador',en_pausa:'En pausa',completado:'Completado',archivado:'Archivado' };
     content.replaceChildren(
       el('div', { class: 'page-stack' },
         rows.length === 0
@@ -127,7 +127,7 @@ if (estado) {
                   ),
                   el('td', {}, p.client),
                   el('td', {}, p.team),
-                  el('td', {}, el('span', { class: `badge ${p.status === 'en_riesgo' ? 'badge-danger' : p.status === 'archivado' ? '' : 'badge-ok'}` }, statusLabel[p.status] ?? p.status)),
+                  el('td', {}, el('span', { class: `badge ${p.health === 'red' ? 'badge-danger' : p.status === 'archivado' ? '' : 'badge-ok'}` }, statusLabel[p.status] ?? p.status)),
                   el('td', {}, el('span', { class: `health ${p.health}` }, p.reason)),
                   el('td', { class: 'num-col' }, `${p.progress}%`),
                   el('td', { class: 'num-col' }, fmtShort(p.finishDate)),
@@ -170,7 +170,7 @@ if (estado) {
         )
       ),
       el('div', { class: 'form-field' }, el('label', { for: 'cp-owner' }, 'Propietario/a'),
-        el('select', { id: 'cp-owner' }, ...Object.entries(DEMO.people).map(([k, v]) => el('option', { value: k, selected: k === 'LF' }, `${v.name} (${v.role})`)))
+        el('input', { id:'cp-owner',readonly:true,value:role.name }), el('small', {}, 'El creador es el propietario inicial; transferencias desde Configuración.')
       ),
       el('div', { class: 'form-field' }, el('label', { for: 'cp-team' }, 'Equipo'),
         el('select', { id: 'cp-team' }, ...['Ingeniería y Producto', 'Arquitectura', 'Seguridad', 'Calidad'].map((t) => el('option', { value: t }, t)))
@@ -184,7 +184,7 @@ if (estado) {
       const code = form.querySelector('#cp-code').value.trim().toUpperCase() || 'NEW1';
       const name = form.querySelector('#cp-name').value.trim() || 'Nuevo proyecto Asserta';
       const vis = form.querySelector('#cp-vis').value;
-      const owner = form.querySelector('#cp-owner').value;
+      const owner = role.userId;
       list.unshift({
         code, name, client: 'Operaciones y Compras', team: form.querySelector('#cp-team').value,
         owner, status: 'activo', visibility: vis, restricted: vis === 'restricted',

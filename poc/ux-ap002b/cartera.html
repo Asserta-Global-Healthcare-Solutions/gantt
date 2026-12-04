@@ -135,9 +135,9 @@ if (estado) {
           el('section', { class: 'card', 'aria-labelledby': 'h-rules' },
             el('div', { class: 'card-h' }, el('h2', { id: 'h-rules' }, 'Reglas deterministas de salud (sin IA)')),
             el('dl', { class: 'p-dl' },
-              el('dt', {}, el('span', { class: 'health red' }, 'Rojo')), el('dd', {}, 'Hito vencido sin completar o desviación de presupuesto > 15 %.'),
-              el('dt', {}, el('span', { class: 'health amber' }, 'Ámbar')), el('dd', {}, 'Fin previsto > línea base o conflictos de planificación reconocidos.'),
-              el('dt', {}, el('span', { class: 'health green' }, 'Verde')), el('dd', {}, 'En plazo sobre línea base, sin hitos vencidos ni conflictos activos.')
+              el('dt', {}, el('span', { class: 'health red' }, 'Rojo')), el('dd', {}, 'Hito/plazo vencido sin completar o tarea crítica vencida.'),
+              el('dt', {}, el('span', { class: 'health amber' }, 'Ámbar')), el('dd', {}, 'Fin previsto > línea base, sobrecarga o tarea bloqueada.'),
+              el('dt', {}, el('span', { class: 'health green' }, 'Verde')), el('dd', {}, 'Sin alertas. Gris: sin plan válido o proyecto inactivo.')
             ),
             role.caps.financialRead
               ? el('p', { class: 'dim', style: 'font-size:12.5px;border-top:1px solid var(--line);padding-top:10px' }, `Presupuesto agregado visible: ${fmtEur(totalBudget)} · Real imputado: ${fmtEur(totalActual)} (PPV2 marcado como coste incompleto por recurso sin tarifa).`)

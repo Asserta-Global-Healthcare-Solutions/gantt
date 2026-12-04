@@ -78,3 +78,7 @@ Detectadas por la auditoría independiente (2026-11-30). **Se resuelven antes de
 | 11 | `horas.html` | «Hoja semanal» como unidad de aprobación; `05` modela `time_entry` por entrada | E (definir el agregado semanal en `AP-039`) |
 | 12 | `tarea.html`, `data-ext.js` | Historial con «82,00 → 84,50 €/h»: válido ahora, se lee de `economic_history` | — (resuelto por P1-8) |
 | 13 | Especificación | Faltaba la regla de no autoaprobación de horas | E (añadida en `05`, `time_entry`) |
+
+## Reconciliacion P1-10 en AP-015a (2026-12-04)
+
+[Registro por cada divergencia, fuentes y verificaciones](AP-015a-reconciliacion.md). Se corrigen propuestas contradictorias en el prototipo antes de adoptar el shell. P-15/AP-011b y agregado AP-039 conservan su bloqueo y controles inoperables, sin aprobarlos. Historial como pantalla18 a?adida a la fuente actual; galeria historica17 sin alterar su evidencia. Shell producto y capturas locales en [entrega AP-015a](AP-015a-entrega.md); cierre visual humano y P-30 siguen pendientes.

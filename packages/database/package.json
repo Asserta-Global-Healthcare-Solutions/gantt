@@ -11,7 +11,8 @@
     "./projects": "./src/projects.ts",
     "./tasks": "./src/tasks.ts",
     "./calendars": "./src/calendars.ts",
-    "./plan": "./src/plan.ts"
+    "./plan": "./src/plan.ts",
+    "./home": "./src/home.ts"
   },
   "dependencies": {
     "@asserta/contracts": "workspace:*",

@@ -83,7 +83,9 @@ if (estado) {
   }
 
   function requestMove(id, toStatus) {
-    const m = meta[id];
+    const m=meta[id];
+    if(m.kind==='milestone' && !['pendiente','completada'].includes(toStatus)){toast('Un hito solo admite Pendiente o Completada');return;}
+    if(m.status==='completada' && toStatus!=='completada'){const reason=prompt('Motivo de reapertura (obligatorio, sin datos sensibles)');if(!reason?.trim())return;m.actualFinish=null;m.reopenReason=reason.trim();}
     if (m.status === toStatus) return;
     const succs = successorsOf(id);
     const triggersFactImpact = (toStatus === 'en_curso' || toStatus === 'completada') && succs.length > 0;

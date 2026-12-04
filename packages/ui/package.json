@@ -5,6 +5,10 @@
   "type": "module",
   "description": "Sistema de diseno C - Asserta (AP-015a)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./asserta.css": "./src/asserta.css"
+  },
+  "dependencies": {
+    "lucide-static": "1.71.0"
   }
 }

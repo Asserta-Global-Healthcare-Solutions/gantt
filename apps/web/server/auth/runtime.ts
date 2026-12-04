@@ -1,4 +1,6 @@
 import { createTasks } from '../tasks/service.ts';
+import { createHome } from '../home/service.ts';
+import { createHomeHandlers } from '../home/handlers.ts';
 import { createPlans } from '../plan/service.ts';
 import { createPlanHandlers } from '../plan/handlers.ts';
 import { createCalendars } from '../calendars/service.ts';
@@ -91,6 +93,7 @@ async function resolveRuntime(): Promise<AuthRuntime | null> {
           clock,
         );
       return {
+        home: (actorId) => createHome(db, { orgId: organization.id, actorId }, clock),
         plans: (actorId, correlationId) =>
           createPlans(
             db,
@@ -164,3 +167,4 @@ export const projectHandlers = createProjectHandlers(resolveRuntime);
 export const taskHandlers = createTaskHandlers(resolveRuntime);
 export const calendarHandlers = createCalendarHandlers(resolveRuntime);
 export const planHandlers = createPlanHandlers(resolveRuntime);
+export const homeHandlers = createHomeHandlers(resolveRuntime);

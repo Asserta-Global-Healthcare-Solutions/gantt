@@ -119,12 +119,12 @@ if (estado) {
       el('span', { class: `badge ${st.cls}` }, st.label),
       el('span', { class: 'sp' }),
       editable
-        ? el('button', { type: 'button', class: 'btn btn-primary', onclick: submitSheet }, icon('send'), 'Enviar hoja para aprobación')
+        ? el('button', { type: 'button', class:'btn btn-primary',disabled:true,title:'La aprobación es por time_entry; agregado semanal pendiente AP-039',onclick:submitSheet }, icon('send'), 'Agrupación semanal pendiente de AP-039')
         : null,
-      sheet.status === 'enviada'
-        ? el('button', { type: 'button', class: 'btn btn-primary', onclick: () => { sheet.status = 'aprobada'; buildHeader(); render(); toast('Hoja S48 aprobada · tarifa congelada (v2)'); } }, icon('check'), 'Simular aprobación')
+      sheet.status==='enviada' && role.userId!=='LF'
+        ? el('button', { type: 'button', class: 'btn btn-primary', onclick: () => { sheet.status = 'aprobada'; buildHeader(); render(); toast('Hoja S48 aprobada · tarifa congelada (v2)'); } }, icon('check'), 'No se permite autoaprobar')
         : null,
-      sheet.status === 'aprobada' || sheet.status === 'enviada'
+      sheet.status === 'aprobada' || sheet.status==='enviada' && role.userId!=='LF'
         ? el('button', { type: 'button', class: 'btn', onclick: () => openReopenModal(sheet, true) }, icon('rotate-cw'), 'Reabrir con motivo')
         : null
     );
@@ -201,7 +201,7 @@ if (estado) {
                 ),
                 el('td', {},
                   el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
-                    q.status === 'enviada' ? el('button', { type: 'button', class: 'btn btn-primary', style: 'min-height:26px;font-size:12px', onclick: () => { q.status = 'aprobada'; buildHeader(); render(); toast(`Hoja de ${DEMO.people[q.person].name} aprobada · tarifa congelada`); } }, icon('check'), 'Aprobar') : null,
+                    q.status==='enviada' ? el('button', { type:'button', class:'btn', disabled:true, title:'AP-039: aprobacion por entrada pendiente' }, 'Pendiente de flujo por entrada') : null,
                     q.status === 'enviada' || q.status === 'aprobada' ? el('button', { type: 'button', class: 'btn', style: 'min-height:26px;font-size:12px', onclick: () => openReopenModal(q, false) }, icon('rotate-cw'), 'Reabrir') : null
                   )
                 )

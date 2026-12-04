@@ -18,7 +18,7 @@
 <dialog class="impact" id="dlg-cal" aria-labelledby="cal-imp-title"></dialog>
 <script type="module">
 import { el, icon, avatar } from '../ux-ap002a/shared/util.js';
-import { DEMO, PROJECTS, fmtEur } from './shared/data-ext.js';
+import { DEMO, PROJECTS, ADMIN_GRANTS, fmtEur } from './shared/data-ext.js';
 import { mountShell, makeMasthead, projectTabs, readItem, extendedStateBlock } from './shared/shell.js';
 
 const q = new URLSearchParams(location.search);
@@ -38,9 +38,7 @@ const members = [
   { id: 'AR', projectRole: 'Colaboradora', financial: false },
   { id: 'OV', projectRole: 'Colaborador', financial: false },
 ];
-const breakGlassReqs = [
-  { id: 'bg-1', requester: 'MP', approver: 'LF', project: 'AUDA', reason: 'Soporte técnico puntual para revisar conector de logs de auditoría', expires: '2026-11-26 14:33 UTC', status: 'aprobado' },
-];
+const breakGlassReqs = []; // P-15: no se simulan solicitudes aprobadas.
 let calVersion = 'v2';
 
 const { header, navBtn } = makeMasthead({
@@ -105,20 +103,13 @@ if (estado) {
 
     const bgForm = el('form', { class: 'form-grid', onsubmit: (e) => {
       e.preventDefault();
-      const reason = e.currentTarget.querySelector('#bg-reason').value.trim();
-      const dur = e.currentTarget.querySelector('#bg-dur').value;
-      if (reason.length < 8) { toast('Indica una justificación operativa (mín. 8 caracteres)'); return; }
-      breakGlassReqs.unshift({
-        id: `bg-${Date.now()}`, requester: role.userId, approver: role.userId === 'LF' ? 'MP (co-propietario distinto)' : 'LF (propietaria distinta)',
-        project: proj.code, reason, expires: `Caduca en ${dur} h desde aprobación`, status: 'pendiente',
-      });
-      render();
-      toast('Solicitud break-glass registrada · requiere aprobador distinto a solicitante');
+      toast('P-15 pendiente: solicitud no registrada ni aprobada');
     } },
-      el('div', { class: 'form-field' }, el('label', { for: 'bg-dur' }, 'Caducidad máxima'), el('select', { id: 'bg-dur' }, el('option', { value: '4' }, '4 horas (recomendado)'), el('option', { value: '24' }, '24 horas'), el('option', { value: '48' }, '48 horas (máximo)'))),
+      el('div', { class: 'form-field' }, el('label', { for: 'bg-dur' }, 'Caducidad máxima'), el('select', { id: 'bg-dur' }, el('option', { value:'8' }, '8 horas (propuesta pendiente P-15)'), el('option', { value: '24' }, '24 horas'), el('option', { value:'72' }, '72 horas (límite técnico)'))),
+      el('div',{class:'form-field'},el('label',{for:'bg-capability'},'Capability solicitada'),el('select',{id:'bg-capability'},...['project.read','project.export','financial.read'].map(c=>el('option',{},c)))),
       el('div', { class: 'form-field' }, el('label', { for: 'bg-app' }, 'Aprobador requerido (≠ solicitante)'), el('input', { id: 'bg-app', type: 'text', readonly: true, value: role.userId === 'LF' ? 'Marc Puig (co-propietario)' : 'Lucía Ferrer (propietaria)' })),
       el('div', { class: 'form-field full' }, el('label', { for: 'bg-reason' }, 'Motivo excepcional (registrado en auditoría de seguridad)'), el('input', { id: 'bg-reason', type: 'text', required: true, placeholder: 'Ej. Soporte a incidencia crítica en entorno productivo…' })),
-      el('div', { class: 'form-field full', style: 'display:flex;justify-content:flex-end' }, el('button', { type: 'submit', class: 'btn btn-primary' }, icon('key-round'), 'Solicitar acceso excepcional'))
+      el('div', { class: 'form-field full', style: 'display:flex;justify-content:flex-end' }, el('button', { type:'submit',class:'btn btn-primary',disabled:true,title:'AP-011b/P-15: falta definición de concedente; no se simula aprobación' }, icon('key-round'), 'Solicitud pendiente de definición P-15'))
     );
 
     content.replaceChildren(
@@ -160,15 +151,16 @@ if (estado) {
         el('section', { class: 'card', 'aria-labelledby': 'h-mem' },
           el('div', { class: 'card-h' }, el('h2', { id: 'h-mem' }, 'Miembros y roles del proyecto'), el('span', { class: 'badge' }, `${members.length} personas`)),
           el('div', { class: 'tbl-wrap' }, el('table', { class: 'dtable' },
-            el('thead', {}, el('tr', {}, ...['Persona', 'Rol en el proyecto', 'Permiso financial.read'].map((h) => el('th', { scope: 'col' }, h)))),
+            el('thead', {}, el('tr', {}, ...['Persona', 'Rol en el proyecto', 'Grants económicos explícitos'].map((h) => el('th', { scope: 'col' }, h)))),
             el('tbody', {}, ...members.map((m) => el('tr', {},
               el('td', {}, el('span', { class: 'p-person' }, avatar(DEMO.people, m.id, 'av-xs'), DEMO.people[m.id]?.name)),
               el('td', {}, m.projectRole),
-              el('td', {}, m.financial ? el('span', { class: 'badge badge-brand' }, 'Concedido') : el('span', { class: 'badge' }, 'No concedido'))
+              el('td', {}, ...ADMIN_GRANTS.filter(g=>g.user===m.id&&g.scopeRef===proj.code&&g.role.startsWith('financial.')).map(g=>el('div',{},`${g.role} | origen: ${g.origin} | aprobador: ${g.approvedBy} | caduca: ${g.expiresAt}`)))
             )))
           ))
         ),
         el('div', { class: 'grid-2' },
+          el('section',{class:'card'},el('h2',{},'Miembros y propiedad'),el('a',{class:'btn',href:'historial-proyecto.html'},'Historial del proyecto'),el('label',{},'Persona destinataria',el('select',{id:'member-target'},...Object.entries(DEMO.people).filter(([id])=>id!==role.userId).map(([id,p])=>el('option',{value:id},p.name)))),el('label',{},'Rol',el('select',{id:'member-role'},...['manager','member','viewer'].map(r=>el('option',{},r)))),el('label',{},'Sustitución al retirar responsable',el('select',{id:'member-replacement'},el('option',{value:''},'Elegir sustituto con acceso'),el('option',{value:'null'},'Sin responsable (explícito y auditado)'))),el('button',{class:'btn',type:'button',disabled:true,title:'Operación requiere autorización y revisión de servidor'},'Alta / baja de miembro'),el('button',{class:'btn',type:'button',disabled:true,title:'Solo propietario vigente; destinatario distinto; no modificar rol propio'},'Transferir propiedad a otra persona')),
           el('section', { class: 'card', id: 'breakglass', 'aria-labelledby': 'h-bg' },
             el('div', { class: 'card-h' }, el('h2', { id: 'h-bg' }, 'Acceso excepcional (break-glass)'), el('span', { class: 'badge badge-warn' }, icon('key-round'), 'Aprobador distinto + caducidad')),
             bgForm,
@@ -186,14 +178,13 @@ if (estado) {
             el('div', { class: 'card-h' }, el('h2', { id: 'h-bud' }, 'Presupuesto del proyecto'), el('span', { class: 'badge' }, 'EUR')),
             role.caps.financialRead
               ? el('div', { style: 'display:grid;gap:12px' },
-                  el('div', { class: 'form-field' }, el('label', { for: 'bud-val' }, 'Presupuesto aprobado (EUR)'), el('input', { id: 'bud-val', type: 'text', value: fmtEur(proj.budgetEur) })),
-                  el('div', { class: 'form-field' }, el('label', { for: 'bud-warn' }, 'Umbral de alerta de desviación (%)'), el('input', { id: 'bud-warn', type: 'number', value: '15', min: 1, max: 100 })),
+                  el('div', { class: 'form-field' }, el('label', { for: 'bud-val' }, 'Presupuesto aprobado (EUR)'), el('input', { id: 'bud-val', type: 'text', readonly:!role.caps.financialWrite, value: fmtEur(proj.budgetEur) })),
                   el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
                     el('a', { class: 'btn', href: 'costes.html' }, icon('euro'), 'Ver desglose de costes'),
-                    el('button', { type: 'button', class: 'btn btn-primary', onclick: () => toast('Parámetros presupuestarios guardados (simulado)') }, 'Guardar presupuesto')
+                    el('button', { type: 'button', class: 'btn btn-primary', disabled:!role.caps.financialWrite, onclick: () => toast('Parámetros presupuestarios guardados (simulado)') }, 'Guardar presupuesto')
                   )
                 )
-              : el('div', { class: 'banner is-info' }, icon('lock'), el('div', {}, el('strong', {}, 'Sección presupuestaria oculta sin financial.read'), el('p', {}, 'Solo los perfiles con capability financial.read pueden consultar o editar el presupuesto del proyecto.')))
+              : el('div', { class: 'banner is-info' }, icon('lock'), el('div', {}, el('strong', {}, 'Sección presupuestaria oculta sin financial.read'), el('p', {}, 'Lectura requiere financial.read; edición requiere financial.write, por separado del rol de miembro.')))
           )
         )
       )
