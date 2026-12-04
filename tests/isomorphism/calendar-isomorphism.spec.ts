@@ -28,6 +28,7 @@ const MOUNTS: Record<string, string> = {
   '/support/': join(ROOT, 'tests', 'support'),
 };
 
+import { rollupInput } from '../support/rollup-corpus.ts';
 import { forwardCorpus } from '../support/forward-corpus.ts';
 
 const SEED = 20261130;
@@ -41,6 +42,7 @@ window.__ready = true;
 import { validationProjection } from '/support/validation-cases.ts';
 window.__validate = inputs => validationProjection(engine,inputs);
 window.__forward = inputs => inputs.map(engine.scheduleForward);
+window.__rollup = inputs => inputs.map(engine.schedulePlan);
 </script>`;
 
 async function serve(route: Route): Promise<void> {
@@ -162,6 +164,32 @@ test('PR-12 (forward AP-019): fechas/conflictos/avisos/hash identicos Node y Chr
   );
   const actual = await page.evaluate(
     (data) => (globalThis as unknown as { __forward: (data: unknown) => unknown }).__forward(data),
+    inputs,
+  );
+  expect(inputs).toHaveLength(185);
+  expect(canonicalJson(actual)).toBe(canonicalJson(expected));
+});
+
+test('PR-12 (rollup AP-020): complete plans identical Node/Chromium', async ({ page }) => {
+  const dir = join(ROOT, 'docs', 'f0', 'fixtures', 'engine');
+  const inputs = readdirSync(dir)
+    .filter((f) => f.endsWith('.json') && f !== 'schema.json')
+    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as GoldenFile)
+    .filter((g) => g.kind === 'schedule')
+    .flatMap((g) => g.cases.map((k) => validationInput(g.defaults, k.input)));
+  inputs.push(
+    ...Array.from({ length: 100 }, (_, i) =>
+      rollupInput(Array.from({ length: 30 }, (_, j) => (i * 31 + j * 1777) % 10001)),
+    ),
+  );
+  const expected = inputs.map(engine.schedulePlan);
+  await page.route(`${ORIGIN}/**`, serve);
+  await page.goto(`${ORIGIN}/`);
+  await page.waitForFunction(
+    () => (globalThis as unknown as { __ready?: boolean }).__ready === true,
+  );
+  const actual = await page.evaluate(
+    (data) => (globalThis as unknown as { __rollup: (data: unknown) => unknown }).__rollup(data),
     inputs,
   );
   expect(inputs).toHaveLength(185);

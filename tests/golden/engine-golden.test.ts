@@ -15,6 +15,7 @@ import {
   forwardExpected,
   evaluateForwardCase,
 } from '../support/forward-cases.ts';
+import { groupPlanCase, evaluatePlanCase } from '../support/plan-cases.ts';
 import type { GoldenFile } from '../support/calendar-cases.ts';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -60,6 +61,12 @@ for (const { file, data } of groups) {
         it(`${kase.id} ${kase.title} [validacion previa AP-018]`, () => {
           expect(
             diffExpected(kase.expected, evaluateValidationCase(engine, data.defaults, kase)),
+          ).toEqual([]);
+        });
+      } else if (groupPlanCase(data, kase)) {
+        it(`${kase.id} ${kase.title} [rollup AP-020]`, () => {
+          expect(
+            diffExpected(kase.expected, evaluatePlanCase(engine, data.defaults, kase)),
           ).toEqual([]);
         });
       } else if (fullForwardCase(data, kase)) {
