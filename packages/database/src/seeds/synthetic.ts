@@ -350,35 +350,15 @@ export async function seedSynthetic(db: Database): Promise<SeedSummary> {
         ])
         .onConflictDoNothing();
     }
-    await tx
-      .insert(taskDependency)
-      .values([
-        {
-          id: sid('dep', 1),
-          projectId: ppv2,
-          predecessorId: t(2),
-          successorId: t(3),
-          type: 'FS',
-          lagDays: 0,
-        },
-        {
-          id: sid('dep', 2),
-          projectId: ppv2,
-          predecessorId: t(3),
-          successorId: t(4),
-          type: 'FS',
-          lagDays: 0,
-        },
-        {
-          id: sid('dep', 3),
-          projectId: ppv2,
-          predecessorId: t(4),
-          successorId: t(5),
-          type: 'FS',
-          lagDays: 0,
-        },
-      ])
-      .onConflictDoNothing();
+    // Explicit baseline columns also support upgrade tests seeded before AP-021 archived_at.
+    // Drizzle's current table INSERT otherwise names the new column even for DEFAULT values.
+    for (const [n, predecessor, successor] of [
+      [1, 2, 3],
+      [2, 3, 4],
+      [3, 4, 5],
+    ] as const)
+      await tx.execute(sql`INSERT INTO ${taskDependency}(id,project_id,predecessor_id,successor_id,type,lag_days)
+        VALUES(${sid('dep', n)},${ppv2},${t(predecessor)},${t(successor)},'FS',0) ON CONFLICT DO NOTHING`);
     await tx
       .insert(taskCollaborator)
       .values({ taskId: t(4), userId: U.colaborador, projectId: ppv2 })

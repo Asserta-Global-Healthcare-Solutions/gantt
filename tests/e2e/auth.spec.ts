@@ -1,8 +1,127 @@
 import { sid } from '../../packages/database/src/seeds/synthetic.ts';
+import { randomUUID } from 'node:crypto';
+import { schedulePlan } from '../../packages/scheduling-engine/src/index.ts';
+import type { ProjectInput, SchedulingPlan } from '../../packages/scheduling-engine/src/index.ts';
+import { planHash } from '../../apps/web/server/plan/receipt.ts';
 import { test, expect } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 const origin = 'http://localhost:3102';
 const initial = Date.UTC(2026, 11, 1);
+
+test('AP-021: OIDC/Graph session previews, acknowledges manual conflict and commits/replays atomically over HTTP', async ({
+  page,
+}) => {
+  await login(page);
+  const me = (await (await page.request.get('/api/v1/me')).json()) as { csrfToken: string },
+    headers = { origin, 'x-asserta-csrf': me.csrfToken };
+  const created = await page.request.post('/api/v1/projects', {
+    headers,
+    data: {
+      code: 'PLAN-' + randomUUID().slice(0, 8),
+      name: 'Synthetic plan HTTP',
+      visibility: 'restricted',
+      startDate: '2026-11-30',
+      calendarVersionId: sid('calver', 1),
+    },
+  });
+  expect(created.status()).toBe(201);
+  const p = (await created.json()) as { id: string };
+  const a = randomUUID(),
+    b = randomUUID(),
+    ab = randomUUID(),
+    path = '/api/v1/projects/' + p.id + '/plan';
+  const change = {
+    tasks: [
+      {
+        type: 'create',
+        id: a,
+        parentId: null,
+        beforeId: null,
+        input: { kind: 'task', name: 'A', durationDays: 2, estimatedEffortMinutes: 120 },
+      },
+      {
+        type: 'create',
+        id: b,
+        parentId: null,
+        beforeId: null,
+        input: {
+          kind: 'task',
+          name: 'Manual',
+          durationDays: 2,
+          scheduleMode: 'manual',
+          fixedStart: '2026-11-30',
+        },
+      },
+    ],
+    dependencies: [
+      {
+        type: 'put',
+        dependency: { id: ab, predecessorId: a, successorId: b, type: 'FS', lagDays: 0 },
+      },
+    ],
+  };
+  expect(
+    (
+      await page.request.post(path + '/preview', { data: { expectedRevision: 1, change } })
+    ).status(),
+  ).toBe(403);
+  const previewResponse = await page.request.post(path + '/preview', {
+    headers,
+    data: { expectedRevision: 1, change },
+  });
+  expect(previewResponse.status()).toBe(200);
+  const preview = (await previewResponse.json()) as {
+    input: ProjectInput;
+    snapshot: SchedulingPlan;
+    snapshotHash: string;
+    previewToken: string;
+  };
+  const independentlyRun = schedulePlan(preview.input);
+  expect(independentlyRun.ok).toBe(true);
+  if (!independentlyRun.ok) throw new Error('Expected valid shared engine input');
+  expect(independentlyRun.plan).toEqual(preview.snapshot);
+  expect(planHash(independentlyRun.plan)).toBe(preview.snapshotHash);
+  expect(
+    (await (await page.request.get('/api/v1/projects/' + p.id + '/tasks')).json()).tasks,
+  ).toHaveLength(0);
+  const body = {
+      expectedRevision: 1,
+      change,
+      previewToken: preview.previewToken,
+      acknowledgedConflicts: [] as { dependencyId: string; kind: string }[],
+    },
+    key = randomUUID(),
+    commitHeaders = { ...headers, 'idempotency-key': key };
+  expect(
+    (await page.request.post(path + '/commit', { headers: commitHeaders, data: body })).status(),
+  ).toBe(422);
+  body.acknowledgedConflicts = [{ dependencyId: ab, kind: 'MANUAL' }];
+  const committed = await page.request.post(path + '/commit', {
+    headers: commitHeaders,
+    data: body,
+  });
+  expect(committed.status()).toBe(200);
+  const result = await committed.json();
+  expect(result).toMatchObject({
+    revision: 2,
+    inputHash: preview.snapshot.inputHash,
+    snapshotHash: preview.snapshotHash,
+  });
+  const replay = await page.request.post(path + '/commit', { headers: commitHeaders, data: body });
+  expect(replay.status()).toBe(200);
+  expect(await replay.json()).toEqual(result);
+  const after = await (await page.request.get('/api/v1/projects/' + p.id + '/tasks')).json();
+  expect(after.tasks).toHaveLength(2);
+  expect(after.conflicts).toMatchObject([{ dependencyId: ab, kind: 'MANUAL', acknowledged: true }]);
+  expect(
+    (
+      await page.request.post(path + '/commit', {
+        headers: { ...headers, 'idempotency-key': randomUUID() },
+        data: body,
+      })
+    ).status(),
+  ).toBe(409);
+});
 async function control(request: APIRequestContext, values: Record<string, unknown>) {
   expect((await request.post('/__fixture/control', { data: values })).status()).toBe(204);
 }

@@ -37,7 +37,7 @@ export interface TaskLogic {
   today(instant: number, zone: string): string;
 }
 type Tx = EvidenceTransaction;
-const columns = {
+export const columns = {
   id: task.id,
   projectId: task.projectId,
   parentId: task.parentId,
@@ -72,7 +72,7 @@ function validRevision(value: number) {
   if (!Number.isSafeInteger(value) || value < 1 || value >= Number.MAX_SAFE_INTEGER)
     fail(422, 'INVALID_REVISION');
 }
-function model(
+export function model(
   row: TaskRow,
   collaborators: readonly { taskId: string; userId: string }[],
 ): TaskModel {
@@ -101,7 +101,7 @@ function model(
     archived: row.archivedAt !== null,
   };
 }
-const AUDIT_FIELDS = [
+export const AUDIT_FIELDS = [
   'name',
   'description',
   'priority',

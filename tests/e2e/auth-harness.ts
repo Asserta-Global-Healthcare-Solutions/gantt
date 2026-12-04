@@ -1,4 +1,6 @@
 import { createTasks } from '../../apps/web/server/tasks/service.ts';
+import { createPlans } from '../../apps/web/server/plan/service.ts';
+import { createPlanHandlers } from '../../apps/web/server/plan/handlers.ts';
 import { createTaskHandlers } from '../../apps/web/server/tasks/handlers.ts';
 import { createProjects } from '../../apps/web/server/projects/service.ts';
 import { createProjectHandlers } from '../../apps/web/server/projects/handlers.ts';
@@ -263,6 +265,8 @@ const check = (id: string, created: number, force: boolean, correlationId: strin
     },
   ).check(id, created, force);
 const runtime: AuthRuntime = {
+  plans: (actorId, correlationId) =>
+    createPlans(db, { orgId, actorId, correlationId }, () => now, planSigningKey),
   tasks: (actorId, correlationId) => createTasks(db, { orgId, actorId, correlationId }, () => now),
   projects: (actorId, correlationId) =>
     createProjects(db, { orgId, actorId, correlationId }, () => now),
@@ -285,6 +289,8 @@ const runtime: AuthRuntime = {
   operationalError: () => {},
 };
 const handlers = createAuthHandlers(async () => runtime);
+const planSigningKey = randomBytes(32);
+const plans = createPlanHandlers(async () => runtime);
 const projects = createProjectHandlers(async () => runtime);
 const tasks = createTaskHandlers(async () => runtime);
 const application = createServer(async (req, res) => {
@@ -351,7 +357,14 @@ const application = createServer(async (req, res) => {
     else if (path === '/api/v1/me') response = await handlers.me(request);
     else if (path === '/api/v1/projects')
       response = await projects.handle(request, req.method === 'POST' ? 'create' : 'list');
-    else if (/^\/api\/v1\/projects\/[^/]+\/tasks(?:\/[^/]+(?:\/move)?)?$/.test(path)) {
+    else if (/^\/api\/v1\/projects\/[^/]+\/plan\/(preview|commit)$/.test(path)) {
+      const parts = path.split('/');
+      response = await plans.handle(
+        request,
+        parts[6] === 'commit' ? 'commit' : 'preview',
+        parts[4]!,
+      );
+    } else if (/^\/api\/v1\/projects\/[^/]+\/tasks(?:\/[^/]+(?:\/move)?)?$/.test(path)) {
       const parts = path.split('/').slice(4),
         projectId = parts[0],
         taskId = parts[2];

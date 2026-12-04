@@ -1,5 +1,19 @@
 import { test, expect } from '@playwright/test';
 
+test('AP-021 production plan routes fail closed without configuration and reject spoofed identity', async ({
+  request,
+}) => {
+  for (const operation of ['preview', 'commit']) {
+    const response = await request.post(
+      '/api/v1/projects/11111111-1111-4111-8111-111111111111/plan/' + operation,
+      { headers: { 'x-user-id': 'synthetic', 'x-role': 'owner' }, data: {} },
+    );
+    expect(response.status()).toBe(503);
+    expect(await response.json()).toMatchObject({ code: 'PLAN_UNAVAILABLE' });
+    expect(response.headers()['cache-control']).toBe('no-store');
+  }
+});
+
 test('AP-017.1: production calendar routes fail closed without valid configuration', async ({
   request,
 }) => {

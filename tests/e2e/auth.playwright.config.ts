@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
+  outputDir: '../../test-results/auth-e2e',
   testMatch: 'auth.spec.ts',
   workers: 1,
   fullyParallel: false,

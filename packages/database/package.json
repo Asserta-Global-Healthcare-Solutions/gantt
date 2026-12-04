@@ -10,7 +10,8 @@
     "./audit": "./src/audit.ts",
     "./projects": "./src/projects.ts",
     "./tasks": "./src/tasks.ts",
-    "./calendars": "./src/calendars.ts"
+    "./calendars": "./src/calendars.ts",
+    "./plan": "./src/plan.ts"
   },
   "dependencies": {
     "@asserta/contracts": "workspace:*",

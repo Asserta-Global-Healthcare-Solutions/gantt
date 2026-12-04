@@ -1,0 +1,143 @@
+{
+  "provenance": "Rounded summaries recovered from actual tool stdout. Playwright's former default outputDir cleared the ignored JSON reports during final E2E; output directories are now isolated. These are measured results, not reruns or reconstructed raw samples.",
+  "benchmark": "plan-preview-commit-service",
+  "seed": 20261216,
+  "datasetInputHash": "57da39e5ef124b9611418c11fe8ca7091b1ee71c327d927401e5889cab10293b",
+  "tasks": 1000,
+  "groups": 100,
+  "dependencies": 2000,
+  "warmup": 5,
+  "samples": 30,
+  "thresholdMs": 2000,
+  "environment": {
+    "node": "v24.19.0",
+    "v8": "13.6.233.17-node.51",
+    "os": "win32 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "cores": 8
+  },
+  "excludes": [
+    "HTTP transport",
+    "Graph revalidation",
+    "20-user concurrency",
+    "UI"
+  ],
+  "runs": [
+    {
+      "implementation": "individual row writes",
+      "concurrency": "some overlap with tests/build and following diagnostic run",
+      "previewMs": {
+        "p50": 130.1097,
+        "p95": 224.3925,
+        "min": 100.1267,
+        "max": 227.0065
+      },
+      "commitMs": {
+        "p50": 9936.1759,
+        "p95": 17677.6084,
+        "min": 8444.5427,
+        "max": 24538.0702
+      },
+      "totalMs": {
+        "p50": 10053.5353,
+        "p95": 17814.5967,
+        "min": 8544.6694,
+        "max": 24731.8766
+      },
+      "exitCode": 1
+    },
+    {
+      "implementation": "batch conflicts only",
+      "concurrency": "overlap with previous/following measurements and tests/build",
+      "previewMs": {
+        "p50": 139.0458,
+        "p95": 194.6973,
+        "min": 99.9572,
+        "max": 204.215
+      },
+      "commitMs": {
+        "p50": 9916.0521,
+        "p95": 13534.5111,
+        "min": 8215.6837,
+        "max": 23004.385
+      },
+      "totalMs": {
+        "p50": 10027.3921,
+        "p95": 13673.7708,
+        "min": 8348.8508,
+        "max": 23127.1048
+      },
+      "exitCode": 1
+    },
+    {
+      "implementation": "batch plan writes and validated evidence",
+      "concurrency": "previous diagnostic run still active",
+      "previewMs": {
+        "p50": 149.0493,
+        "p95": 206.0238,
+        "min": 132.1591,
+        "max": 210.0825
+      },
+      "commitMs": {
+        "p50": 948.4931,
+        "p95": 1185.3915,
+        "min": 845.9896,
+        "max": 1212.0208
+      },
+      "totalMs": {
+        "p50": 1108.1688,
+        "p95": 1391.4153,
+        "min": 987.4617,
+        "max": 1422.1033
+      },
+      "exitCode": 0
+    },
+    {
+      "implementation": "batch plan writes and validated evidence",
+      "concurrency": "isolated final run before final E2E",
+      "previewMs": {
+        "p50": 117.1775,
+        "p95": 151.8299,
+        "min": 96.8652,
+        "max": 152.8151
+      },
+      "commitMs": {
+        "p50": 647.2756,
+        "p95": 911.3138,
+        "min": 572.6203,
+        "max": 933.139
+      },
+      "totalMs": {
+        "p50": 758.9309,
+        "p95": 1050.3165,
+        "min": 670.3545,
+        "max": 1063.1437
+      },
+      "exitCode": 0
+    },
+    {
+      "implementation": "batch plan writes and validated evidence",
+      "concurrency": "isolated final native repeat after scoped Playwright output directories",
+      "nativeReport": "test-results/performance/plan-api.json",
+      "previewMs": {
+        "p50": 116.20249999999942,
+        "p95": 166.70420000000013,
+        "min": 94.67819999999847,
+        "max": 191.6466999999975
+      },
+      "commitMs": {
+        "p50": 642.5619999999999,
+        "p95": 778.0823000000019,
+        "min": 563.1363999999994,
+        "max": 920.335500000001
+      },
+      "totalMs": {
+        "p50": 764.7757999999994,
+        "p95": 890.4514000000017,
+        "min": 667.4009000000005,
+        "max": 1068.2724000000017
+      },
+      "exitCode": 0
+    }
+  ]
+}

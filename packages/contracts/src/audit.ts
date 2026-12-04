@@ -50,11 +50,15 @@ export const AUDIT_FIELD_KINDS = Object.freeze({
   estimatedEffortMinutes: 'nonNegativeInteger',
   revision: 'nonNegativeInteger',
   lagDays: 'integer',
+  scheduleMode: 'scheduleMode',
+  dependencyType: 'dependencyType',
   active: 'boolean',
 } as const);
 export type AuditField = keyof typeof AUDIT_FIELD_KINDS;
 export type AuditFieldKind = (typeof AUDIT_FIELD_KINDS)[AuditField];
 export const AUDIT_ENUM_VALUES = Object.freeze({
+  scheduleMode: Object.freeze(['auto', 'manual']),
+  dependencyType: Object.freeze(['FS', 'SS', 'FF', 'SF']),
   status: Object.freeze([
     'borrador',
     'activo',
