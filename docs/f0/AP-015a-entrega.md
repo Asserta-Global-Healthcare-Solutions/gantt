@@ -63,3 +63,5 @@ AP-002b/D-F0-8 y P-30 pendientes de cierre humano/IT; P-31 sigue AP-022/AP-052. 
 ## Capturas sintéticas
 
 Pendientes de copiar desde la ejecución final; no se adjuntan capturas de datos corporativos.
+
+Publicacion: [PR #23 abierta hacia main](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/23), implementacion `fa87be4`, push normal verificado. CI no consultada ni esperada.
