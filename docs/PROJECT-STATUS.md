@@ -4,7 +4,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Estado real y siguiente trabajo
 
-- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; PR #19 abierta; CI8aff831 verde. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
+- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; PR #19 fusionada externamente en065666e; CI8aff831 verde. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `93c1545`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
@@ -120,3 +120,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 ## Incidencia de merges del 2026-12-02
 
 Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 tiene commits 7d66d0d/991f1b2 y merge de dependencia #11, arreglo E2E aplicado. No hay merge a main por el agente. No integrar main por el agente.
+
+## Recuperación tras merge externo AP-020
+
+2026-12-04: PR #19 confirmada por API como merged en `065666eb6f4b0246e5ef9d108d2a9f11889eb9bd`, sin merge por el agente. La publicación documental `66fb5c7` ocurrió después del merge y recreó normalmente la rama remota de trabajo; ese commit y este registro no se presentan integrados en main. Conservarlos para incorporar evidencia al siguiente ticket, sin borrar ni reescribir historial. AP-020 cerrado técnicamente y gate integrado AP-019 verificado local/CI; AP-014 sigue abierto. Siguiente AP-017 genérico sobre main actualizado, antes de AP-021.

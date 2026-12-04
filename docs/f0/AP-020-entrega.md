@@ -39,3 +39,5 @@ AP-020 entregado técnicamente; AP-019 gate integrado verificado localmente. AP-
 [CI 47288579775](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47288579775) sobre `8aff831` completada success en quality/database/supply-chain/e2e, verificada por API. Incluye instalación congelada, lint/typecheck/test/build, PostgreSQL, OIDC/Graph E2E, E2E interfaz/isomorfía/rendimiento, audit/licencias/SBOM y escaneo de secretos. Artifact engine-benchmarks leído: rollup p50=10.672581/p95=15.465769/max=17.419486ms; forward p50=9.333944/p95=10.786342ms; ambas huellas/checksums coinciden con local. La descarga inicial del artifact falló HTTP403; corregido seguimiento de redirección sin reenviar autenticación, lectura posterior exit0. No se inventan conteos de tests remotos no extraídos.
 
 Este commit posterior solo registra evidencia; no se atribuye a él la CI de8aff831. AP-019/AP-020 en revisión humana; sin merge por agente.
+
+PR #19 fusionada externamente en065666e, comprobada por API tras publicar66fb5c7. Sin merge por el agente. Documentación posterior conservada en rama; no se atribuye al merge ni a la CI anterior.
