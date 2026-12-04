@@ -4,7 +4,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Estado real y siguiente trabajo
 
-- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; publicación/CI pendientes de registrar. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
+- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; PR #19 abierta; CI pendiente. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `93c1545`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
@@ -63,7 +63,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Continuidad AP-020 (2026-12-04)
 
-- Rama feat/AP-020-group-rollup, worktree C:/repositorios/gantt/wt/ap020, base92ce661: PR18/AP-019 fusionada externamente, comprobada por API. [Plan](f0/AP-020-plan.md), [entrega y revisión separada no independiente](f0/AP-020-entrega.md). PR/CI de esta entrega pendientes. Sin merge ni despliegue por el agente.
+- Rama feat/AP-020-group-rollup, worktree C:/repositorios/gantt/wt/ap020, base92ce661: PR18/AP-019 fusionada externamente, comprobada por API. [Plan](f0/AP-020-plan.md), [entrega y revisión separada no independiente](f0/AP-020-entrega.md). [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta con implementación3b30695; CI pendiente. Sin merge ni despliegue por el agente.
 - schedulePlan compone forward y rollup iterativo: fechas de hojas incluidos hitos, progreso directo sin mezclar esfuerzo/duración, BigInt/half-up exactos, vacíos null, avisos deadline de grupo. Sin CPM ficticio ni DB/UI/endpoints/dependencias nuevos.
 - 701 pruebas pasadas/45 fixtures futuros omitidos; WBS-01..07 y grupo1.1.1 activos sin modificar fixtures; propiedad200 casos con oráculo enumerativo,10000 niveles y límites numéricos. Cobertura focalizada100% ramas55/55. Isomorfía4/4 Node/Chromium,185 entradas rollup; lint/typecheck/build exit0. Fallos reales y correcciones en entrega.
 - Gate integrado AP-019 local:1000 filas (900 hojas+100 grupos),2000 vínculos,20 calentamientos/50 muestras, p50=22.6956/p95=33.4762ms,max107.1036,exit0. Dos mediciones previas p95=79.5277/68.0275ms fallaron, conservadas; variabilidad explícita, sin cambiar gate50ms ni input. Forward mantiene hash/checksum y p95=22.3266ms. CI pendiente; no se atribuye a API/CPM completo.

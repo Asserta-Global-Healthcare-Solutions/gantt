@@ -1,6 +1,6 @@
 # AP-020 — Rollup de grupos y gate integrado AP-019
 
-2026-12-04. RF-04/05/10; RNF-03/10/11. Rama `feat/AP-020-group-rollup`, worktree `C:/repositorios/gantt/wt/ap020`, base main `92ce661` (PR #18 fusionada externamente, verificada por API en esta sesión). [Plan revisado](AP-020-plan.md), ejecución bajo autorización permanente. Revisión humana y CI de esta entrega pendientes; sin merge ni despliegue por el agente.
+2026-12-04. RF-04/05/10; RNF-03/10/11. Rama `feat/AP-020-group-rollup`, worktree `C:/repositorios/gantt/wt/ap020`, base main `92ce661` (PR #18 fusionada externamente, verificada por API en esta sesión). [Plan revisado](AP-020-plan.md), ejecución bajo autorización permanente. [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta, commit de implementación `3b30695`; revisión humana y CI pendientes; sin merge ni despliegue por el agente.
 
 ## Cambio e invariantes
 
@@ -16,8 +16,8 @@ Archivos: engine/rollup/{types,schedule,index}.ts, export del motor; tests unita
 - `pnpm test --coverage --coverage.include=packages/scheduling-engine/src/rollup/*.ts --coverage.exclude=**/*.test.ts --coverage.reporter=text --coverage.reporter=json-summary`: exit 0,701 pasadas/45 fixtures futuros omitidos. Rollup:100% ramas55/55, funciones19/19, líneas70/70; cobertura focalizada, no de todo el motor.
 - WBS-01..07 y caso de grupo v1.1.1 activos sin modificar fixtures ni reviewedBy. Test de propiedades:200 ejecuciones semilla20261220, oráculo que enumera ancestros/hojas y redondea por cociente/resto; comprueba permutación, inmutabilidad, fechas y conservación del forward. Unitarias:10000 niveles, vacíos anidados, hitos, hechos no laborables, deadline igual/superado, pesos incompletos/cero y redondeo exacto alrededor de MAX_SAFE_INTEGER.
 - `pnpm test:isomorphism`: exit 0,4/4 Chromium.185 entradas adicionales de rollup (85 golden schedule y100 corpus), resultados completos por bytes; conserva calendario/validación/forward.
-- `pnpm lint`, `pnpm typecheck`, `pnpm build`: exit 0. Después de consolidar el auxiliar de grupos recuperado se repite `pnpm test tests/golden/engine-golden.test.ts`:89 pasadas/45 omitidas, exit0; typecheck final registrado al terminar.
-- Primer intento de regresión:702 pasadas/1 fallo A3 y45 omitidas porque el test dentro del paquete importaba un auxiliar externo. Corregido moviendo propiedades a tests/properties, sin relajar arquitectura. Primer lint detectó dos imports sin usar al extraer generador; retirados. La consolidación del auxiliar dorado encontró imports/ramas duplicados; corregidos y comprobados con golden/typecheck.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: exit 0. Después de consolidar el auxiliar de grupos recuperado se repite `pnpm test tests/golden/engine-golden.test.ts`:89 pasadas/45 omitidas, exit0; typecheck final exit0.
+- Primer intento de regresión:702 pasadas/1 fallo A3 y45 omitidas porque el test dentro del paquete importaba un auxiliar externo. Corregido moviendo propiedades a tests/properties, sin relajar arquitectura. Primer lint detectó dos imports sin usar al extraer generador; retirados. La consolidación del auxiliar dorado encontró imports/ramas duplicados; corregidos y comprobados con golden/typecheck. Lint final se repitió tras aplicar Prettier al arnés:exit0, typecheck0 y regresión701/45,exit0.
 - Integración DB, E2E UI y pruebas negativas de autorización no ejecutadas localmente: no cambian esos componentes. CI mantiene regresión completa. Capturas no aplican.
 
 ## Rendimiento reproducible y límites
