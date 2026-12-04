@@ -1,5 +1,7 @@
 # AP-017.1 — Base API de calendarios inmutables
 
+[PR #20 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/20), implementación f092259. Revisión humana pendiente; sin seguimiento ni espera de CI por instrucción expresa del usuario. Push normal de rama verificado; sin merge ni despliegue.
+
 2026-12-04. RF-09/13/14/32; RNF-01/02/06/10/11. Base origin/main065666e (PR19 integrada externamente), rama feat/AP-017-calendar-versions, worktree C:/repositorios/gantt/wt/ap017. [Plan revisado](AP-017-plan.md), autorización permanente técnica. Sin merge ni despliegue. AP-017 **En curso**: esta entrega habilita la base administrativa para AP-021; faltan editor visual C · Asserta y aplicación de versión al proyecto con preview/commit. P-04 continúa pendiente; solo datos sintéticos.
 
 ## Contrato y cambio mínimo
