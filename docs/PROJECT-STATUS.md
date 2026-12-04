@@ -146,3 +146,9 @@ Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests
 - AP-015a sigue En curso: D-F0-8 visual humano, P-30 Safari real/versiones IT y asignaciones AP-038. AP-015b preferencias y AP-022/AP-024 renderizador/tabla son el siguiente trabajo tecnico; no se simulan funcionalidades pendientes. Sin merge ni despliegue; no esperar ni seguir CI.
 
 Publicacion AP-015a: [PR #23](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/23) abierta hacia main, implementacion fa87be4. Push normal autorizado; ningun merge/despliegue ni consulta/espera de CI.
+
+## Recuperacion previa a AP-022 (2026-12-04)
+
+PR23 integrada externamente en0a9acdc. Baseline774:772 pasan/2 fallan por import PoC del comprobador ampliado y3 duplicados del backlog tras merge. Correccion en fix/AP-015a-regression-gates, worktree ap022; [plan y evidencia](f0/AP-015a-recuperacion-gates.md). Comprobador trasladado a tests/prototype sin relajar arquitectura; consolidacion solo con criterios iguales. Verificar de nuevo antes de continuar AP-022. Vista local ap015a conservada en3000/3001.
+
+Correccion verificada: [PR #24](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/24), commit41f0e25,774/45 omitidos y35 arquitectura; lint/typecheck/comprobador exit0. Sin seguimiento CI. AP-022 continua sobre esta base local reparada.

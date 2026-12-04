@@ -18,6 +18,6 @@
 | 12 | Sin cambio de decisión: historial económico autorizado desde `economic_history`, resuelto previamente por P1-8. |
 | 13 | Ninguna aprobación semanal operable; se conserva además la guardia contra aprobación propia. La validación por entrada corresponde a AP-039. |
 
-Comando reproducible: `node scripts/check-ap002b.mjs`. Sirve solo extensiones conocidas mediante interceptación local del navegador, sin publicar la raíz ni `.env`. Diez pantallas cargadas, sin errores de ejecución; comprobaciones normativas anteriores con exit0. La primera versión del comprobador omitía MIME `.mjs` y no cargaba el oráculo: fallo de infraestructura corregido, sin atribuir éxito a esas cargas iniciales.
+Comando reproducible: `node tests/prototype/check-ap002b.mjs`. Sirve solo extensiones conocidas mediante interceptación local del navegador, sin publicar la raíz ni `.env`. Diez pantallas cargadas, sin errores de ejecución; comprobaciones normativas anteriores con exit0. La primera versión del comprobador omitía MIME `.mjs` y no cargaba el oráculo: fallo de infraestructura corregido, sin atribuir éxito a esas cargas iniciales.
 
 La reconciliación elimina las propuestas contradictorias del shell adoptado. P-15 y el agregado AP-039 permanecen pendientes, con controles inoperables; no se han resuelto por decisión del agente. Cierre visual humano D-F0-8 y Safari/Firefox aprobados por IT P-30 siguen pendientes, separados de la evidencia técnica local.

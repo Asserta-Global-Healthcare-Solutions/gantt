@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import process from 'node:process';
+import { URL } from 'node:url';
 import { chromium } from '@playwright/test';
 const root = process.cwd(),
   browser = await chromium.launch();
