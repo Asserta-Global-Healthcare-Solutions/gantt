@@ -1,4 +1,28 @@
 import { test, expect } from '@playwright/test';
+
+test('AP-017.1: production calendar routes fail closed without valid configuration', async ({
+  request,
+}) => {
+  const base = '/api/v1/admin/calendars';
+  const id = '11111111-1111-4111-8111-111111111111';
+  for (const [method, path] of [
+    ['GET', base],
+    ['POST', base],
+    ['GET', `${base}/${id}`],
+    ['POST', `${base}/${id}/versions`],
+    ['GET', `${base}/${id}/versions/${id}`],
+  ] as const) {
+    const response = await request.fetch(path, {
+      method,
+      headers: { 'x-user-id': id, 'x-role': 'platform.admin' },
+      ...(method === 'POST' ? { data: {} } : {}),
+    });
+    expect(response.status()).toBe(503);
+    expect(await response.json()).toMatchObject({ code: 'CALENDARS_UNAVAILABLE' });
+    expect(response.headers()['cache-control']).toBe('no-store');
+    expect(response.headers()['set-cookie'] ?? '').not.toContain('__Host-asserta_sid=');
+  }
+});
 // El webServer de este proyecto suministra una clave AUTH_ desconocida: falla cerrado,
 // nunca activa el proveedor ni consulta un tenant. No es un interruptor de simulador.
 test('produccion sin configuracion valida no admite identidad de cabecera/query ni mock', async ({
