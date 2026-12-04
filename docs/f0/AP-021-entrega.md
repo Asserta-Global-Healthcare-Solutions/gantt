@@ -1,5 +1,7 @@
 # AP-021 — Preview/commit autoritativo y persistencia del plan
 
+[PR #21 abierta hacia main](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/21), implementación3eb484a, push normal verificado. Revisión humana pendiente; sin seguimiento ni espera de CI por instrucción expresa del usuario. Sin merge ni despliegue por agente.
+
 2026-12-04. RF-03/04/05/07/08/09/10/13/14; RNF-01/02/03/06/09/10/11. Rama feat/AP-021-plan-preview-commit, worktree C:/repositorios/gantt/wt/ap021, base AP-017.1 e9a6506. [Plan revisado](AP-021-plan.md), autorización permanente técnica. PR20 fue integrada externamente en origin/main0bd6b6a durante esta sesión, comprobado por fetch; PR de AP-021 se abre hacia main. Sin merge ni despliegue por agente; por instrucción expresa no esperar ni seguir CI.
 
 ## Contrato API y autoridad
