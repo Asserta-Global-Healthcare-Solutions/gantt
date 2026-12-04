@@ -4,7 +4,7 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 
 ## Estado real y siguiente trabajo
 
-- Continuidad actual: AP-020 rollup entregado técnicamente y gate integrado AP-019 verificado localmente; PR #19 abierta; CI pendiente. Siguiente AP-017 genérico y después AP-021; AP-014 sigue abierto para persistencia.
+- Continuidad actual: PR #19 integrada externamente en origin/main065666e (fetch de esta sesión); base AP-017.1 en feat/AP-017-calendar-versions, worktree C:/repositorios/gantt/wt/ap017. API administrativa de calendarios inmutables verificada localmente y [PR #20 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/20). AP-017 sigue En curso para editor visual y cambio de calendario mediante AP-021; AP-014 sigue abierto para persistencia. Por instrucción expresa no esperar ni seguir CI.
 
 - F0 cerrada técnicamente, F1 en curso. Sin despliegue ni certificación ENS.
 - El responsable humano `BilalGates` fusionó [PR #6](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/6) (AP-008/AP-016) y [PR #7](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/7) (sesiones AP-009.1). `origin/main`: `93c1545`; CI histórica de eabb756 [46647680057](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/46647680057) success. El agente no ejecutó esos merges.
@@ -120,3 +120,9 @@ Actualizado: 2026-12-04. Fuente de recuperación; comprobar siempre Git antes de
 ## Incidencia de merges del 2026-12-02
 
 Main b0750fb (PR #9/#10 humanas) introdujo duplicados sintácticos en JSON/tests y filas AP-007/008/009/016 repetidas en backlog. Rama fix/AP-007-main-merge-repair: se retiran solo fragmentos duplicados, conservando migraciones 0000..0004 y comandos reales. Se recupera este punto de estado actualizado; los documentos históricos siguen íntegros en Git. AP-010 tiene commits 7d66d0d/991f1b2 y merge de dependencia #11, arreglo E2E aplicado. No hay merge a main por el agente. No integrar main por el agente.
+
+## Continuidad AP-017.1 (2026-12-04)
+
+- Base origin/main065666e, PR19 integrada externamente; sin merge por agente. [Plan](f0/AP-017-plan.md), [entrega y revisión separada no independiente](f0/AP-017-entrega.md). Rama feat/AP-017-calendar-versions, worktree C:/repositorios/gantt/wt/ap017. [PR #20 abierta](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/20), implementación f092259.744 pruebas/45 omitidas,478 seguridad,302 integración más11 focalizadas,6 E2E; lint/typecheck/build0. No seguir CI por instrucción expresa del usuario.
+- API /api/v1/admin/calendars: creación con versión inicial, listado, consulta y publicación de instantáneas completas; expectedVersion409. Platform.admin org, sesión/Graph/CSRF, validación estricta, evidencia atómica y actor bloqueado frente a bajas Graph. Sin acceso implícito al contenido ni cambio automático del calendario de un proyecto.
+- AP-017 En curso: falta editor visual C · Asserta y cambio de calendario con impacto vía AP-021. P-04 continúa pendiente de RRHH; no se han importado calendarios reales. AP-021 puede consumir esta base administrativa genérica, sin declarar cerrado AP-017 ni los gates corporativos. Sin dependencias nuevas ni migraciones, sin despliegue.
