@@ -1,6 +1,6 @@
 # AP-020 — Rollup de grupos y gate integrado AP-019
 
-2026-12-04. RF-04/05/10; RNF-03/10/11. Rama `feat/AP-020-group-rollup`, worktree `C:/repositorios/gantt/wt/ap020`, base main `92ce661` (PR #18 fusionada externamente, verificada por API en esta sesión). [Plan revisado](AP-020-plan.md), ejecución bajo autorización permanente. [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta, commit de implementación `3b30695`; revisión humana y CI pendientes; sin merge ni despliegue por el agente.
+2026-12-04. RF-04/05/10; RNF-03/10/11. Rama `feat/AP-020-group-rollup`, worktree `C:/repositorios/gantt/wt/ap020`, base main `92ce661` (PR #18 fusionada externamente, verificada por API en esta sesión). [Plan revisado](AP-020-plan.md), ejecución bajo autorización permanente. [PR #19](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/19) abierta, commit de implementación `3b30695`; revisión humana pendiente; CI8aff831 verde (evidencia al final); sin merge ni despliegue por el agente.
 
 ## Cambio e invariantes
 
@@ -33,3 +33,9 @@ Huella integrada constante3512ad60d25eac15db46da4aa0c998d3299bd748d7a9890d2a9ccf
 Revisión separada del autor, no independiente: contraste con contrato1.1.1§9/ADR-003, pesos por hojas y sin mezcla, redondeo, fechas mostradas, hitos/vacíos, WBS profunda, orden determinista, BigInt, pureza/isomorfía y validación previa. Sin hallazgos bloqueantes de dominio confirmados; aprobación humana pendiente. No cambia permisos ni persistencia. Casos futuros siguen omitidos explícitamente.
 
 AP-020 entregado técnicamente; AP-019 gate integrado verificado localmente. AP-014 continúa abierto hasta persistencia AP-021. Siguiente AP-017 genérico y luego AP-021; AP-027 añadirá CPM y su benchmark. P-04/P-15/P-34/P-35, revisión humana de golden1.1.1 y gates corporativos conservados. Sin declaración ENS.
+
+## CI remota verificada
+
+[CI 47288579775](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/actions/runs/47288579775) sobre `8aff831` completada success en quality/database/supply-chain/e2e, verificada por API. Incluye instalación congelada, lint/typecheck/test/build, PostgreSQL, OIDC/Graph E2E, E2E interfaz/isomorfía/rendimiento, audit/licencias/SBOM y escaneo de secretos. Artifact engine-benchmarks leído: rollup p50=10.672581/p95=15.465769/max=17.419486ms; forward p50=9.333944/p95=10.786342ms; ambas huellas/checksums coinciden con local. La descarga inicial del artifact falló HTTP403; corregido seguimiento de redirección sin reenviar autenticación, lectura posterior exit0. No se inventan conteos de tests remotos no extraídos.
+
+Este commit posterior solo registra evidencia; no se atribuye a él la CI de8aff831. AP-019/AP-020 en revisión humana; sin merge por agente.
