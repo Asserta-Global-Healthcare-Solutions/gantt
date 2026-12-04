@@ -74,8 +74,8 @@ function validateTask(t: TaskModel, today: string) {
     !TASK_PRIORITIES.includes(t.priority) ||
     !TASK_STATUSES.includes(t.status) ||
     !SCHEDULE_MODES.includes(t.scheduleMode) ||
-    !integer(t.progress, 0) ||
-    t.progress > 100 ||
+    (t.kind !== 'group' && (!integer(t.progress, 0) || t.progress! > 100)) ||
+    (t.kind === 'group' && t.progress !== null && (!integer(t.progress, 0) || t.progress > 100)) ||
     typeof t.archived !== 'boolean'
   )
     invalid('INVALID_TASK', t.id);

@@ -1,0 +1,13 @@
+# AP-017.1 — API de calendarios inmutables: plan revisado
+
+2026-12-04. RF-09/13/14/32; RNF-01/02/06/10/11. Base origin/main065666e (PR19 integrada externamente), rama feat/AP-017-calendar-versions. README, AGENTS, estado, backlog, requisitos, modelo y ADR-003/004/009 revisados. Autorización permanente; sin merge ni despliegue.
+
+Objetivo: base administrativa genérica con listado, creación de calendario con versión inicial, consulta y publicación de nuevas instantáneas completas. API /api/v1/admin/calendars; no editar versiones existentes ni aplicar automáticamente al proyecto. AP-017 sigue abierto para editor visual y cambio de calendario mediante AP-021. P-04 sigue pendiente; solo datos sintéticos.
+
+Archivos previstos: contratos de entrada, servicio DB con política y validador inyectados desde web (A3), validación web Zod strict + calendario del motor, handlers con sesión/Graph/CSRF, rutas Next; pruebas negativas HTTP e integración PostgreSQL. Reutilizar bloqueo de organización y autorización de administración AP-010, triggers inmutables AP-008 y evidencia AP-012. Sin nuevas dependencias, esquema, migración ni lockfile.
+
+Invariantes: deny-by-default platform.admin org, sin acceso implícito a proyectos; revalidar bajo bloqueo, versionado secuencial serializado, expectedVersion409 ante publicación concurrente; excepciones insertadas en misma transacción; rollback de calendario/versiones/excepciones/audit/outbox. No aceptar IDs, actor, versión calculada, createdXid ni validFrom del cliente. Minutos0..1440, siete días, al menos uno laboral, fechas civiles reales/únicas, zona IANA, reasonCode acotado sin descripción libre. Lecturas acotadas por organización, sin detalles internos de transacción.
+
+Riesgos/alternativas: actualizar una versión viola CH-04; copiar solo cambios de excepciones pierde la instantánea, por ello publicación completa. Catálogo reasonCode corporativo no aprobado: identificador técnico mayúsculo acotado, sin inventar políticas reales. No extender grants de proyecto a gestión de calendarios. Mantener bloqueo PLAN_PREVIEW_REQUIRED de AP-013 para planes existentes.
+
+Verificación: baseline instalación congelada/test; unitarias esquema/HTTP, seguridad, integración real de autorización, aislamiento, versiones, concurrencia, inmutabilidad y fallo tardío outbox; lint/typecheck/build, regresión general y db:generate sin drift. Sin cambios UX, E2E visual no aplica. Revisión separada del autor sin atribuir independencia. Documentar comandos reales/fallos, entrega, trazabilidad/backlog, commit/push/PR. Por instrucción expresa no esperar ni seguir CI.

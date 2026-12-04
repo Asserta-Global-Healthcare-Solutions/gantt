@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import {
   normalizeEconomicValue,
   sanitizeAuditDiff,
@@ -50,10 +50,16 @@ const uuid = (value: string) => {
   )
     invalid();
 };
+interface VerifiedReferences {
+  projectIds: ReadonlySet<string>;
+  tasks: ReadonlySet<string>;
+  actor: typeof user.$inferSelect | undefined;
+}
 async function auditValues(
   tx: EvidenceTransaction,
   context: EvidenceContext,
   event: EvidenceEvent,
+  verified?: VerifiedReferences,
 ) {
   uuid(context.orgId);
   uuid(context.correlationId);
@@ -64,24 +70,33 @@ async function auditValues(
     invalid();
   if (event.projectId !== undefined) {
     uuid(event.projectId);
-    const found = await tx
-      .select({ id: project.id })
-      .from(project)
-      .where(and(eq(project.id, event.projectId), eq(project.orgId, context.orgId)));
-    if (!found.length) invalid();
+    const found = verified
+      ? verified.projectIds.has(event.projectId.toLowerCase())
+      : (
+          await tx
+            .select({ id: project.id })
+            .from(project)
+            .where(and(eq(project.id, event.projectId), eq(project.orgId, context.orgId)))
+        ).length > 0;
+    if (!found) invalid();
     if (event.targetType === 'project' && event.targetId !== event.projectId) invalid();
   }
   if (event.targetType === 'project' && !event.projectId) invalid();
   if (event.targetType === 'task') {
     if (!event.projectId) invalid();
-    const found = await tx
-      .select({ id: task.id })
-      .from(task)
-      .where(and(eq(task.id, event.targetId), eq(task.projectId, event.projectId)));
-    if (!found.length) invalid();
+    const found = verified
+      ? verified.tasks.has((event.projectId + ':' + event.targetId).toLowerCase())
+      : (
+          await tx
+            .select({ id: task.id })
+            .from(task)
+            .where(and(eq(task.id, event.targetId), eq(task.projectId, event.projectId)))
+        ).length > 0;
+    if (!found) invalid();
   }
-  const actor =
-    context.actor.type === 'system'
+  const actor = verified
+    ? verified.actor
+    : context.actor.type === 'system'
       ? undefined
       : (
           await tx
@@ -104,6 +119,77 @@ async function auditValues(
     revision: event.revision,
     diff: sanitizeAuditDiff(event.diff ?? []),
   };
+}
+/** Batch of non-economic plan evidence, with identical sanitizers and authoritative references.
+ * VerifiedReferences is built privately here, never supplied by callers or HTTP input.
+ */
+export async function appendMutationEvidenceBatch(
+  tx: EvidenceTransaction,
+  context: EvidenceContext,
+  events: readonly EvidenceEvent[],
+) {
+  if (!events.length) return;
+  const projectIds = [...new Set(events.flatMap((e) => (e.projectId ? [e.projectId] : [])))];
+  const taskIds = events.filter((e) => e.targetType === 'task').map((e) => e.targetId);
+  // Validate identifiers before using PostgreSQL casts, without echoing input.
+  uuid(context.orgId);
+  uuid(context.correlationId);
+  for (const id of [...projectIds, ...taskIds]) uuid(id);
+  const projects = projectIds.length
+    ? await tx
+        .select({ id: project.id })
+        .from(project)
+        .where(and(eq(project.orgId, context.orgId), inArray(project.id, projectIds)))
+    : [];
+  const targets = taskIds.length
+    ? await tx
+        .select({ id: task.id, projectId: task.projectId })
+        .from(task)
+        .where(inArray(task.id, taskIds))
+    : [];
+  const actor =
+    context.actor.type === 'system'
+      ? undefined
+      : (
+          await tx
+            .select()
+            .from(user)
+            .where(and(eq(user.id, context.actor.userId), eq(user.orgId, context.orgId)))
+        )[0];
+  const verified: VerifiedReferences = {
+    projectIds: new Set(projects.map((p) => p.id)),
+    tasks: new Set(targets.map((t) => t.projectId + ':' + t.id)),
+    actor,
+  };
+  const audits: (typeof auditEvent.$inferInsert)[] = [],
+    outbox: (typeof outboxEvent.$inferInsert)[] = [];
+  for (const event of events) {
+    const values = await auditValues(tx, context, event, verified),
+      payload = sanitizeOutboxPayload(event.payload ?? {});
+    if (
+      values.diff.some((d) => 'economic' in d) ||
+      (payload.revision !== undefined && payload.revision !== event.revision)
+    )
+      invalid();
+    audits.push({ ...values, outcome: 'ALLOW' });
+    outbox.push({
+      orgId: context.orgId,
+      projectId: event.projectId,
+      eventType: event.action,
+      aggregateType: event.targetType,
+      aggregateId: event.targetId,
+      correlationId: context.correlationId,
+      payload: {
+        ...payload,
+        ...(event.revision === undefined ? {} : { revision: event.revision }),
+      },
+    });
+  }
+  // Chunk to stay comfortably below PostgreSQL's bind-parameter limit.
+  for (let i = 0; i < audits.length; i += 1000)
+    await tx.insert(auditEvent).values(audits.slice(i, i + 1000));
+  for (let i = 0; i < outbox.length; i += 1000)
+    await tx.insert(outboxEvent).values(outbox.slice(i, i + 1000));
 }
 /** Caller must pass its mutation transaction. Errors propagate and roll back all four stores. */
 export async function appendMutationEvidence(

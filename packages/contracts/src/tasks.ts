@@ -14,7 +14,7 @@ export interface TaskModel {
   readonly description: string | null;
   readonly priority: (typeof TASK_PRIORITIES)[number];
   readonly status: TaskStatus;
-  readonly progress: number;
+  readonly progress: number | null;
   readonly responsibleUserId: string | null;
   readonly collaboratorIds: readonly string[];
   readonly durationDays: number | null;

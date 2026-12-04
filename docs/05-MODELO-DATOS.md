@@ -43,6 +43,8 @@ PostgreSQL 17 (versión mayor de referencia): UUID PK, timestamps UTC generados 
 
 `auth_directory_state(userId PK/FK user, sessionsValidFromAt NOT NULL)` conserva el máximo corte Graph observado. Su actualización y la creación de sesión bloquean el mismo `user` para impedir sesiones tardías anteriores al corte. No reactiva usuarios ni concede permisos. App solo SELECT/INSERT/UPDATE sobre esta tabla; migraciones expand-only 0003/0004. Retención y purga se coordinan con AP-012/AP-053 sin alterar auditoría histórica.
 
+Actualización técnica AP-021/migración0009: `task.progress`, `computedStart` y `computedEndExclusive` admiten null exclusivamente para grupos; CHECK mantiene derivados no nulos en hojas y fronteras en pareja. Es la representación del rollup vacío aprobado en engine-contract1.1.1, sin fechas ficticias. `task_dependency.archivedAt` conserva vínculos y FKs de conflictos históricos; el motor usa solo vínculos activos entre tareas activas. `idempotency_record.resultRef` contiene la respuesta mínima canónica de commit (IDs/revisión/hash/versión), sin snapshot cliente ni texto libre; replay reautorizado24h, clave caducada409 sin purga automática. [Contrato y evidencia](f0/AP-021-entrega.md).
+
 ## 2. Matriz de autorización (deny-by-default con alcance, `ADR-004`)
 Capabilities cerradas: `platform.admin`, `project.create`, `project.read`, `portfolio.read`, `resource.capacity.read`, `financial.read`, `financial.write`, `project.export`, `audit.read`, `integration.manage`, `time.approve`, `membership.manage`.
 

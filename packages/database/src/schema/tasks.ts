@@ -45,7 +45,7 @@ export const task = pgTable(
     description: text('description'),
     status: text('status').notNull().default('pendiente'),
     priority: text('priority').notNull().default('normal'),
-    progress: integer('progress').notNull().default(0),
+    progress: integer('progress').default(0),
     responsibleUserId: uuid('responsible_user_id').references(() => user.id),
     durationDays: integer('duration_days'),
     estimatedEffortMinutes: integer('estimated_effort_minutes'),
@@ -53,8 +53,8 @@ export const task = pgTable(
     notBefore: date('not_before', { mode: 'string' }),
     fixedStart: date('fixed_start', { mode: 'string' }),
     deadline: date('deadline', { mode: 'string' }),
-    computedStart: date('computed_start', { mode: 'string' }).notNull(),
-    computedEndExclusive: date('computed_end_exclusive', { mode: 'string' }).notNull(),
+    computedStart: date('computed_start', { mode: 'string' }),
+    computedEndExclusive: date('computed_end_exclusive', { mode: 'string' }),
     actualStart: date('actual_start', { mode: 'string' }),
     actualFinish: date('actual_finish', { mode: 'string' }),
     remainingDurationDays: integer('remaining_duration_days'),
@@ -77,6 +77,14 @@ export const task = pgTable(
     check('task_priority', oneOf('priority', TASK_PRIORITIES)),
     check('task_schedule_mode', oneOf('schedule_mode', SCHEDULE_MODES)),
     check('task_progress_range', sql`"progress" BETWEEN 0 AND 100`),
+    check(
+      'task_leaf_derivatives',
+      sql`"kind" = 'group' OR ("progress" IS NOT NULL AND "computed_start" IS NOT NULL AND "computed_end_exclusive" IS NOT NULL)`,
+    ),
+    check(
+      'task_boundary_pair',
+      sql`("computed_start" IS NULL) = ("computed_end_exclusive" IS NULL)`,
+    ),
     check('task_not_own_parent', sql`"parent_id" IS NULL OR "parent_id" <> "id"`),
     // engine-contract 1.1.1 (§4.1)
     check(
@@ -130,6 +138,7 @@ export const taskDependency = pgTable(
     successorId: uuid('successor_id').notNull(),
     type: text('type').notNull(),
     lagDays: integer('lag_days').notNull().default(0),
+    archivedAt: tstz('archived_at'),
   },
   (t) => [
     unique('task_dependency_id_project_uq').on(t.id, t.projectId),
