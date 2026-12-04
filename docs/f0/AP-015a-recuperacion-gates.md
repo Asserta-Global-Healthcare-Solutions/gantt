@@ -9,3 +9,5 @@ El import del comprobador ampliado se añadió después de la pasada general de 
 Verificación prevista: pruebas de arquitectura/integridad, suite completa, lint/typecheck y ejecución real del comprobador trasladado. Sin repetir DB/E2E/build de producto al no cambiarlo. Revisión separada del autor, no independiente. Publicar corrección y continuar AP-022 sobre la base técnica reparada.
 
 Resultados observados: arquitectura35/35 y suite completa774/45 fixtures futuros omitidos, exit0; comprobador trasladado10 pantallas y comprobaciones normativas, exit0; typecheck exit0. Lint inicial detecto globals Node del script al cambiar carpeta: imports explicitos node:process/node:url, sin relajar ESLint. Lint final exit0.
+
+Publicada [PR #24](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/24) hacia main, implementacion41f0e25. Sin merge ni consulta de CI por el agente.

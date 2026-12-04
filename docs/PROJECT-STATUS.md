@@ -150,3 +150,5 @@ Publicacion AP-015a: [PR #23](https://github.com/Asserta-Global-Healthcare-Solut
 ## Recuperacion previa a AP-022 (2026-12-04)
 
 PR23 integrada externamente en0a9acdc. Baseline774:772 pasan/2 fallan por import PoC del comprobador ampliado y3 duplicados del backlog tras merge. Correccion en fix/AP-015a-regression-gates, worktree ap022; [plan y evidencia](f0/AP-015a-recuperacion-gates.md). Comprobador trasladado a tests/prototype sin relajar arquitectura; consolidacion solo con criterios iguales. Verificar de nuevo antes de continuar AP-022. Vista local ap015a conservada en3000/3001.
+
+Correccion verificada: [PR #24](https://github.com/Asserta-Global-Healthcare-Solutions/gantt/pull/24), commit41f0e25,774/45 omitidos y35 arquitectura; lint/typecheck/comprobador exit0. Sin seguimiento CI. AP-022 continua sobre esta base local reparada.
